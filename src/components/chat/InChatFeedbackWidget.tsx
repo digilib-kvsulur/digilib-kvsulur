@@ -51,7 +51,7 @@ export const InChatFeedbackWidget = ({ currentUser, onClose, onFeedbackSubmitted
       if (fallbackError) throw fallbackError;
     }
 
-    toast({ title: "Feedback Received", description: "Thank you for helping us improve KV Sulur DLMS." });
+    toast({ title: "Feedback Received", description: "Thank you for helping us improve Digital Library." });
     onFeedbackSubmitted({ rating, category: answers.category, subject: answers.subject.trim() });
   };
 

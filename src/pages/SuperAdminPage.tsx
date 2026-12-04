@@ -426,7 +426,7 @@ function SchoolsTab() {
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">1. School Information</h4>
               <div className="grid grid-cols-2 gap-3">
-                {field("name", "School Name *", "e.g. KV Sulur")}
+                {field("name", "School Name *", "e.g. Digital Library")}
                 {field("kv_code", "KV Code *", "e.g. KVS-1234")}
                 {field("slug", "Slug", "e.g. kv-sulur")}
                 {field("hostname", "Domain / Hostname *", "e.g. dlms.kvsulur.in")}

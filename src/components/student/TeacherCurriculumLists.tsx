@@ -186,7 +186,7 @@ export const TeacherCurriculumLists: React.FC<TeacherCurriculumListsProps> = ({
               Teacher Syllabus Reading Lists
             </h1>
             <p className="text-xs sm:text-sm text-teal-200/80 max-w-2xl leading-relaxed">
-              Recommended library books and reference readings mapped directly to your ongoing CBSE textbook chapters by KV Sulur faculty.
+              Recommended library books and reference readings mapped directly to your ongoing CBSE textbook chapters by Digital Library faculty.
             </p>
           </div>
 

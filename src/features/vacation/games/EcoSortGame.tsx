@@ -176,7 +176,7 @@ export default function EcoSortGame({ dayTitle, onComplete, onClose }: VacationG
               <Badge variant="outline" className="text-[10px] font-bold">290 XP</Badge>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Our PM SHRI school campus requires exactly <strong>100 kW</strong> of power. Adjust your solar array, wind turbines, and battery reserves to supply between 98 kW and 104 kW with 0% coal dependence!
+              Our school campus requires exactly <strong>100 kW</strong> of power. Adjust your solar array, wind turbines, and battery reserves to supply between 98 kW and 104 kW with 0% coal dependence!
             </p>
           </div>
 

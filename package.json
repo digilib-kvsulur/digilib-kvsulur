@@ -23,8 +23,8 @@
   },
   "build": {
     "appId": "com.kvsulur.dlms",
-    "productName": "PM SHRI KV Sulur DLMS",
-    "copyright": "© 2024 PM SHRI Kendriya Vidyalaya Sulur. All rights reserved.",
+    "productName": "Digital Library",
+    "copyright": "Digital Library",
     "asar": true,
     "directories": {
       "output": "dist-electron"
@@ -42,7 +42,7 @@
           ]
         }
       ],
-      "legalTrademarks": "PM SHRI Kendriya Vidyalaya Sulur"
+      "legalTrademarks": "Digital Library"
     },
     "nsis": {
       "oneClick": false,
@@ -52,7 +52,7 @@
       "installerHeaderIcon": "public/logos/kv.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "KV Sulur DLMS"
+      "shortcutName": "Digital Library"
     },
     "publish": null
   },

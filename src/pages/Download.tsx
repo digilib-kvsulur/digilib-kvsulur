@@ -32,7 +32,7 @@ export default function Download() {
     const onInstalled = () => {
       setIsInstalled(true);
       setInstallPrompt(null);
-      toast({ title: "🎉 App Installed!", description: "PM SHRI KV Sulur DLMS is now on your home screen." });
+      toast({ title: "🎉 App Installed!", description: "Digital Library & Learning Hub DLMS is now on your home screen." });
     };
 
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -92,7 +92,7 @@ export default function Download() {
             Take Your Library <span className="text-indigo-600">Everywhere</span>
           </h1>
           <p className="text-sm md:text-lg text-slate-600 max-w-2xl mx-auto px-2">
-            Experience the full power of PM SHRI KV SULUR DLMS on your mobile or desktop. 
+            Experience the full power of Digital Library & Learning Hub DLMS on your mobile or desktop. 
             Enjoy offline reading, push notifications, and instant study access.
           </p>
 

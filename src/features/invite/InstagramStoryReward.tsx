@@ -124,7 +124,7 @@ export default function InstagramStoryReward({
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 40px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("PM SHRI KV AFS SULUR", 540, 315);
+    ctx.fillText("Digital Library & Learning Hub", 540, 315);
     ctx.font = "30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
     ctx.fillText("DIGITAL LIBRARY MANAGEMENT SYSTEM", 540, 355);

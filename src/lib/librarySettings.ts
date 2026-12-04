@@ -13,7 +13,7 @@ export interface LibraryGoalSettings {
 const DEFAULT_FINE: LibraryFineSettings = {
   finePerDay: 1,
   upiId: "",
-  upiPayeeName: "PM SHRI KV AFS Sulur Library",
+  upiPayeeName: "Digital Library & Learning Hub Library",
 };
 
 function parseJsonSetting(value: unknown): string {

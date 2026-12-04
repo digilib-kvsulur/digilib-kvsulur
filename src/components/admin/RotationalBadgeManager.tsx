@@ -632,7 +632,7 @@ export const RotationalBadgeManager: React.FC<RotationalBadgeManagerProps> = ({
     printWindow.document.write(`
       <html>
       <head>
-        <title>PM SHRI KV Sulur - Rotational Library Badge Distribution Sheet (${cycleLabel})</title>
+        <title>Digital Library & Learning Hub - Rotational Library Badge Distribution Sheet (${cycleLabel})</title>
         <style>
           body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 24px; color: #111; }
           .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px; }
@@ -650,7 +650,7 @@ export const RotationalBadgeManager: React.FC<RotationalBadgeManagerProps> = ({
       </head>
       <body>
         <div class="header">
-          <h1>PM SHRI KENDRIYA VIDYALAYA AFS SULUR</h1>
+          <h1>Digital Library & Learning Hub</h1>
           <h2>DIGITAL LIBRARY MANAGEMENT SYSTEM (DLMS)</h2>
           <h3>ROTATIONAL BADGE DISTRIBUTION &amp; VERIFICATION SHEET</h3>
           <p style="font-size: 12px; margin: 2px 0;">Cycle: <strong>${cycleLabel}</strong></p>
@@ -764,7 +764,7 @@ export const RotationalBadgeManager: React.FC<RotationalBadgeManagerProps> = ({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `KV-Sulur-Rotational-Badges-${cycleId}.csv`);
+    link.setAttribute("download", `KV-your community-Rotational-Badges-${cycleId}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

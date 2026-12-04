@@ -52,15 +52,15 @@ export default function LibraryCard({ user }: { user: any }) {
           <div className="flex items-center gap-2">
             <div className="flex items-center -space-x-1.5 shrink-0">
               <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm border border-slate-100">
-                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain" />
+                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain" />
               </div>
               <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm border border-slate-100">
-                <img src="/logos/kv.png" alt="KV" className="w-full h-full object-contain" />
+                <img src="/logos/dlms-mark.svg" alt="Digital Library" className="w-full h-full object-contain" />
               </div>
             </div>
             <div className="text-white font-bold leading-tight min-w-0">
-              <p className="text-[8px] uppercase tracking-wide text-teal-300 font-bold mb-0.5">PM SHRI KENDRIYA VIDYALAYA</p>
-              <p className="text-[10px] sm:text-xs text-slate-100 font-black truncate">AFS SULUR LIBRARY</p>
+              <p className="text-[8px] uppercase tracking-wide text-teal-300 font-bold mb-0.5">Digital Library & Learning Hub</p>
+              <p className="text-[10px] sm:text-xs text-slate-100 font-black truncate">STUDENT LIBRARY</p>
             </div>
           </div>
           <BookOpen className="h-5 w-5 text-teal-300 shrink-0" />

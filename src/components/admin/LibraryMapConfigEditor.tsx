@@ -192,7 +192,7 @@ export const LibraryMapConfigEditor: React.FC<Props> = ({ zones, onChange }) => 
   };
 
   const handleApplyPreset = () => {
-    if (confirm("Reset layout to standard KV Sulur layout preset?")) {
+    if (confirm("Reset layout to standard Digital Library layout preset?")) {
       onChange(DEFAULT_PRESET);
       setSelectedIdx(0);
     }

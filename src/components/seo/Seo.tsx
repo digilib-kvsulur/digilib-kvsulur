@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 const PRIMARY_DOMAIN = "https://dlms.kvsulur.in";
 const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.replace(/\/$/, "") || PRIMARY_DOMAIN;
 const DEFAULT_DESCRIPTION =
-  "Official Digital Library Management System (DLMS) of PM SHRI Kendriya Vidyalaya AFS Sulur, Coimbatore. Search book catalogue, track reading progress, and access educational resources.";
+  "Official Digital Library Management System (DLMS) for students. Search book catalogue, track reading progress, and access educational resources.";
 
 type PageDetails = {
   title: string;
@@ -14,67 +14,67 @@ type PageDetails = {
 
 const publicPages: Record<string, PageDetails> = {
   "/": {
-    title: "PM SHRI KV Sulur Digital Library | Official DLMS Portal",
+    title: "Digital Library & Learning Hub | Official DLMS Portal",
     description: DEFAULT_DESCRIPTION,
   },
   "/catalog": {
-    title: "Book Catalogue & Search | PM SHRI KV Sulur Digital Library",
-    description: "Search and browse physical books, CBSE textbooks, reference materials, and literature available at PM SHRI Kendriya Vidyalaya AFS Sulur library.",
+    title: "Book Catalogue & Search | Digital Library & Learning Hub",
+    description: "Search and browse physical books, CBSE textbooks, reference materials, and literature available in the digital library.",
   },
   "/download": {
-    title: "Download Library App (Android & Windows) | KV Sulur DLMS",
-    description: "Download the official PM SHRI KV Sulur Digital Library mobile app (Android APK) and Windows desktop client for offline access and reading updates.",
+    title: "Download Library App (Android & Windows) | Digital Library",
+    description: "Download the official Digital Library & Learning Hub mobile app (Android APK) and Windows desktop client for offline access and reading updates.",
   },
   "/support": {
-    title: "Library Help & Support Desk | PM SHRI KV Sulur Digital Library",
-    description: "Get immediate help with book issuing, account login, student admission credentials, and library services at PM SHRI KV AFS Sulur.",
+    title: "Library Help & Support Desk | Digital Library & Learning Hub",
+    description: "Get immediate help with book issuing, account login, student admission credentials, and library services in the digital library.",
   },
   "/feedback": {
-    title: "Feedback & Book Requests | PM SHRI KV Sulur Digital Library",
-    description: "Submit feedback, suggest new book purchases, and help us improve the PM SHRI KV Sulur digital library experience.",
+    title: "Feedback & Book Requests | Digital Library & Learning Hub",
+    description: "Submit feedback, suggest new book purchases, and help us improve the Digital Library & Learning Hub experience.",
   },
   "/login": {
-    title: "Sign In | PM SHRI KV Sulur Digital Library",
+    title: "Sign In | Digital Library & Learning Hub",
     description: "Sign in to access your student or teacher reading dashboard, quizzes, and book requests.",
     index: false,
   },
   "/register": {
-    title: "Create Student Account | PM SHRI KV Sulur Digital Library",
-    description: "Register a new student account for PM SHRI Kendriya Vidyalaya AFS Sulur Digital Library.",
+    title: "Create Student Account | Digital Library & Learning Hub",
+    description: "Register a new student account for Digital Library & Learning Hub.",
     index: false,
   },
   "/reset-password": {
-    title: "Reset Password | PM SHRI KV Sulur Digital Library",
-    description: "Reset your KV Sulur Digital Library account password.",
+    title: "Reset Password | Digital Library & Learning Hub",
+    description: "Reset your Digital Library & Learning Hub account password.",
     index: false,
   },
   "/dashboard": {
-    title: "Dashboard | PM SHRI KV Sulur Digital Library",
-    description: "User dashboard for KV Sulur Digital Library.",
+    title: "Dashboard | Digital Library & Learning Hub",
+    description: "User dashboard for Digital Library & Learning Hub.",
     index: false,
   },
   "/student-dashboard": {
-    title: "Student Dashboard | PM SHRI KV Sulur Digital Library",
+    title: "Student Dashboard | Digital Library & Learning Hub",
     description: "Access books, quizzes, reading challenges, and streaks.",
     index: false,
   },
   "/admin-dashboard": {
-    title: "Admin Dashboard | PM SHRI KV Sulur Digital Library",
+    title: "Admin Dashboard | Digital Library & Learning Hub",
     description: "Library administration, circulation, and user management.",
     index: false,
   },
   "/teacher-dashboard": {
-    title: "Teacher Dashboard | PM SHRI KV Sulur Digital Library",
+    title: "Teacher Dashboard | Digital Library & Learning Hub",
     description: "Manage class reading activity and student achievements.",
     index: false,
   },
   "/points-history": {
-    title: "Points & XP History | PM SHRI KV Sulur Digital Library",
+    title: "Points & XP History | Digital Library & Learning Hub",
     description: "View earned library points and reading streak achievements.",
     index: false,
   },
   "/student-portfolio": {
-    title: "Student Reading Portfolio | PM SHRI KV Sulur Digital Library",
+    title: "Student Reading Portfolio | Digital Library & Learning Hub",
     description: "Student reading statistics, digital library card, and badges.",
     index: false,
   },
@@ -96,17 +96,17 @@ export const Seo = () => {
   useEffect(() => {
     const details = pathname.startsWith("/book/")
       ? {
-          title: "Book Details | PM SHRI KV Sulur Digital Library",
-          description: "View book availability, summaries, and issue details at PM SHRI Kendriya Vidyalaya AFS Sulur Digital Library.",
+          title: "Book Details | Digital Library & Learning Hub",
+          description: "View book availability, summaries, and issue details in the digital library.",
         }
       : pathname.startsWith("/portfolio/")
         ? {
-            title: "Student Reading Portfolio | PM SHRI KV Sulur Digital Library",
-            description: "Student reading portfolio from PM SHRI KV Sulur Digital Library.",
+            title: "Student Reading Portfolio | Digital Library & Learning Hub",
+            description: "Student reading portfolio from Digital Library & Learning Hub.",
             index: false,
           }
         : publicPages[pathname] ?? {
-            title: "Page Not Found | PM SHRI KV Sulur Digital Library",
+            title: "Page Not Found | Digital Library & Learning Hub",
             description: "The requested page could not be found.",
             index: false,
           };

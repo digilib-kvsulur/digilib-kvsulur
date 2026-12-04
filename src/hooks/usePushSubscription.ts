@@ -82,7 +82,7 @@ export async function subscribeWebPush(userId: string): Promise<boolean> {
     // Immediately trigger a confirmation system notification to verify device pipeline
     try {
       if (registration && "showNotification" in registration) {
-        await registration.showNotification("🔔 KV Sulur DLMS Alerts Active", {
+        await registration.showNotification("🔔 Digital Library Alerts Active", {
           body: "Push notifications are now enabled on this device.",
           icon: "/pwa-192x192.png",
           badge: "/pwa-192x192.png",
@@ -127,8 +127,8 @@ export function usePushSubscription(userId: string | null | undefined) {
           try {
             await PushNotifications.createChannel({
               id: 'default',
-              name: 'KV Sulur DLMS Notifications',
-              description: 'General notifications and updates from PM SHRI KV AFS Sulur DLMS',
+              name: 'Digital Library Notifications',
+              description: 'General notifications and updates from Digital Library & Learning Hub DLMS',
               importance: 5,
               visibility: 1,
               vibration: true,

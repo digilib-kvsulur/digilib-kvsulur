@@ -178,7 +178,7 @@ export default function StudentPortfolio({ userId, embedded = true }: PortfolioP
       <div id="portfolio-container" className="space-y-6 p-3 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-sm">
         {/* Print-only Header */}
         <div className="hidden print:block text-center border-b pb-4 mb-4">
-          <h2 className="text-2xl font-black text-slate-900">PM SHRI KENDRIYA VIDYALAYA AFS SULUR</h2>
+          <h2 className="text-2xl font-black text-slate-900">Digital Library & Learning Hub</h2>
           <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">Student Reading Portfolio</p>
         </div>
 
@@ -232,7 +232,7 @@ export default function StudentPortfolio({ userId, embedded = true }: PortfolioP
                       try {
                         await navigator.share({
                           title: `${profile?.first_name || "Student"} - DLMS Portfolio`,
-                          text: `Check out my reading achievements and portfolio on KV Sulur DLMS!`,
+                          text: `Check out my reading achievements and portfolio on Digital Library!`,
                           url: shareLink,
                         });
                         return;

@@ -110,7 +110,7 @@ function QRCodeModal({
         </button>
 
         <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-primary">PM SHRI KV AFS SULUR</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Digital Library & Learning Hub</p>
           <h3 className="text-lg font-black text-foreground">Scan to Join DLMS 📚</h3>
           <p className="text-xs text-muted-foreground">
             Point your phone camera at this QR code to open the invitation
@@ -330,14 +330,14 @@ export default function InviteTab({
   const handleWhatsApp = () => {
     if (!inviteUrl) return;
     const message = encodeURIComponent(
-      `📚 Hey! I use DLMS — the Digital Library of PM SHRI KV AFS Sulur.\n\nJoin me on DLMS to track books, play reading games, and compete on our class leaderboard! 🚀\n\n👉 Click my invite link to join:\n${inviteUrl}\n\n💡 Sign in with your 5-digit Admission Number & default password Welcome@123\nYou get a +250 XP bonus on your first login! 🎉`
+      `📚 Hey! I use DLMS — the Digital Library of Digital Library & Learning Hub.\n\nJoin me on DLMS to track books, play reading games, and compete on our class leaderboard! 🚀\n\n👉 Click my invite link to join:\n${inviteUrl}\n\n💡 Sign in with your 5-digit Admission Number & default password Welcome@123\nYou get a +250 XP bonus on your first login! 🎉`
     );
     window.open(`https://wa.me/?text=${message}`, "_blank", "noopener,noreferrer");
   };
 
   const handleCopyMessage = async () => {
     if (!inviteUrl) return;
-    const message = `📚 Join me on DLMS (PM SHRI KV AFS Sulur Digital Library)!\n\nRead books, play quiz leagues, and earn XP together! 🚀\n\n👉 Sign in here: ${inviteUrl}\n\nUse your Admission Number & Welcome@123 to log in and get +250 XP bonus! 🎉`;
+    const message = `📚 Join me on DLMS (Digital Library & Learning Hub Digital Library)!\n\nRead books, play quiz leagues, and earn XP together! 🚀\n\n👉 Sign in here: ${inviteUrl}\n\nUse your Admission Number & Welcome@123 to log in and get +250 XP bonus! 🎉`;
     try {
       await navigator.clipboard.writeText(message);
       setCopiedMessage(true);

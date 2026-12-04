@@ -216,7 +216,7 @@ export const MultiplayerLobby = ({
 
   const handleShareCode = async () => {
     const shareUrl = `${window.location.origin}/student-dashboard?tab=quizzes&room=${roomCode}`;
-    const shareText = `🏆 Join the PM SHRI KV Sulur Live Quiz League!\nQuiz: ${quizTitle}\nRoom Code: ${roomCode}\nLink: ${shareUrl}`;
+    const shareText = `🏆 Join the Digital Library & Learning Hub Live Quiz League!\nQuiz: ${quizTitle}\nRoom Code: ${roomCode}\nLink: ${shareUrl}`;
 
     if (navigator.share) {
       try {
@@ -339,7 +339,7 @@ export const MultiplayerLobby = ({
           <div className="flex items-center justify-center gap-2 mb-1">
             <Sparkles className="h-4 w-4 text-amber-300 animate-spin" />
             <span className="text-xs font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-              PM SHRI KV Sulur Live Quiz Arena
+              Digital Library & Learning Hub Live Quiz Arena
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black">{quizTitle}</h2>

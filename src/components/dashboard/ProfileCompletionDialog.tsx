@@ -140,7 +140,7 @@ export default function ProfileCompletionDialog({ open, user, onComplete }: Prof
             Complete Your Profile
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
-            Welcome to KV Sulur Digital Library! Let's complete your registration to get started.
+            Welcome to Digital Library & Learning Hub! Let's complete your registration to get started.
           </DialogDescription>
         </DialogHeader>
 

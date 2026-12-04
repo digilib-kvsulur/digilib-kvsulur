@@ -37,7 +37,7 @@ const EmailTrackingRedirect = () => {
           <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/25 mb-3 text-white">
             <BookOpen className="h-7 w-7" />
           </div>
-          <h1 className="text-xl font-black tracking-tight text-slate-900">PM SHRI KV AFS SULUR</h1>
+          <h1 className="text-xl font-black tracking-tight text-slate-900">Digital Library & Learning Hub</h1>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Digital Library Security</p>
         </div>
 
@@ -53,7 +53,7 @@ const EmailTrackingRedirect = () => {
               </p>
               <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-600 pt-1">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Protected by KV Sulur DLMS Auth</span>
+                <span>Protected by Digital Library Auth</span>
               </div>
             </div>
           ) : (

@@ -102,7 +102,7 @@ export default function DomainMigrationBanner() {
               🎓 Official Domain Upgrade!
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              KV Sulur DigiLib has a new verified school domain.
+              Digital Library DigiLib has a new verified school domain.
             </p>
           </div>
         </div>

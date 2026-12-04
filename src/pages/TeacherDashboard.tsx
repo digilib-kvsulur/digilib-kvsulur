@@ -453,18 +453,18 @@ const TeacherDashboard = () => {
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center -space-x-2 shrink-0">
-              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-10" title="PM SHRI Logo">
-                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain p-1" />
+              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-10" title=" Logo">
+                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain p-1" />
               </div>
               <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-20" title="School Logo">
                 <img
-                  src={settings.school_logo_url || "/logos/kv.png"}
+                  src={settings.school_logo_url || "/logos/dlms-mark.svg"}
                   alt="School Logo"
                   className="w-full h-full object-contain p-1"
                   onError={(e) => {
                     const img = e.currentTarget as HTMLImageElement;
-                    if (img.src !== window.location.origin + "/logos/kv.png" && !img.src.endsWith("/logos/kv.png")) {
-                      img.src = "/logos/kv.png";
+                    if (img.src !== window.location.origin + "/logos/dlms-mark.svg" && !img.src.endsWith("/logos/dlms-mark.svg")) {
+                      img.src = "/logos/dlms-mark.svg";
                     }
                   }}
                 />

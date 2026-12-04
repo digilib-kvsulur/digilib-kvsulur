@@ -130,7 +130,7 @@ export const CommandPalette: React.FC = () => {
     toast.success("🔔 Realtime Test Notification Triggered!", {
       description: "Audio chime and visual alert tested successfully.",
     });
-    await showSystemPushNotification("PM SHRI KV Sulur DLMS", {
+    await showSystemPushNotification("Digital Library & Learning Hub DLMS", {
       body: "Realtime push notification test successful!",
       icon: "/pwa-192x192.png",
       badge: "/pwa-192x192.png",

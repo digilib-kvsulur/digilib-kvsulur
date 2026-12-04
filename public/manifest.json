@@ -1,7 +1,7 @@
 {
-  "name": "PM SHRI KV AFS SULUR Digital Library",
-  "short_name": "KV Sulur DLMS",
-  "description": "Digital Library and Learning Management System for PM SHRI KV AFS Sulur",
+  "name": "Digital Library & Learning Hub",
+  "short_name": "Digital Library",
+  "description": "Books, study resources, and learning tools in one place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,25 +9,16 @@
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
   "lang": "en",
-  "categories": ["education", "books"],
+  "categories": [
+    "education",
+    "books"
+  ],
   "icons": [
     {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "/logos/dlms-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

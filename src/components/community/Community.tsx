@@ -398,7 +398,7 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
 
       toast({
         title: isComment ? "Reply Reported 🚩" : "Post Reported 🚩",
-        description: "Thank you for helping keep our KV Sulur Digital Library community safe. Our moderators will review this content.",
+        description: "Thank you for helping keep our Digital Library & Learning Hub community safe. Our moderators will review this content.",
       });
       setReportingItem(null);
       setReportReason("inappropriate");
@@ -1013,7 +1013,7 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
         } catch {}
         toast({
           title: "🎉 250 Points Awarded!",
-          description: "Thank you for joining the PM SHRI KV Sulur WhatsApp Community! 250 XP has been added to your profile.",
+          description: "Thank you for joining the Digital Library & Learning Hub WhatsApp Community! 250 XP has been added to your profile.",
         });
         load();
         return;
@@ -1060,7 +1060,7 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
         target_user_id: currentUserId,
         sent_by: currentUserId,
         title: "🎉 250 XP WhatsApp Bonus Claimed!",
-        message: "You received 250 XP for joining the KV Sulur WhatsApp Community group!",
+        message: "You received 250 XP for joining the Digital Library WhatsApp Community group!",
         type: "points",
         is_read: false,
       });
@@ -1073,7 +1073,7 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
 
       toast({
         title: "🎉 250 Points Awarded!",
-        description: "Thank you for joining the PM SHRI KV Sulur WhatsApp Community! 250 XP has been added to your profile.",
+        description: "Thank you for joining the Digital Library & Learning Hub WhatsApp Community! 250 XP has been added to your profile.",
       });
       load();
     } catch (err: any) {
@@ -1650,7 +1650,7 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
               </div>
               <span className="text-xs sm:text-sm font-bold text-foreground">Create Community Post</span>
             </div>
-            <span className="text-[11px] text-muted-foreground font-medium">KV Sulur Lounge</span>
+            <span className="text-[11px] text-muted-foreground font-medium">Digital Library Lounge</span>
           </div>
 
           <CardContent className="p-4 sm:p-5 space-y-4">
@@ -2127,10 +2127,10 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
 
                 <div>
                   <h3 className="text-base sm:text-lg font-extrabold text-foreground flex items-center gap-2">
-                    📢 Join PM SHRI KV Sulur WhatsApp Community & Claim 250 XP!
+                    📢 Join Digital Library & Learning Hub WhatsApp Community & Claim 250 XP!
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-1">
-                    Stay connected with PM SHRI KV Sulur Digital Library! Get real-time updates on new book arrivals, reading leagues, live quizzes, and school events directly on WhatsApp. <strong className="text-foreground font-semibold">Join today and earn 250 bonus XP points!</strong> (Reward credited once per student/user).
+                    Stay connected with Digital Library & Learning Hub Digital Library! Get real-time updates on new book arrivals, reading leagues, live quizzes, and school events directly on WhatsApp. <strong className="text-foreground font-semibold">Join today and earn 250 bonus XP points!</strong> (Reward credited once per student/user).
                   </p>
                 </div>
               </div>
@@ -2560,8 +2560,8 @@ function Community({ currentUserId, isAdmin, onOpenChat }: { currentUserId: stri
                       if (navigator.share) {
                         try {
                           await navigator.share({
-                            title: p.title || "KV Sulur DLMS Community Post",
-                            text: p.content ? p.content.slice(0, 150) : "Check out this post on KV Sulur DLMS!",
+                            title: p.title || "Digital Library Community Post",
+                            text: p.content ? p.content.slice(0, 150) : "Check out this post on Digital Library!",
                             url: shareUrl,
                           });
                           return;

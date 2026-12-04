@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import kvLogo from '/logos/kv.png';
+import kvLogo from '/logos/dlms-mark.svg';
 
 export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
   const [fade, setFade] = useState(false);
@@ -21,7 +21,7 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
           Welcome to India's First Student Centric DLMS
         </h1>
         <h2 className="text-xl md:text-2xl text-indigo-200 mt-4 font-semibold text-center">
-          PM SHRI KV SULUR DLMS
+          Digital Library & Learning Hub DLMS
         </h2>
         <div className="mt-12 flex space-x-2">
           <div className="w-3 h-3 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></div>

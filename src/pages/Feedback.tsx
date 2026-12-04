@@ -429,7 +429,7 @@ export default function Feedback({ isEmbedded }: { isEmbedded?: boolean }) {
             Share Your Feedback
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-md mx-auto leading-relaxed px-2">
-            Every submission is read by school librarians and student leads to build a better learning platform for PM SHRI KV Sulur.
+            Every submission is read by school librarians and student leads to build a better learning platform for Digital Library & Learning Hub.
           </p>
 
           {/* Sincere response commitment banner */}
@@ -599,7 +599,7 @@ export default function Feedback({ isEmbedded }: { isEmbedded?: boolean }) {
                     <p className="font-semibold text-foreground flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-primary" /> What happens next?
                     </p>
-                    <p>• Your feedback is logged in the KV Sulur DLMS review queue.</p>
+                    <p>• Your feedback is logged in the Digital Library review queue.</p>
                     <p>• High-priority issues are routed to technical moderators immediately.</p>
                     <p>• You can check your submission history anytime using the tab above.</p>
                   </div>

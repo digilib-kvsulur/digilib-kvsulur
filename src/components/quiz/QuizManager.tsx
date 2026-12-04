@@ -464,7 +464,7 @@ const QuizManager = () => {
     const scheduledText = session.scheduled_start_at
       ? `\nScheduled For: ${new Date(session.scheduled_start_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`
       : "";
-    const shareText = `🏆 Join the PM SHRI KV Sulur Live Quiz League!\nQuiz: ${quizTitle}${scheduledText}\nRoom Code: ${session.room_code}\nLink: ${shareUrl}`;
+    const shareText = `🏆 Join the Digital Library & Learning Hub Live Quiz League!\nQuiz: ${quizTitle}${scheduledText}\nRoom Code: ${session.room_code}\nLink: ${shareUrl}`;
 
     if (navigator.share) {
       try {
@@ -1491,7 +1491,7 @@ const QuizManager = () => {
                 id="league-title"
                 value={leagueName}
                 onChange={(e) => setLeagueName(e.target.value)}
-                placeholder="e.g. KV Sulur National Science Championship"
+                placeholder="e.g. Digital Library National Science Championship"
                 className="h-11 rounded-xl font-semibold"
                 required
               />

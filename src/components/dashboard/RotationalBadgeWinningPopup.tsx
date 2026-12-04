@@ -255,7 +255,7 @@ export const RotationalBadgeWinningPopup: React.FC<RotationalBadgeWinningPopupPr
       </head>
       <body>
         <div class="pass-box">
-          <div class="title">PM SHRI KENDRIYA VIDYALAYA AFS SULUR</div>
+          <div class="title">Digital Library & Learning Hub</div>
           <div class="sub">DIGITAL LIBRARY MANAGEMENT SYSTEM · OFFICIAL AWARD CLAIM PASS</div>
           <div class="badge-banner">
             <div class="badge-name">${title}</div>

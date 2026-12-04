@@ -161,7 +161,7 @@ export default function SchoolBrandingSettings() {
                 id="school_name"
                 value={form.school_name}
                 onChange={(e) => handleChange("school_name", e.target.value)}
-                placeholder="e.g. PM SHRI KV SULUR"
+                placeholder="e.g. Digital Library & Learning Hub"
               />
             </div>
             <div className="space-y-1.5">
@@ -356,7 +356,7 @@ export default function SchoolBrandingSettings() {
                 id="school_location"
                 value={form.school_location}
                 onChange={(e) => handleChange("school_location", e.target.value)}
-                placeholder="e.g. PM SHRI KV AFS Sulur, Coimbatore"
+                placeholder="e.g. Digital Library & Learning Hub, your community"
               />
             </div>
             <div className="space-y-1.5">

@@ -421,10 +421,10 @@ export default function OnboardingWizard() {
                 <Field
                   label="School Name *"
                   error={errors.schoolName}
-                  hint='e.g. "PM SHRI KV AFS Coimbatore"'
+                  hint='e.g. " KV AFS your community"'
                 >
                   <Input
-                    placeholder="PM SHRI KV AFS Coimbatore"
+                    placeholder=" KV AFS your community"
                     value={form.schoolName}
                     onChange={(e) => set("schoolName", e.target.value)}
                     className={`h-11 rounded-xl ${errors.schoolName ? "border-destructive" : ""}`}
@@ -470,7 +470,7 @@ export default function OnboardingWizard() {
                   </Field>
                   <Field label="City">
                     <Input
-                      placeholder="Coimbatore"
+                      placeholder="your community"
                       value={form.city}
                       onChange={(e) => set("city", e.target.value)}
                       className="h-11 rounded-xl"

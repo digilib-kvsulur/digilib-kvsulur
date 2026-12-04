@@ -676,7 +676,7 @@ export const ReelViewer = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: post.title || "Check out this Reel on KV Sulur DLMS",
+          title: post.title || "Check out this Reel on Digital Library",
           text: post.content || "Watch this student reel!",
           url: url,
         });

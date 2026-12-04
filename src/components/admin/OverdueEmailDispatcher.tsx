@@ -43,12 +43,12 @@ export const OverdueEmailDispatcher: React.FC = () => {
 
   // Email template subject & body
   const [emailSubject, setEmailSubject] = useState(
-    "Urgent: Overdue Library Book Reminder — PM SHRI KV AFS Sulur"
+    "Urgent: Overdue Library Book Reminder — Digital Library & Learning Hub"
   );
   const [emailBody, setEmailBody] = useState(
     `Dear {{student_name}} (Class {{student_class}}),
 
-This is a gentle reminder from PM SHRI Kendriya Vidyalaya AFS Sulur Digital Library.
+This is a gentle reminder from Digital Library & Learning Hub Digital Library.
 
 The following book borrowed by you is currently OVERDUE by {{days_overdue}} day(s):
 📖 Book Title: {{book_title}}
@@ -58,7 +58,7 @@ Please return the book to the library desk or renew it immediately during the mo
 
 Thank you for your cooperation!
 Library Department
-PM SHRI Kendriya Vidyalaya AFS Sulur`
+Digital Library & Learning Hub`
   );
 
   const fetchOverdue = async () => {

@@ -83,7 +83,7 @@ export const showSystemPushNotification = async (
   const iconUrl = options.icon || "/pwa-192x192.png";
   const badgeUrl = options.badge || "/pwa-192x192.png";
   const notifOptions: NotificationOptions = {
-    body: options.body || "You have a new update from KV Sulur DLMS.",
+    body: options.body || "You have a new update from Digital Library.",
     icon: iconUrl,
     badge: badgeUrl,
     tag: options.tag || `notif-${Date.now()}`,
@@ -208,7 +208,7 @@ export const GlobalNotificationsProvider: React.FC<{ children: React.ReactNode }
             playNotificationChime();
 
             // Native PWA system notification (system tray, status bar & lockscreen)
-            await showSystemPushNotification(newNotif.title || "KV Sulur DLMS", {
+            await showSystemPushNotification(newNotif.title || "Digital Library", {
               body: newNotif.message,
               icon: "/pwa-192x192.png",
               badge: "/pwa-192x192.png",
@@ -258,7 +258,7 @@ export const GlobalNotificationsProvider: React.FC<{ children: React.ReactNode }
         await Notification.requestPermission();
       }
       if (Notification.permission === "granted") {
-        await showSystemPushNotification("🔔 KV Sulur DLMS Notification Test", {
+        await showSystemPushNotification("🔔 Digital Library Notification Test", {
           body: "PWA push notification pipeline is active and working on your device!",
           icon: "/pwa-192x192.png",
           badge: "/pwa-192x192.png",

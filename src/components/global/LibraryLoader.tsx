@@ -12,7 +12,7 @@ const DEFAULT_MESSAGES = [
   "Opening the digital library stacks...",
   "Turning to your favorite page...",
   "Arranging knowledge on the shelves...",
-  "Retrieving volumes from PM SHRI KV Sulur...",
+  "Retrieving volumes from Digital Library & Learning Hub...",
   "Every great journey begins with a book...",
   "Dusting off rare editions...",
 ];
@@ -81,7 +81,7 @@ const LibraryLoaderArtwork = React.memo(() => {
       {/* School Library Crest & Title */}
       <div className="flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-wider uppercase">
         <Bookmark className="w-3.5 h-3.5" />
-        <span>PM SHRI KV SULUR DLMS</span>
+        <span>Digital Library & Learning Hub DLMS</span>
       </div>
     </>
   );

@@ -110,7 +110,7 @@ export default function MigrationInstallGuide() {
           </div>
           <h2 className="text-lg font-bold mb-1">You're all set! 🎉</h2>
           <p className="text-sm text-muted-foreground mb-5">
-            KV Sulur DigiLib is now installed from the official school domain.
+            Digital Library DigiLib is now installed from the official school domain.
             You can delete the old <span className="font-mono text-xs">dlmskvsulur.vercel.app</span> shortcut from your home screen.
           </p>
           <Button className="w-full gradient-primary border-0" onClick={handleDone}>

@@ -283,7 +283,7 @@ export default function BookCondemnation() {
         {/* Printable Report Section */}
         <div className="hidden print:block font-serif space-y-4">
           <div className="text-center space-y-1 pb-4 border-b-2 border-black mb-4">
-            <h1 className="text-xl font-bold uppercase tracking-wider">KENDRIYA VIDYALAYA SULUR</h1>
+            <h1 className="text-xl font-bold uppercase tracking-wider">DIGITAL LIBRARY & LEARNING HUB</h1>
             <h2 className="text-lg font-bold">PROFORMA FOR CONDEMNATION OF LIBRARY BOOKS (FORM CS-49)</h2>
             <p><strong>Batch:</strong> {activeBatch.batch_number} &nbsp; | &nbsp; <strong>Fund:</strong> {activeBatch.fund_source} &nbsp; | &nbsp; <strong>Date:</strong> {new Date().toLocaleDateString()}</p>
           </div>

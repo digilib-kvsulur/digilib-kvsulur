@@ -123,7 +123,7 @@ export default function UIReformChallengeManager() {
   const [formTitle, setFormTitle] = useState("UI Reform & DLMS Redesign Challenge");
   const [formTheme, setFormTheme] = useState("Next-Gen Reading & Modern Student UX");
   const [formDescription, setFormDescription] = useState(
-    "Pitch your ideas, layouts, and interactive visual designs to improve KV Sulur DLMS. Earn reward XP and see your designs brought to life!\n\n🥇 1st Prize: 10,000 XP  |  🥈 2nd Prize: 7,500 XP  |  🥉 3rd Prize: 5,000 XP\n✅ Good Submission Reward: 1,000 XP"
+    "Pitch your ideas, layouts, and interactive visual designs to improve Digital Library. Earn reward XP and see your designs brought to life!\n\n🥇 1st Prize: 10,000 XP  |  🥈 2nd Prize: 7,500 XP  |  🥉 3rd Prize: 5,000 XP\n✅ Good Submission Reward: 1,000 XP"
   );
   const [formStartsAt, setFormStartsAt] = useState("");
   const [formEndsAt, setFormEndsAt] = useState("");

@@ -138,7 +138,7 @@ export const AUTUMN_BREAK_PROBLEM_STATEMENTS: Record<number, DayProblemSet> = {
           "Each clue's answer is one character (a letter or a digit). Write them in order to reveal the hidden message of ten characters.",
           "Clue 1 (Pattern): A, C, E, G, I, ? . Which letter comes next?",
           "Clue 2 (Word Riddle): I am a Roman numeral, and I stand for the number five. Which letter am I?",
-          "Clue 3 (Geography): Our school stands at AFS ____, a town in Coimbatore district, Tamil Nadu. Give the first letter of the town's name.",
+          "Clue 3 (Geography): Our school stands at AFS ____, a town in your community district, Tamil Nadu. Give the first letter of the town's name.",
           "Clue 4 (Geography): Itanagar is the capital of which north-eastern state? Give the first letter of that state's name.",
           "Clue 5 (Word Riddle): The more of me you take, the more of me you leave behind. What am I? Give the first letter.",
           "Clue 6 (Geography): This is the least populous state of India and home to Kanchenjunga. Give the first letter of its name.",
@@ -276,7 +276,7 @@ export const AUTUMN_BREAK_PROBLEM_STATEMENTS: Record<number, DayProblemSet> = {
           "Red flag hunt: Find at least five red flags in the chat log. Hint for the hunt: look for flattery, a gift that is too good to be true, a request for personal details, a demand for secrecy, a rush and a push to a private app.",
           "Ten-second decision: Choose A, B, C or D and justify in two lines. A) Give only your first name. B) Stop replying, block the player and report them in the game. C) Ask him to prove he is real. D) Tell him to wait while you ask a friend.",
           "Who to tell: Rank these in the order you would use them: the game's report button, a parent or guardian, a teacher or school counsellor, Childline 1098 (child helpline), the National Cyber Crime Reporting Portal (cybercrime.gov.in). Explain why the first two come first.",
-          "Username puzzle: Which username is safest, and why are the others risky? A) Aarav_Class9_KVSulur B) BlueFalcon_77 C) Aarav2010Coimbatore.",
+          "Username puzzle: Which username is safest, and why are the others risky? A) Aarav_Class9_KVyour community B) BlueFalcon_77 C) Aarav2010your community.",
           "Settings match-up: Match each setting to the danger it stops. Settings: Chat limits, Friend-request controls, Block, Report, Profile privacy. Dangers: strangers messaging you, a person who keeps contacting you, others learning your school or name, people you do not know joining your friends list, a bad player staying in the game.",
           "My safe-play rule: Write one rule for yourself that starts with 'If anyone online asks for...'",
         ],
@@ -290,7 +290,7 @@ export const AUTUMN_BREAK_PROBLEM_STATEMENTS: Record<number, DayProblemSet> = {
         description: "A message on your phone says you have won a smartphone in a school contest and must click a link and enter your password within 30 minutes to claim it. The sender looks like a real school account but one letter of the name is wrong. List at least three signs that the message is a phishing attempt, explain what could happen if you clicked, and say what you should do with the message afterwards.",
         requirements: [
           "Riddle: I am named after a sport that uses a rod and a line, but I never catch fish. I catch passwords. What am I?",
-          "Spot the difference: The real school account is 'kv_sulur_official'. The message comes from 'kv_su1ur_official'. Find the one changed character and explain why scammers use look-alike names.",
+          "Spot the difference: The real school account is 'learning_hub_official'. The message comes from 'learning_hub_officia1'. Find the one changed character and explain why scammers use look-alike names.",
           "Real link or fake link: Assume the real school website is example-school.edu.in. Which link is genuine? A) example-school.edu.in/notices B) example-school.edu.in.claim-prize.win C) examp1e-school.edu.in D) example-school.edu.in-login.com. Hint: the real website name sits just before the first single slash.",
           "Phishing checklist: Write at least five signs that the message is a phishing attempt (think about the prize you never entered for, the 30-minute deadline, the request for a password, the almost-correct sender and the link).",
           "Clock puzzle: The message arrived at 4:10 PM and says the offer ends in 30 minutes. At what time does the 'offer' end? In one sentence, explain why scammers set short deadlines.",
@@ -1093,7 +1093,7 @@ export function getProblemSubmissionConfig(
         finalAnswerPlaceholder: "e.g. 10 letters/digits in order",
         detailsLabel: "Clues 1–10 Answers & 2-Line Reply to 1990 Students",
         detailsPlaceholder: "Provide your answers for Clues 1 to 10 and your two-line message back to the 1990 class...",
-        templateText: `[DECODED TIME CAPSULE MESSAGE]: \n\n--- CLUES 1 TO 10 ---\nClue 1 (Pattern): \nClue 2 (Roman numeral 5): \nClue 3 (AFS Sulur town letter): \nClue 4 (Itanagar state letter): \nClue 5 (Footsteps riddle letter): \nClue 6 (Sikkim letter): \nClue 7 (Maths 9 ÷ 9): \nClue 8 (1950 2nd digit): \nClue 9 (Square > 4): \nClue 10 (Zero logic): \n\n--- TWO-LINE REPLY TO 1990 STUDENTS ---\nLine 1: \nLine 2: `,
+        templateText: `[DECODED TIME CAPSULE MESSAGE]: \n\n--- CLUES 1 TO 10 ---\nClue 1 (Pattern): \nClue 2 (Roman numeral 5): \nClue 3 (Student Campus town letter): \nClue 4 (Itanagar state letter): \nClue 5 (Footsteps riddle letter): \nClue 6 (Sikkim letter): \nClue 7 (Maths 9 ÷ 9): \nClue 8 (1950 2nd digit): \nClue 9 (Square > 4): \nClue 10 (Zero logic): \n\n--- TWO-LINE REPLY TO 1990 STUDENTS ---\nLine 1: \nLine 2: `,
         hint: "No link needed! Enter your decoded time capsule code and 2-line message directly.",
       };
     }

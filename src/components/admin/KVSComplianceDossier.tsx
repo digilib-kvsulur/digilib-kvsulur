@@ -78,7 +78,7 @@ export const KVSComplianceDossier: React.FC = () => {
         automatedAccessionPct: 100
       });
     } catch (e) {
-      console.warn("Using baseline KVS Sulur inspection numbers:", e);
+      console.warn("Using baseline KVS your community inspection numbers:", e);
     } finally {
       setLoading(false);
     }
@@ -115,7 +115,7 @@ export const KVSComplianceDossier: React.FC = () => {
             KVS Inspection One-Click Compliance Dossier
           </h2>
           <p className="text-xs text-muted-foreground">
-            Standard Kendriya Vidyalaya Sangathan library inspection metrics, stock verification ratios, and CS-49 status.
+            Standard school Sangathan library inspection metrics, stock verification ratios, and CS-49 status.
           </p>
         </div>
 
@@ -147,10 +147,10 @@ export const KVSComplianceDossier: React.FC = () => {
         <div className="text-center space-y-2 border-b-2 border-slate-900 pb-5">
           <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-600">
             <Building2 className="h-4 w-4" />
-            <span>Kendriya Vidyalaya Sangathan · Chennai Region</span>
+            <span>school Sangathan · Chennai Region</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tight">
-            PM SHRI KENDRIYA VIDYALAYA AFS SULUR
+            Digital Library & Learning Hub
           </h1>
           <p className="text-xs font-semibold text-slate-700">
             AIR FORCE STATION SULUR, COIMBATORE, TAMIL NADU — 641401
@@ -173,7 +173,7 @@ export const KVSComplianceDossier: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span className="text-slate-500 font-medium">KV School Code:</span>
-              <p className="font-bold text-slate-900 text-sm mt-0.5">1709 (AFS Sulur)</p>
+              <p className="font-bold text-slate-900 text-sm mt-0.5">1709 (Student Campus)</p>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span className="text-slate-500 font-medium">Total Student Enrolment:</span>
@@ -201,7 +201,7 @@ export const KVSComplianceDossier: React.FC = () => {
                 <tr>
                   <th className="p-3">Inspection Parameter</th>
                   <th className="p-3">KVS Prescribed Norm</th>
-                  <th className="p-3">Actual Sulur Library Metric</th>
+                  <th className="p-3">Actual your community Library Metric</th>
                   <th className="p-3">Compliance Status</th>
                 </tr>
               </thead>
@@ -297,7 +297,7 @@ export const KVSComplianceDossier: React.FC = () => {
         <div className="pt-8 grid grid-cols-3 gap-6 text-center text-xs text-slate-800">
           <div className="border-t border-slate-400 pt-2 space-y-1">
             <p className="font-bold text-slate-900">Librarian</p>
-            <p className="text-[11px] text-slate-500">PM SHRI KV AFS Sulur</p>
+            <p className="text-[11px] text-slate-500">Digital Library & Learning Hub</p>
           </div>
           <div className="border-t border-slate-400 pt-2 space-y-1">
             <p className="font-bold text-slate-900">Library Committee Member</p>
@@ -305,7 +305,7 @@ export const KVSComplianceDossier: React.FC = () => {
           </div>
           <div className="border-t border-slate-400 pt-2 space-y-1">
             <p className="font-bold text-slate-900">Principal / Inspecting Officer</p>
-            <p className="text-[11px] text-slate-500">Kendriya Vidyalaya AFS Sulur</p>
+            <p className="text-[11px] text-slate-500">Digital Library & Learning Hub</p>
           </div>
         </div>
       </div>

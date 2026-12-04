@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.kvsulur.dlms',
-  appName: 'KV Sulur DLMS',
+  appName: 'Digital Library',
   webDir: 'dist',
   android: {
     buildOptions: {
