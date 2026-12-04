@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Lightbulb, Loader2, Sparkles } from "lucide-react";
+import { BookOpenCheck, Lightbulb, Loader2, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -106,11 +106,11 @@ export default function QuickAskAiDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[88vh] flex flex-col gap-3 overflow-hidden">
-        <DialogHeader className="shrink-0">
+      <DialogContent className="flex max-h-[92vh] max-w-3xl flex-col gap-3 overflow-hidden rounded-3xl border-indigo-200/70 bg-gradient-to-br from-white via-indigo-50/40 to-cyan-50/50 p-4 shadow-2xl dark:border-indigo-900/60 dark:from-background dark:via-indigo-950/20 dark:to-cyan-950/20 sm:p-6">
+        <DialogHeader className="shrink-0 border-b border-indigo-200/60 pb-3 dark:border-indigo-900/50">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Sparkles className="h-4 w-4" />
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-md shadow-indigo-500/25">
+              <Sparkles className="h-5 w-5" />
             </span>
             ASK DLMS AI
           </DialogTitle>
@@ -176,27 +176,31 @@ export default function QuickAskAiDialog({
           )}
 
           {answer && (
-            <div className="space-y-3 rounded-2xl border bg-muted/20 p-4">
-              <StudyAnswerMarkdown text={answer.answer || ""} sources={answer.sources} />
+            <div className="space-y-3 rounded-3xl border border-indigo-200/70 bg-white/90 p-4 shadow-lg shadow-indigo-900/5 dark:border-indigo-900/60 dark:bg-card/90 sm:p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <span className="grid h-7 w-7 place-items-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300"><BookOpenCheck className="h-4 w-4" /></span>
+                Step-by-step explanation
+              </div>
+              <StudyAnswerMarkdown text={answer.answer || ""} sources={answer.sources} className="text-[15px] leading-7 [&_p]:my-2.5" />
               {answer.formulas?.length ? (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Formulas</p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+                <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-3 dark:border-amber-900/60 dark:from-amber-950/30 dark:to-orange-950/20">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-300">✨ Formulas</p>
+                  <ul className="mt-2 flex flex-wrap gap-2 text-sm">
                     {answer.formulas.map((f, i) => (
-                      <li key={i}><MathText text={f} /></li>
+                      <li key={i} className="rounded-xl border border-amber-200/80 bg-white/80 px-3 py-2 font-medium text-amber-950 shadow-sm dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"><MathText text={f} /></li>
                     ))}
                   </ul>
                 </div>
               ) : null}
               {answer.final_answer && (
-                <div className="rounded-xl border-l-4 border-primary bg-primary/5 p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-primary">Key takeaway</p>
-                  <div className="mt-1 text-sm font-semibold"><StudyAnswerMarkdown text={answer.final_answer} sources={answer.sources} className="[&_p]:my-0" /></div>
+                <div className="rounded-2xl border border-violet-200/80 border-l-4 border-l-violet-500 bg-gradient-to-br from-violet-100 via-indigo-50 to-cyan-50 p-4 shadow-sm dark:border-violet-900/70 dark:from-violet-950/50 dark:via-indigo-950/30 dark:to-cyan-950/30">
+                  <p className="text-xs font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">💡 Key takeaway</p>
+                  <div className="mt-1.5 text-sm font-semibold leading-6"><StudyAnswerMarkdown text={answer.final_answer} sources={answer.sources} className="[&_p]:my-0" /></div>
                 </div>
               )}
               {answer.confidence_note && <StudyAnswerMarkdown text={answer.confidence_note} sources={answer.sources} className="text-xs text-muted-foreground [&_p]:my-0" />}
               <StudyAnswerSources sources={answer.sources} />
-              <div className="flex flex-wrap gap-2 border-t pt-2.5">
+              <div className="flex flex-wrap gap-2 border-t border-indigo-100 pt-3 dark:border-indigo-900/50">
                 <Button type="button" variant="outline" size="sm" onClick={() => ask("simpler")} disabled={loading}>
                   <Lightbulb className="mr-1.5 h-3.5 w-3.5" /> Explain simpler
                 </Button>

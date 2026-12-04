@@ -52,10 +52,19 @@ export default function StudyDoubtSolver({ userId, studentClass, onOpenResources
 
   useEffect(() => {
     const prefill = window.sessionStorage.getItem("dlms-doubt-prefill");
+    const redirectedSubject = window.sessionStorage.getItem("dlms-doubt-subject");
+    const redirectedClass = window.sessionStorage.getItem("dlms-doubt-class");
+    const redirectedChapter = window.sessionStorage.getItem("dlms-doubt-chapter");
     if (prefill) {
       setQuestion(prefill);
       window.sessionStorage.removeItem("dlms-doubt-prefill");
     }
+    if (redirectedSubject) setSubject(redirectedSubject);
+    if (redirectedClass && /^([6-9]|1[0-2])$/.test(redirectedClass)) setClassValue(redirectedClass);
+    if (redirectedChapter && !prefill) setQuestion(`From "${redirectedChapter}":\n\nExplain this clearly.`);
+    window.sessionStorage.removeItem("dlms-doubt-subject");
+    window.sessionStorage.removeItem("dlms-doubt-class");
+    window.sessionStorage.removeItem("dlms-doubt-chapter");
   }, []);
 
   useEffect(() => {

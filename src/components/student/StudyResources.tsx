@@ -361,7 +361,14 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
       chapterTitle: displayChapterTitle(selectedChapter, activeChapter?.chapterNumber),
     });
   };
-  const askDoubt = () => { onOpenDoubt?.(); };
+  const openDoubtWithContext = (question = "") => {
+    window.sessionStorage.setItem("dlms-doubt-prefill", question.slice(0, 1000));
+    window.sessionStorage.setItem("dlms-doubt-subject", selectedSubject || "");
+    window.sessionStorage.setItem("dlms-doubt-class", classFilter);
+    window.sessionStorage.setItem("dlms-doubt-chapter", displayChapterTitle(selectedChapter, activeChapter?.chapterNumber));
+    onOpenDoubt?.();
+  };
+  const askDoubt = () => openDoubtWithContext();
   const markRead = (id: string) => setReadNotes((current) => {
     const next = new Set(current);
     if (next.has(id)) next.delete(id);
@@ -468,7 +475,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
         </div>
       )}
       {!filtered.length ? <StudyEmptyState title="No questions match these filters." description="Try clearing a filter or ask AI for help with this chapter." onOpenNcert={openNcert} onAskDoubt={onOpenDoubt ? askDoubt : undefined} onRequestNotes={userId ? requestNotes : undefined} requesting={requestingNotes} /> : null}
-      {items.map((item) => <PyqCard key={item.id} item={item} onExplain={onOpenDoubt ? () => { window.sessionStorage.setItem("dlms-doubt-prefill", item.question.slice(0, 1000)); onOpenDoubt(); } : undefined} />)}
+      {items.map((item) => <PyqCard key={item.id} item={item} onExplain={onOpenDoubt ? () => openDoubtWithContext(item.question) : undefined} />)}
       {practice.map((r) => <Card key={r.id} className="rounded-xl border-border/70 shadow-none"><CardContent className="p-4 sm:p-5 space-y-3"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{r.title}</h3><Badge variant="secondary" className="rounded-full">Practice</Badge></div><ChapterPracticeSet resourceId={r.id} content={r.markdown_content} /></CardContent></Card>)}
     </div>;
   };

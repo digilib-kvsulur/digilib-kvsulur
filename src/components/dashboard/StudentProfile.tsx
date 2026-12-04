@@ -24,6 +24,17 @@ import { UserConnectionsDialog } from "@/components/community/UserConnectionsDia
 import { ProfileView } from "@/components/community/ProfileView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
+const OTHER_STREAM = "Other subject combination";
+const CLASS_11_STREAMS = [
+  "PCM + Computer Science + English",
+  "PCB + Informatics Practices + English",
+  "PCMB + English",
+  "Commerce + English",
+  "Commerce + Mathematics + English",
+  "Commerce + Informatics Practices + English",
+  "Humanities + English",
+];
+
 interface StudentProfileProps {
   user: any;
   onProfileUpdate?: () => void;
@@ -43,7 +54,7 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
 
   const [formData, setFormData] = useState({
     first_name: '', last_name: '', email: '', phone: '',
-    student_class: '', roll_number: '', admission_number: '',
+    student_class: '', subject_stream: '', custom_subject_stream: '', roll_number: '', admission_number: '',
     username: '', bio: ''
   });
   const fileRef = useRef<HTMLInputElement>(null);
@@ -54,7 +65,10 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
     setFormData({
       first_name: user.first_name || '', last_name: user.last_name || '',
       email: user.email || '', phone: user.phone || '',
-      student_class: user.student_class || '', roll_number: user.roll_number || '',
+      student_class: user.student_class || '',
+      subject_stream: user.subject_stream && !CLASS_11_STREAMS.includes(user.subject_stream) ? OTHER_STREAM : user.subject_stream || '',
+      custom_subject_stream: user.subject_stream && !CLASS_11_STREAMS.includes(user.subject_stream) ? user.subject_stream : '',
+      roll_number: user.roll_number || '',
       admission_number: user.admission_number || '', username: user.username || '',
       bio: user.bio || ''
     });
@@ -194,6 +208,15 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
       return;
     }
 
+    const isClass11 = Number(String(formData.student_class).match(/\d+/)?.[0]) === 11;
+    if (isClass11 && formData.subject_stream === OTHER_STREAM && !formData.custom_subject_stream.trim()) {
+      toast({ title: "Enter your subjects", description: "Add the subjects in your Class 11 combination.", variant: "destructive" });
+      return;
+    }
+    const selectedStream = formData.subject_stream === OTHER_STREAM
+      ? formData.custom_subject_stream.trim()
+      : formData.subject_stream.trim();
+
     try {
       setLoading(true);
 
@@ -221,6 +244,7 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
         notification_email_confirmed_at: new Date().toISOString(),
         phone: formData.phone.trim(),
         student_class: formData.student_class.trim(),
+        subject_stream: isClass11 ? selectedStream || null : null,
         roll_number: formData.roll_number.trim(),
         admission_number: formData.admission_number.trim(),
         username: formData.username.trim(),
@@ -243,6 +267,8 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
             notification_email: newEmail,
             phone: formData.phone.trim(),
             username: formData.username.trim(),
+            student_class: formData.student_class.trim(),
+            subject_stream: isClass11 ? selectedStream || null : null,
           }));
         }
       } catch {}
@@ -339,6 +365,9 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
                   <Badge variant="outline" className="bg-indigo-500/10 text-indigo-500 border-indigo-500/30 font-bold">
                     Class {user.student_class}
                   </Badge>
+                )}
+                {Number(String(user?.student_class || "").match(/\d+/)?.[0]) === 11 && user?.subject_stream && (
+                  <Badge className="border-0 bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white">{user.subject_stream}</Badge>
                 )}
               </div>
 
@@ -521,6 +550,36 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
             </div>
 
           </div>
+
+          {Number(String(formData.student_class || "").match(/\d+/)?.[0]) === 11 && (
+            <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50/80 via-fuchsia-50/60 to-cyan-50/80 p-4 dark:border-indigo-900/60 dark:from-indigo-950/30 dark:via-fuchsia-950/20 dark:to-cyan-950/30">
+              <Label htmlFor="subject-stream" className="flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-indigo-300">
+                <GraduationCap className="h-4 w-4" /> Class 11 subject stream
+              </Label>
+              <p className="mt-1 text-xs text-muted-foreground">Choose the combination you study. You can change it later.</p>
+              <select
+                id="subject-stream"
+                value={formData.subject_stream}
+                onChange={(event) => setFormData((current) => ({ ...current, subject_stream: event.target.value }))}
+                disabled={!isEditing}
+                className="mt-3 min-h-11 w-full rounded-xl border border-indigo-200 bg-background px-3 text-sm font-medium shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-70 dark:border-indigo-900"
+              >
+                <option value="">Select your subject combination</option>
+                {CLASS_11_STREAMS.map((stream) => <option key={stream} value={stream}>{stream}</option>)}
+                <option value={OTHER_STREAM}>{OTHER_STREAM}</option>
+              </select>
+              {formData.subject_stream === OTHER_STREAM && (
+                <Input
+                  value={formData.custom_subject_stream}
+                  onChange={(event) => setFormData((current) => ({ ...current, custom_subject_stream: event.target.value }))}
+                  disabled={!isEditing}
+                  placeholder="Enter your subjects, e.g. PCM + IP + English"
+                  aria-label="Enter another Class 11 subject combination"
+                  className="mt-2 min-h-11 rounded-xl border-indigo-200 dark:border-indigo-900"
+                />
+              )}
+            </div>
+          )}
 
           <div>
             <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Phone Contact</Label>

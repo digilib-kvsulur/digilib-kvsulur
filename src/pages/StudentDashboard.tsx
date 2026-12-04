@@ -445,7 +445,6 @@ const StudentDashboard = () => {
       items: [
         { id: "overview" as Tab, label: "Overview", icon: Home },
         { id: "portfolio" as Tab, label: "My Portfolio", icon: FileText },
-        { id: "network" as Tab, label: "Network · Friends", icon: Users },
       ],
     },
     {
@@ -490,6 +489,7 @@ const StudentDashboard = () => {
       title: "Profile",
       items: [
         { id: "support" as Tab, label: "Help & Support", icon: LifeBuoy },
+        { id: "network" as Tab, label: "Network · Friends", icon: Users },
         { id: "feedback" as Tab, label: "Feedback", icon: MessageSquare },
         { id: "profile" as Tab, label: "My Profile", icon: User },
       ],

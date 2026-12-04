@@ -5,13 +5,32 @@ import rehypeKatex from "rehype-katex";
 
 type AnswerSource = { id: string; title: string; source_label?: string; source_url?: string };
 
+function fixTextEncoding(text: string) {
+  return text
+    .replace(/â€”/g, "—")
+    .replace(/â€“/g, "–")
+    .replace(/Â·/g, "·")
+    .replace(/â€™/g, "’")
+    .replace(/â€œ/g, "“")
+    .replace(/â€/g, "”");
+}
+
+function formatAnswer(text: string) {
+  return fixTextEncoding(text)
+    .replace(/\\r\\n|\\n|\\r/g, "\n")
+    .replace(/\\t/g, "  ")
+    .replace(/([^\n])\s+(\d+\.\s+\*\*[^*\n]+\*\*:)/g, "$1\n\n$2")
+    .replace(/(^|\n)(\d+)\.\s+\*\*([^*\n]+)\*\*:/g, "$1\n### $2. $3")
+    .replace(/\n(?=\s*\*\*[^*\n]+\*\*:)/g, "\n\n");
+}
+
 function cleanAnswer(text: string, sources: AnswerSource[]) {
   const sourceNames = new Map(sources.map((source) => [source.id.toLowerCase(), source.title]));
-  return text
+  return formatAnswer(text)
     .split("\n")
     .filter((line) => !/^\s*[-*]?\s*source:\s*[0-9a-f-]{36}\.?\s*$/i.test(line))
     .join("\n")
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (id) => sourceNames.get(id.toLowerCase()) || "DLMS study material");
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (id) => fixTextEncoding(sourceNames.get(id.toLowerCase()) || "DLMS study material"));
 }
 
 export function StudyAnswerMarkdown({ text, sources = [], className = "" }: {
@@ -38,7 +57,7 @@ export function StudyAnswerSources({ sources }: { sources?: AnswerSource[] }) {
       <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Study sources</h3>
       <ul className="grid gap-2 sm:grid-cols-2">
         {sources.map((source) => {
-          const label = source.source_label ? `${source.title} · ${source.source_label}` : source.title;
+          const label = fixTextEncoding(source.source_label ? `${source.title} · ${source.source_label}` : source.title);
           return (
             <li key={source.id} className="min-w-0 rounded-xl border border-cyan-200/70 bg-gradient-to-r from-cyan-50/80 to-indigo-50/80 px-3 py-2 text-xs leading-5 dark:border-cyan-900/50 dark:from-cyan-950/30 dark:to-indigo-950/30">
               <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 font-bold text-white">{sources.indexOf(source) + 1}</span>

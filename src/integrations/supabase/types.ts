@@ -2281,6 +2281,7 @@ export type Database = {
           roll_number: string | null
           streak_last_claimed: string | null
           student_class: string | null
+          subject_stream: string | null
           updated_at: string
           username: string | null
           whatsapp_joined_at: string | null
@@ -2319,6 +2320,7 @@ export type Database = {
           roll_number?: string | null
           streak_last_claimed?: string | null
           student_class?: string | null
+          subject_stream?: string | null
           updated_at?: string
           username?: string | null
           whatsapp_joined_at?: string | null
@@ -2357,6 +2359,7 @@ export type Database = {
           roll_number?: string | null
           streak_last_claimed?: string | null
           student_class?: string | null
+          subject_stream?: string | null
           updated_at?: string
           username?: string | null
           whatsapp_joined_at?: string | null
