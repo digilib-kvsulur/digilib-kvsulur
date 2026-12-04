@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { fetchLearningResources, fetchMockAttempts, fetchMockResult, startMock, submitMock } from "./api";
 import MarkdownBlock from "./MarkdownBlock";
 import type { MockAttemptRow, MockResultResponse, MockStartResponse, MockSubmitResult, StudyResource } from "./types";
+import { subjectMatchesStream } from "@/lib/subjectStream";
 
 function formatClock(totalSeconds: number) {
   const safe = Math.max(0, totalSeconds);
@@ -19,7 +20,7 @@ function answerKey(sectionIndex: number, questionIndex: number) {
   return `${sectionIndex}-${questionIndex}`;
 }
 
-export default function MockTestRunner({ studentClass }: { studentClass: string }) {
+export default function MockTestRunner({ studentClass, subjectStream }: { studentClass: string; subjectStream?: string | null }) {
   const [papers, setPapers] = useState<StudyResource[]>([]);
   const [attempts, setAttempts] = useState<MockAttemptRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,14 +45,14 @@ export default function MockTestRunner({ studentClass }: { studentClass: string 
         fetchLearningResources(studentClass, ["mock_paper"]),
         fetchMockAttempts(),
       ]);
-      setPapers(paperRows);
+      setPapers(paperRows.filter((paper) => studentClass !== "11" || subjectMatchesStream(paper.subject, subjectStream)));
       setAttempts(attemptRows);
     } catch (e: any) {
       setError(e?.message || "Mock papers could not be loaded.");
     } finally {
       setLoading(false);
     }
-  }, [studentClass]);
+  }, [studentClass, subjectStream]);
 
   useEffect(() => {
     void load();

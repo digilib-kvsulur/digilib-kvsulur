@@ -10,6 +10,7 @@ import { addFlashcards, claimFlashcardReward, fetchDueFlashcards, fetchLearningR
 import MarkdownBlock from "./MarkdownBlock";
 import { useSpeech } from "./useSpeech";
 import type { DueFlashcards, FlashcardReward, StudyResource } from "./types";
+import { subjectMatchesStream } from "@/lib/subjectStream";
 
 type Mode = "browse" | "review" | "done";
 type SessionCounts = { again: number; hard: number; good: number; easy: number };
@@ -26,7 +27,7 @@ function Markdown({ children }: { children: string }) {
   return <MarkdownBlock>{children}</MarkdownBlock>;
 }
 
-export default function FlashcardReview({ studentClass }: { studentClass: string }) {
+export default function FlashcardReview({ studentClass, subjectStream }: { studentClass: string; subjectStream?: string | null }) {
   const [due, setDue] = useState<DueFlashcards | null>(null);
   const [resources, setResources] = useState<StudyResource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,19 +56,19 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
         fetchLearningResources("11", ["flashcards", "quick_revision", "formula_sheet"], undefined, false),
       ]);
       setDue(dueData);
-      setResources(resourceData.filter((resource) => Boolean(resource.markdown_content?.trim())));
+      setResources(resourceData.filter((resource) => Boolean(resource.markdown_content?.trim()) && (studentClass !== "11" || subjectMatchesStream(resource.subject, subjectStream))));
     } catch (e: any) {
       setError(e?.message || "Flashcards could not be loaded.");
     } finally {
       setLoading(false);
     }
-  }, [studentClass]);
+  }, [studentClass, subjectStream]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const cards = due?.cards || [];
+  const cards = (due?.cards || []).filter((card) => studentClass !== "11" || subjectMatchesStream(card.subject, subjectStream));
   const current = cards[index];
   const totalReviewed = session.again + session.hard + session.good + session.easy;
 
@@ -306,7 +307,7 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white"><Layers className="h-5 w-5" /></div>
             <div>
-              <p className="font-semibold">{due?.due_count ? `${due.due_count} card${due.due_count === 1 ? "" : "s"} due now` : "No cards due right now"}</p>
+              <p className="font-semibold">{cards.length ? `${cards.length} matching card${cards.length === 1 ? "" : "s"} due now` : studentClass === "11" && subjectStream ? "No cards due for this stream" : "No cards due right now"}</p>
               <p className="text-xs text-white/80">{due?.total || 0} cards in your deck · {due?.learned || 0} learned · Class 11 sources only</p>
             </div>
           </div>

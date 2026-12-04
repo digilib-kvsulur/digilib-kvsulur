@@ -29,6 +29,7 @@ import StudyEmptyState from "@/components/student/study/StudyEmptyState";
 import { displayChapterTitle, shortSubjectName, subjectTheme, writeLastStudy } from "@/lib/subjectTheme";
 import { useSpeech } from "@/features/learning/useSpeech";
 import { toast } from "sonner";
+import { subjectMatchesStream } from "@/lib/subjectStream";
 
 type Resource = { id: string; title: string; description: string | null; subject: string | null; student_class: string | null; chapter_title: string | null; resource_type: string; academic_session: string; exam_year: number | null; marks: number | null; source_label: string | null; source_url: string | null; markdown_content: string | null; file_url: string; file_type: string | null; updated_at?: string | null; created_at?: string | null; review_status?: string | null };
 type NcertChapter = { id: string; subject: string; book_name: string; chapter_number: number | null; chapter_title: string; file_url: string };
@@ -88,7 +89,7 @@ function inferBoard(resource: Resource) {
   return resource.source_label || "PYQ";
 }
 
-export default function StudyResources({ studentClass, userId, onOpenDoubt, initialChapter, onInitialChapterOpened, dataSaver = false }: { studentClass?: string | number | null; userId?: string; onOpenDoubt?: () => void; initialChapter?: { classNumber: string; subject: string; chapterTitle: string } | null; onInitialChapterOpened?: () => void; dataSaver?: boolean }) {
+export default function StudyResources({ studentClass, subjectStream, userId, onOpenDoubt, initialChapter, onInitialChapterOpened, dataSaver = false }: { studentClass?: string | number | null; subjectStream?: string | null; userId?: string; onOpenDoubt?: () => void; initialChapter?: { classNumber: string; subject: string; chapterTitle: string } | null; onInitialChapterOpened?: () => void; dataSaver?: boolean }) {
   const parsedClass = Number(String(studentClass ?? "").match(/\d+/)?.[0] || 6);
   const ownClass = String(Math.min(12, Math.max(6, parsedClass)));
   const [classFilter, setClassFilter] = useState(ownClass);
@@ -186,13 +187,14 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
     return () => { alive = false; };
   }, [classFilter, userId, reloadKey]);
 
+  const streamFilterActive = classFilter === "11" && Boolean(subjectStream?.trim());
   const subjects = useMemo(() => Array.from(new Set([
-    ...ncertChapters.map((chapter) => normalizeSubject(chapter.subject)),
-    ...resources.map((resource) => resource.subject ? normalizeSubject(resource.subject) : "General"),
+    ...ncertChapters.filter((chapter) => !streamFilterActive || subjectMatchesStream(chapter.subject, subjectStream)).map((chapter) => normalizeSubject(chapter.subject)),
+    ...resources.filter((resource) => !streamFilterActive || subjectMatchesStream(resource.subject, subjectStream)).map((resource) => resource.subject ? normalizeSubject(resource.subject) : "General"),
   ])).filter(Boolean).sort((a, b) => {
     const latestFor = (subject: string) => Object.values(chapterProgress).filter((row) => row.subject.toLowerCase() === subject.toLowerCase()).reduce((latest, row) => Math.max(latest, new Date(row.updated_at).getTime()), 0);
     return latestFor(b) - latestFor(a) || a.localeCompare(b);
-  }), [ncertChapters, resources, chapterProgress]);
+  }), [ncertChapters, resources, chapterProgress, streamFilterActive, subjectStream]);
 
   useEffect(() => {
     if (loading || initialChapter || !subjects.length) return;
@@ -204,7 +206,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
   const chapters = useMemo<Chapter[]>(() => {
     if (!selectedSubject) return [];
     const byTitle = new Map<string, Chapter>();
-    ncertChapters.filter((item) => normalizeSubject(item.subject).toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
+    ncertChapters.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject).toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const key = normalizeChapter(item.chapter_title);
       const chapter = byTitle.get(key) || { title: item.chapter_title, resources: [] };
       chapter.chapterNumber = chapter.chapterNumber ?? item.chapter_number;
@@ -212,7 +214,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
       chapter.bookName = chapter.bookName || item.book_name;
       byTitle.set(key, chapter);
     });
-    resources.filter((item) => normalizeSubject(item.subject || "General").toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
+    resources.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject || "General").toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const title = item.chapter_title?.trim() || "General Resources";
       const key = normalizeChapter(title);
       const chapter = byTitle.get(key) || { title, resources: [] };
@@ -220,7 +222,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
       byTitle.set(key, chapter);
     });
     return Array.from(byTitle.values()).sort((a, b) => (a.chapterNumber ?? 999) - (b.chapterNumber ?? 999) || a.title.localeCompare(b.title));
-  }, [ncertChapters, resources, selectedSubject]);
+  }, [ncertChapters, resources, selectedSubject, streamFilterActive, subjectStream]);
 
   useEffect(() => {
     if (!initialChapter || loading) return;
@@ -615,7 +617,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
       </section>
     ) : (
       <section aria-label="Study subjects and chapters" className="study-v2-list animate-in fade-in duration-200">
-        <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border bg-card/40">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-card/40">
           <div className="flex items-center gap-2.5 min-w-0">
             <h1 className="text-lg sm:text-xl font-black text-foreground">Study</h1>
             <Select value={classFilter} onValueChange={setClassFilter}>
@@ -625,6 +627,8 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
           </div>
           <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl text-muted-foreground hover:text-foreground" aria-label="Search chapters" onClick={() => setChapterSearchOpen((o) => !o)}><Search className="h-4.5 w-4.5" /></Button>
         </header>
+
+        {streamFilterActive && <div className="mx-4 mt-3 rounded-xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-fuchsia-50/70 to-cyan-50 px-3 py-2 text-xs font-medium text-indigo-800 dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-fuchsia-950/20 dark:to-cyan-950/30 dark:text-indigo-200">Showing Class 11 subjects for <strong>{subjectStream}</strong></div>}
 
         {chapterSearchOpen && <div className="px-4 pt-4"><div className="relative"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input autoFocus className="min-h-11 rounded-xl pl-11 text-sm" value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} placeholder={`Search ${selectedSubject || "chapters"}`} aria-label="Search chapters" /></div></div>}
         <div className="study-v2-tabs no-scrollbar" role="tablist" aria-label="Subjects">
@@ -660,7 +664,7 @@ export default function StudyResources({ studentClass, userId, onOpenDoubt, init
               </div>
             </button>;
           }) : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">No matching chapters</p><p className="mt-1 text-xs text-muted-foreground">Try another search or subject.</p></div>}
-        </div> : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">Class chapter list is not available yet</p><a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noreferrer">Open NCERT textbook catalogue</a></div>}
+        </div> : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">{streamFilterActive ? `No Class 11 subjects found for ${subjectStream}` : "Class chapter list is not available yet"}</p><p className="mt-1 text-xs text-muted-foreground">{streamFilterActive ? "Ask your teacher to publish approved resources for this combination." : "The chapter list will appear when resources are available."}</p><a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noreferrer">Open NCERT textbook catalogue</a></div>}
 
         {continueChapter && !selectedChapter && (
           <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-3 right-3 md:left-[calc(16rem+1.5rem)] md:right-6 z-30 mx-auto max-w-4xl rounded-2xl border border-border/80 bg-card/95 p-3.5 shadow-xl backdrop-blur-md flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300">

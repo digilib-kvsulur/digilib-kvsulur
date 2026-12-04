@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { fetchLearningResources, fetchMastery } from "./api";
 import CheckpointRunner from "./CheckpointRunner";
 import type { MasterySummary, StudyResource } from "./types";
+import { subjectMatchesStream } from "@/lib/subjectStream";
 
 function accuracyTone(accuracy: number) {
   if (accuracy >= 80) return "bg-emerald-500";
@@ -15,9 +16,11 @@ function accuracyTone(accuracy: number) {
 
 export default function MasteryPanel({
   studentClass,
+  subjectStream,
   onOpenChapter,
 }: {
   studentClass: string;
+  subjectStream?: string | null;
   onOpenChapter?: (target: { subject: string; chapterTitle: string }) => void;
 }) {
   const [summary, setSummary] = useState<MasterySummary | null>(null);
@@ -34,14 +37,14 @@ export default function MasteryPanel({
         fetchMastery(studentClass),
         fetchLearningResources(studentClass, ["checkpoint"]),
       ]);
-      setSummary(mastery);
-      setCheckpoints(resources);
+      setSummary({ chapters: studentClass === "11" ? mastery.chapters.filter((row) => subjectMatchesStream(row.subject, subjectStream)) : mastery.chapters });
+      setCheckpoints(resources.filter((resource) => studentClass !== "11" || subjectMatchesStream(resource.subject, subjectStream)));
     } catch (e: any) {
       setError(e?.message || "Mastery data could not be loaded.");
     } finally {
       setLoading(false);
     }
-  }, [studentClass]);
+  }, [studentClass, subjectStream]);
 
   useEffect(() => {
     void load();
@@ -49,13 +52,14 @@ export default function MasteryPanel({
 
   const refreshSummary = useCallback(async () => {
     try {
-      setSummary(await fetchMastery(studentClass));
+      const mastery = await fetchMastery(studentClass);
+      setSummary({ chapters: studentClass === "11" ? mastery.chapters.filter((row) => subjectMatchesStream(row.subject, subjectStream)) : mastery.chapters });
     } catch {
       // The checkpoint result is already visible; a stale summary is acceptable.
     }
-  }, [studentClass]);
+  }, [studentClass, subjectStream]);
 
-  const rows = summary?.chapters || [];
+  const rows = (summary?.chapters || []).filter((row) => studentClass !== "11" || subjectMatchesStream(row.subject, subjectStream));
   const totals = useMemo(() => {
     const attempts = rows.reduce((sum, row) => sum + row.attempts, 0);
     const weighted = rows.reduce((sum, row) => sum + row.accuracy * row.attempts, 0);

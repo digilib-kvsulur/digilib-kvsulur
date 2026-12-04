@@ -18,6 +18,7 @@ import {
   type OfflinePackItem,
 } from "./offlinePackStore";
 import type { StudyResource } from "./types";
+import { subjectMatchesStream } from "@/lib/subjectStream";
 
 const PACK_TYPES = ["chapter_lesson", "short_notes", "formula_sheet", "quick_revision"];
 
@@ -33,7 +34,7 @@ function toItem(resource: StudyResource): OfflinePackItem {
   };
 }
 
-export default function OfflinePacks({ studentClass, userId }: { studentClass: string; userId?: string }) {
+export default function OfflinePacks({ studentClass, subjectStream, userId }: { studentClass: string; subjectStream?: string | null; userId?: string }) {
   const [resources, setResources] = useState<StudyResource[]>([]);
   const [packs, setPacks] = useState<OfflinePack[]>([]);
   const [storage, setStorage] = useState<{ usage: number; quota: number } | null>(null);
@@ -53,7 +54,7 @@ export default function OfflinePacks({ studentClass, userId }: { studentClass: s
         listOfflinePacks(),
         estimateStorage(),
       ]);
-      setResources(resourceRows.filter((resource) => Boolean(resource.markdown_content?.trim())));
+      setResources(resourceRows.filter((resource) => Boolean(resource.markdown_content?.trim()) && (studentClass !== "11" || subjectMatchesStream(resource.subject, subjectStream))));
       setPacks(savedPacks);
       setStorage(estimate);
     } catch (e: any) {
@@ -61,7 +62,7 @@ export default function OfflinePacks({ studentClass, userId }: { studentClass: s
     } finally {
       setLoading(false);
     }
-  }, [studentClass]);
+  }, [studentClass, subjectStream]);
 
   useEffect(() => {
     void load();

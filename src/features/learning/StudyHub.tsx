@@ -52,6 +52,7 @@ function syncUrl(tool: Tool) {
 
 export default function StudyHub({
   studentClass,
+  subjectStream,
   userId,
   studentName,
   onOpenDoubt,
@@ -60,6 +61,7 @@ export default function StudyHub({
   initialTool,
 }: {
   studentClass?: string | number | null;
+  subjectStream?: string | null;
   userId?: string;
   studentName?: string;
   onOpenDoubt?: () => void;
@@ -130,6 +132,7 @@ export default function StudyHub({
         {tool === "study" && (
           <StudyResources
             studentClass={studentClass}
+            subjectStream={subjectStream}
             userId={userId}
             initialChapter={chapterTarget}
             onInitialChapterOpened={() => {
@@ -140,17 +143,18 @@ export default function StudyHub({
             dataSaver={dataSaver}
           />
         )}
-        {tool === "flashcards" && <FlashcardReview studentClass={ownClass} />}
-        {tool === "mocks" && <MockTestRunner studentClass={ownClass} />}
+        {tool === "flashcards" && <FlashcardReview studentClass={ownClass} subjectStream={subjectStream} />}
+        {tool === "mocks" && <MockTestRunner studentClass={ownClass} subjectStream={subjectStream} />}
         {tool === "mastery" && (
           <MasteryPanel
             studentClass={ownClass}
+            subjectStream={subjectStream}
             onOpenChapter={(target) => openChapter({ classNumber: ownClass, subject: target.subject, chapterTitle: target.chapterTitle })}
           />
         )}
         {tool === "coach" && <AnswerCoach studentClass={ownClass} userId={userId} />}
         {tool === "report" && <LearningReport studentName={studentName} studentClass={ownClass} />}
-        {tool === "offline" && <OfflinePacks studentClass={ownClass} userId={userId} />}
+        {tool === "offline" && <OfflinePacks studentClass={ownClass} subjectStream={subjectStream} userId={userId} />}
         {tool === "reading" && <ReadingSettings userId={userId} />}
       </div>
     </div>
