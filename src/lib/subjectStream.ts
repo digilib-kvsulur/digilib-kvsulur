@@ -1,5 +1,10 @@
 const clean = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+function hasPhrase(text: string, phrase: string) {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`).test(text);
+}
+
 const SUBJECT_ALIASES: Record<string, string[]> = {
   physics: ["physics"],
   chemistry: ["chemistry"],
@@ -61,6 +66,6 @@ export function subjectMatchesStream(subject: string | null | undefined, stream?
   if (!name || name === "general") return true;
   const allowed = streamSubjects(stream);
   return Object.entries(SUBJECT_ALIASES).some(([canonical, aliases]) =>
-    allowed.has(canonical) && aliases.some((alias) => clean(alias) === name || name.includes(clean(alias)) || clean(alias).includes(name)),
+    allowed.has(canonical) && aliases.some((alias) => hasPhrase(name, clean(alias))),
   );
 }
