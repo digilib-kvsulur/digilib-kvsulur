@@ -471,7 +471,7 @@ const TeacherDashboard = () => {
               </div>
             </div>
             <div>
-              <h1 className="text-base font-bold text-[#0f1b3d]">{settings.school_name || "DLMS Teacher Panel"}</h1>
+              <h1 className="text-base font-bold text-[#0f1b3d]">Digital Library</h1>
               <p className="text-xs text-muted-foreground">Welcome, {teacher?.first_name} {teacher?.last_name} {settings.school_tagline ? `· ${settings.school_tagline}` : ""}</p>
             </div>
           </div>

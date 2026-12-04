@@ -458,7 +458,7 @@ const AdminDashboard = () => {
               </div>
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-bold text-foreground truncate">{settings.school_name || "Digital Library & Learning Hub"}</h1>
+              <h1 className="text-sm font-bold text-foreground truncate">Digital Library</h1>
               <p className="text-xs text-muted-foreground">{settings.school_tagline || "DLMS - Admin"}</p>
             </div>
           </div>
