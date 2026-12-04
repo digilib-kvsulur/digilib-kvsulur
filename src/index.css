@@ -355,6 +355,8 @@
   padding: 0 var(--study-gutter) 96px;
 }
 
+.study-v2-chapter-grid { padding-bottom: var(--space-6); }
+
 .study-v2-skeletons {
   padding-top: var(--space-4);
 }

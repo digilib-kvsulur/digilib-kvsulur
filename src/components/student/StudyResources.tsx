@@ -637,6 +637,16 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
 
         {selectedSubject && <div className="study-v2-action border border-border/50 transition-all duration-200" style={{ backgroundColor: subjectTheme(selectedSubject).tint }}><div className="min-w-0"><p className="text-sm font-bold text-slate-800 dark:text-slate-100">Stuck on something?</p><p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Ask the AI Doubt Solver</p></div><Button type="button" disabled={!onOpenDoubt} onClick={() => onOpenDoubt?.()} className="h-10 shrink-0 rounded-xl bg-white px-4 text-xs font-bold text-slate-900 shadow-sm transition-transform hover:bg-white/90 active:scale-[0.97]">Ask a doubt</Button></div>}
 
+        {continueChapter && !selectedChapter && (
+          <div className="mx-4 mt-3 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-white to-cyan-50 p-3 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/30 dark:via-card dark:to-cyan-950/20 sm:px-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Continue studying · {selectedSubject}</p>
+              <p className="truncate text-sm font-bold text-foreground">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p>
+            </div>
+            <Button size="sm" className="h-10 shrink-0 rounded-xl gradient-primary font-bold text-white shadow-sm transition-transform active:scale-[0.97]" onClick={() => openChapter(continueChapter.title)}>Resume <ChevronRight className="ml-1 h-4 w-4" /></Button>
+          </div>
+        )}
+
         {selectedSubject ? <div key={selectedSubject} className="study-v2-chapter-grid animate-in fade-in slide-in-from-bottom-2 duration-200">
           {filteredChapters.length ? filteredChapters.map((chapter, index) => {
             const theme = subjectTheme(selectedSubject);
@@ -666,12 +676,6 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           }) : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">No matching chapters</p><p className="mt-1 text-xs text-muted-foreground">Try another search or subject.</p></div>}
         </div> : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">{streamFilterActive ? `No Class 11 subjects found for ${subjectStream}` : "Class chapter list is not available yet"}</p><p className="mt-1 text-xs text-muted-foreground">{streamFilterActive ? "Ask your teacher to publish approved resources for this combination." : "The chapter list will appear when resources are available."}</p><a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noreferrer">Open NCERT textbook catalogue</a></div>}
 
-        {continueChapter && !selectedChapter && (
-          <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-3 right-3 md:left-[calc(16rem+1.5rem)] md:right-6 z-30 mx-auto max-w-4xl rounded-2xl border border-border/80 bg-card/95 p-3.5 shadow-xl backdrop-blur-md flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Continue studying</p><p className="truncate text-sm font-bold text-foreground">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p></div>
-            <Button size="sm" className="h-11 shrink-0 rounded-xl gradient-primary text-white font-bold shadow-sm transition-transform active:scale-[0.97]" onClick={() => openChapter(continueChapter.title)}>Resume <ChevronRight className="ml-1 h-4 w-4" /></Button>
-          </div>
-        )}
       </section>
     )}
   </div>
