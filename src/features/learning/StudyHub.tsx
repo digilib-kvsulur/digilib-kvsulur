@@ -104,6 +104,15 @@ export default function StudyHub({
         <div className="flex min-w-0 items-center gap-2 px-1.5">
           <span className="text-sm font-extrabold tracking-tight">Study Hub</span>
           <Badge variant="secondary" className="rounded-full font-semibold">Class {ownClass}</Badge>
+          {ownClass === "11" && subjectStream?.trim() && (
+            <span
+              className="inline-flex max-w-[145px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:max-w-[260px]"
+              title={subjectStream.trim()}
+              aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
+            >
+              {subjectStream.trim()}
+            </span>
+          )}
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:pb-0" role="toolbar" aria-label="Study tools">
           {TOOLS.map((item) => {
