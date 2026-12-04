@@ -616,7 +616,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
         </div>
       </section>
     ) : (
-      <section aria-label="Study subjects and chapters" className="study-v2-list animate-in fade-in duration-200">
+      <section aria-label="Study subjects and chapters" className={`study-v2-list animate-in fade-in duration-200 ${continueChapter ? "pb-28 sm:pb-32" : ""}`}>
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-card/40">
           <div className="flex items-center gap-2.5 min-w-0">
             <h1 className="text-lg sm:text-xl font-black text-foreground">Study</h1>
@@ -636,7 +636,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
         {selectedSubject && <div className="study-v2-action border border-border/50 transition-all duration-200" style={{ backgroundColor: subjectTheme(selectedSubject).tint }}><div className="min-w-0"><p className="text-sm font-bold text-slate-800 dark:text-slate-100">Stuck on something?</p><p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Ask the AI Doubt Solver</p></div><Button type="button" disabled={!onOpenDoubt} onClick={() => onOpenDoubt?.()} className="h-10 shrink-0 rounded-xl bg-white px-4 text-xs font-bold text-slate-900 shadow-sm transition-transform hover:bg-white/90 active:scale-[0.97]">Ask a doubt</Button></div>}
 
         {continueChapter && !selectedChapter && (
-          <div className="mx-4 mt-3 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-white to-cyan-50 p-3 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/30 dark:via-card dark:to-cyan-950/20 sm:px-4">
+          <div className="fixed bottom-4 left-4 right-20 z-40 mx-auto flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white/95 p-3 shadow-xl shadow-indigo-950/10 backdrop-blur-md dark:border-indigo-900/70 dark:bg-slate-950/95 sm:bottom-5 sm:left-1/2 sm:right-auto sm:w-[min(760px,calc(100vw-6rem))] sm:-translate-x-1/2 lg:left-[calc(50%+10.75rem)] lg:w-[min(760px,calc(100vw-27rem))] sm:px-4">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Continue studying · {selectedSubject}</p>
               <p className="truncate text-sm font-bold text-foreground">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p>
