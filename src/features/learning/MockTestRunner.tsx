@@ -322,13 +322,13 @@ export default function MockTestRunner({ studentClass }: { studentClass: string 
 
   return (
     <div className="space-y-3">
-      <Card className="rounded-2xl border-primary/20 bg-primary/5 shadow-none">
+      <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-r from-fuchsia-600 via-violet-600 to-indigo-600 text-white shadow-md">
         <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-semibold">Mock tests</p>
-            <p className="text-xs text-muted-foreground">Timed papers with server-side scoring. Your written answers are saved too.</p>
+            <p className="font-bold text-lg">📝 Mock Test Arena</p>
+            <p className="text-xs text-white/80">Pick a paper, beat the clock, and see your score with a colourful answer review.</p>
           </div>
-          <Badge variant="outline" className="w-fit rounded-full">{papers.length} paper{papers.length === 1 ? "" : "s"}</Badge>
+          <Badge className="w-fit rounded-full border border-white/30 bg-white/15 text-white hover:bg-white/15">{papers.length} paper{papers.length === 1 ? "" : "s"}</Badge>
         </CardContent>
       </Card>
 
@@ -359,7 +359,7 @@ export default function MockTestRunner({ studentClass }: { studentClass: string 
       ) : (
         <div className="space-y-2">
           {visiblePapers.map((paper) => (
-            <Card key={paper.id} className="rounded-2xl shadow-none">
+            <Card key={paper.id} className="rounded-2xl border-indigo-200/60 bg-gradient-to-br from-violet-50/70 via-card to-cyan-50/70 shadow-sm dark:border-indigo-900/60 dark:from-violet-950/20 dark:to-cyan-950/20">
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">

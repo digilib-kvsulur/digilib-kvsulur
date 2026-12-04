@@ -22,7 +22,7 @@ export function StudyAnswerMarkdown({ text, sources = [], className = "" }: {
   if (!text.trim()) return null;
 
   return (
-    <div className={`study-answer-content prose prose-sm max-w-none break-words text-foreground dark:prose-invert ${className}`}>
+    <div className={`study-answer-content prose prose-sm max-w-none break-words text-foreground marker:text-violet-500 prose-headings:font-extrabold prose-headings:tracking-tight prose-h2:text-violet-700 prose-h3:text-indigo-700 prose-a:font-semibold prose-a:text-cyan-700 prose-strong:text-fuchsia-700 prose-blockquote:rounded-r-xl prose-blockquote:border-violet-400 prose-blockquote:bg-violet-50/80 prose-blockquote:px-4 prose-blockquote:py-1 prose-code:rounded prose-code:bg-amber-100 prose-code:px-1 prose-code:text-amber-900 dark:prose-invert dark:prose-h2:text-violet-300 dark:prose-h3:text-indigo-300 dark:prose-strong:text-fuchsia-300 dark:prose-blockquote:bg-violet-950/30 dark:prose-code:bg-amber-950/50 dark:prose-code:text-amber-200 ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
         {cleanAnswer(text, sources)}
       </ReactMarkdown>
@@ -40,8 +40,8 @@ export function StudyAnswerSources({ sources }: { sources?: AnswerSource[] }) {
         {sources.map((source) => {
           const label = source.source_label ? `${source.title} · ${source.source_label}` : source.title;
           return (
-            <li key={source.id} className="min-w-0 rounded-xl border bg-muted/20 px-3 py-2 text-xs leading-5">
-              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">{sources.indexOf(source) + 1}</span>
+            <li key={source.id} className="min-w-0 rounded-xl border border-cyan-200/70 bg-gradient-to-r from-cyan-50/80 to-indigo-50/80 px-3 py-2 text-xs leading-5 dark:border-cyan-900/50 dark:from-cyan-950/30 dark:to-indigo-950/30">
+              <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 font-bold text-white">{sources.indexOf(source) + 1}</span>
               {source.source_url
                 ? <a href={source.source_url} target="_blank" rel="noreferrer" className="break-words text-primary underline-offset-2 hover:underline">{label}</a>
                 : <span className="break-words">{label}</span>}

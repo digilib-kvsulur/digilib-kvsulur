@@ -250,7 +250,7 @@ export default function StudyDoubtSolver({ userId, studentClass, onOpenResources
 
         {/* Answer Card */}
         {answer && !loading && (
-          <Card className="rounded-2xl border-primary/20 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-violet-50 via-card to-cyan-50 shadow-md ring-1 ring-violet-200/70 animate-in fade-in slide-in-from-bottom-2 duration-300 dark:from-violet-950/30 dark:to-cyan-950/30 dark:ring-violet-900/70">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Sparkles className="h-4 w-4 text-primary" /> Step-by-step explanation
@@ -258,8 +258,8 @@ export default function StudyDoubtSolver({ userId, studentClass, onOpenResources
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Question echo */}
-              <div className="rounded-xl bg-muted/50 px-4 py-3 text-sm">
-                <span className="font-semibold">Question read: </span>{answer.extracted_question}
+              <div className="rounded-xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 to-cyan-50 px-4 py-3 text-sm dark:border-indigo-900/70 dark:from-indigo-950/40 dark:to-cyan-950/30">
+                <span className="font-bold text-indigo-700 dark:text-indigo-300">Question read: </span>{answer.extracted_question}
               </div>
 
               {/* Main answer */}
@@ -280,8 +280,8 @@ export default function StudyDoubtSolver({ userId, studentClass, onOpenResources
               ) : null}
 
               {/* Final answer callout */}
-              <div className="rounded-xl border-l-4 border-primary bg-primary/5 p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-primary">Final answer</p>
+              <div className="rounded-2xl border border-emerald-300/70 border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 p-4 shadow-sm dark:border-emerald-800 dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-cyan-950/30">
+                <p className="text-xs font-black uppercase tracking-wide text-emerald-700 dark:text-emerald-300">✅ Final answer</p>
                 <div className="mt-1 text-base font-bold"><StudyAnswerMarkdown text={answer.final_answer || ""} sources={answer.sources} className="[&_p]:my-0" /></div>
               </div>
 

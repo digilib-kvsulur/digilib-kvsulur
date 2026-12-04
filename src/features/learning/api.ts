@@ -125,7 +125,7 @@ export async function logLearningEvent(event: string, entityType?: string, entit
   }
 }
 
-export async function fetchLearningResources(classNumber: string, types: string[], subject?: string): Promise<StudyResource[]> {
+export async function fetchLearningResources(classNumber: string, types: string[], subject?: string, includeAllClasses = true): Promise<StudyResource[]> {
   const pageSize = 1000;
   const all: StudyResource[] = [];
   for (let from = 0; ; from += pageSize) {
@@ -133,7 +133,7 @@ export async function fetchLearningResources(classNumber: string, types: string[
       .from("study_materials")
       .select("id,title,description,subject,student_class,chapter_title,topic,resource_type,marks,source_label,source_url,markdown_content,file_url,updated_at")
       .eq("review_status", "approved")
-      .in("student_class", [classNumber, "All"])
+      .in("student_class", includeAllClasses ? [classNumber, "All"] : [classNumber])
       .in("resource_type", types)
       .order("subject", { ascending: true })
       .order("chapter_title", { ascending: true })

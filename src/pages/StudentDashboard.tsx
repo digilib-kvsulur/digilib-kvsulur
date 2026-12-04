@@ -445,6 +445,7 @@ const StudentDashboard = () => {
       items: [
         { id: "overview" as Tab, label: "Overview", icon: Home },
         { id: "portfolio" as Tab, label: "My Portfolio", icon: FileText },
+        { id: "network" as Tab, label: "Network · Friends", icon: Users },
       ],
     },
     {
@@ -478,7 +479,6 @@ const StudentDashboard = () => {
         { id: "games" as Tab, label: "Games Corner", icon: Gamepad2 },
         ...(FEATURE_FLAGS.communityAndFriendsChat ? [
           { id: "invite" as Tab, label: "Invite Friends (+250 XP)", icon: UserPlus },
-          { id: "network" as Tab, label: "Network", icon: Users },
         ] : []),
         { id: "vacation" as Tab, label: "Vacation Campaign", icon: Sun },
         ...(bountyVisible ? [{ id: "bounty" as Tab, label: "Bug Bounty", icon: Target }] : []),
@@ -543,7 +543,7 @@ const StudentDashboard = () => {
     const roomParam = params.get("room");
     const tabParam = params.get("tab") as Tab | null;
 
-    if (tabParam && !FEATURE_FLAGS.communityAndFriendsChat && ["community", "chat", "network", "invite"].includes(tabParam)) return;
+    if (tabParam && !FEATURE_FLAGS.communityAndFriendsChat && ["community", "chat", "invite"].includes(tabParam)) return;
     const legacyLearningTabs: Tab[] = ["materials", "ncert", "study-guide", "study", "books"];
     if (tabParam && (navItems.some(n => n.id === tabParam) || legacyLearningTabs.includes(tabParam) || tabParam === "rotational-results" || tabParam === "event-results")) {
       if (tabParam === "books") {

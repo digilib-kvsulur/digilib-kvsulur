@@ -163,12 +163,12 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
   if (!track || !lesson) {
     return (
       <div className="space-y-3">
-        <Card className="rounded-2xl border-primary/20 bg-primary/5 shadow-none">
+        <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-r from-amber-500 via-orange-500 to-pink-600 text-white shadow-md">
           <CardContent className="flex items-start gap-3 p-4">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="h-5 w-5" /></div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white"><Sparkles className="h-5 w-5" /></div>
             <div>
-              <p className="font-semibold">Skills Lab</p>
-              <p className="text-xs text-muted-foreground">Short, practical lessons for the skills school does not always cover. Lessons and challenges are self-paced.</p>
+              <p className="font-bold">✨ Skills Lab · Class {classNumber}</p>
+              <p className="text-xs text-white/85">Build practical skills with short, self-paced lessons and hands-on challenges.</p>
             </div>
           </CardContent>
         </Card>
@@ -179,7 +179,7 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
             const done = trackLessons.filter((lessonRow) => completed.has(lessonRow.id)).length;
             const percent = trackLessons.length ? Math.round((done / trackLessons.length) * 100) : 0;
             return (
-              <Card key={item.id} className="rounded-2xl shadow-none">
+              <Card key={item.id} className="rounded-2xl border-border/60 bg-gradient-to-br from-amber-50/70 via-card to-pink-50/60 shadow-sm dark:from-amber-950/20 dark:to-pink-950/20">
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">
                     <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: `${item.accent}18`, color: item.accent }}><Icon className="h-5 w-5" /></div>
@@ -248,7 +248,7 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
         </Card>
 
         <div className="min-w-0 space-y-3">
-          <Card className="rounded-2xl shadow-none">
+          <Card className="rounded-2xl border-violet-200/70 bg-gradient-to-br from-violet-50/70 via-card to-cyan-50/60 shadow-sm dark:border-violet-900/60 dark:from-violet-950/20 dark:to-cyan-950/20">
             <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
               <div className="min-w-0">
                 <CardTitle className="text-lg">{lesson.title}</CardTitle>

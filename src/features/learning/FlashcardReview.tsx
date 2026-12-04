@@ -52,7 +52,7 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
     try {
       const [dueData, resourceData] = await Promise.all([
         fetchDueFlashcards(30),
-        fetchLearningResources(studentClass, ["flashcards", "quick_revision", "formula_sheet"]),
+        fetchLearningResources("11", ["flashcards", "quick_revision", "formula_sheet"], undefined, false),
       ]);
       setDue(dueData);
       setResources(resourceData.filter((resource) => Boolean(resource.markdown_content?.trim())));
@@ -220,10 +220,11 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((index + (flipped ? 0.5 : 0)) / cards.length) * 100}%` }} />
         </div>
 
-        <Card className="rounded-2xl shadow-sm">
-          <CardContent className="min-h-[280px] space-y-4 p-5">
+        <Card className={`overflow-hidden rounded-3xl border-0 shadow-lg ${flipped ? "bg-gradient-to-br from-violet-700 via-indigo-600 to-fuchsia-600 text-white" : "bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 text-white"}`}>
+          <CardContent className="relative min-h-[300px] space-y-4 p-5 sm:p-7">
+            <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
             <div className="flex items-center justify-between gap-2">
-              <Badge variant="secondary" className="rounded-full">{flipped ? "Answer" : "Question"}</Badge>
+              <Badge className="rounded-full border border-white/25 bg-white/15 text-white hover:bg-white/15">{flipped ? "✨ Answer" : "🧠 Question"}</Badge>
               <div className="flex items-center gap-1">
                 {current.chapter_title && <span className="max-w-[180px] truncate text-xs text-muted-foreground">{current.chapter_title}</span>}
                 {supported && (
@@ -231,7 +232,7 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 rounded-lg"
+                    className="h-9 w-9 rounded-lg text-white hover:bg-white/15 hover:text-white"
                     aria-label={speaking ? "Stop reading" : "Read aloud"}
                     onClick={() => (speaking ? stop() : speak(flipped ? current.back : current.front))}
                   >
@@ -240,9 +241,9 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
                 )}
               </div>
             </div>
-            <button type="button" className="w-full text-left" onClick={() => setFlipped((value) => !value)} aria-label={flipped ? "Show question" : "Show answer"}>
+            <button type="button" className="relative w-full text-left [&_.prose]:text-white [&_.prose_*]:text-white [&_.prose_strong]:text-amber-200 [&_.prose_a]:text-cyan-200" onClick={() => setFlipped((value) => !value)} aria-label={flipped ? "Show question" : "Show answer"}>
               <Markdown>{flipped ? current.back : current.front}</Markdown>
-              <p className="mt-4 text-xs text-muted-foreground">{flipped ? "Tap to see the question again" : "Tap the card to reveal the answer"}</p>
+              <p className="mt-4 text-xs text-white/75">{flipped ? "Tap to see the question again" : "Tap the card to reveal the answer"}</p>
             </button>
           </CardContent>
         </Card>
@@ -300,16 +301,16 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
 
   return (
     <div className="space-y-3">
-      <Card className="rounded-2xl border-primary/20 bg-primary/5 shadow-none">
+      <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 text-white shadow-md">
         <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Layers className="h-5 w-5" /></div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white"><Layers className="h-5 w-5" /></div>
             <div>
               <p className="font-semibold">{due?.due_count ? `${due.due_count} card${due.due_count === 1 ? "" : "s"} due now` : "No cards due right now"}</p>
-              <p className="text-xs text-muted-foreground">{due?.total || 0} cards in your deck · {due?.learned || 0} learned</p>
+              <p className="text-xs text-white/80">{due?.total || 0} cards in your deck · {due?.learned || 0} learned · Class 11 sources only</p>
             </div>
           </div>
-          <Button type="button" className="min-h-11 rounded-xl" onClick={startReview} disabled={!cards.length}>
+          <Button type="button" className="min-h-11 rounded-xl bg-white font-bold text-blue-700 hover:bg-white/90" onClick={startReview} disabled={!cards.length}>
             <Brain className="mr-1.5 h-4 w-4" /> {cards.length ? "Start review" : "Nothing due"}
           </Button>
         </CardContent>
@@ -389,10 +390,10 @@ export default function FlashcardReview({ studentClass }: { studentClass: string
               <div key={group} className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</p>
                 {items.map((resource) => (
-                  <div key={resource.id} className="flex items-center gap-3 rounded-xl border p-2.5">
+                    <div key={resource.id} className="flex items-center gap-3 rounded-xl border border-indigo-200/60 bg-gradient-to-r from-indigo-50/80 via-white to-cyan-50/80 p-2.5 dark:border-indigo-900/60 dark:from-indigo-950/30 dark:via-card dark:to-cyan-950/30">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{resource.title}</p>
-                      <p className="truncate text-xs text-muted-foreground">{resource.chapter_title || resource.description || "Revision resource"}</p>
+                        <p className="truncate text-xs text-muted-foreground">Class 11 · {resource.chapter_title || resource.description || "Revision resource"}</p>
                     </div>
                     <Button type="button" size="sm" variant="outline" className="min-h-9 shrink-0 rounded-lg" disabled={seeding === resource.id} onClick={() => void seed(resource)}>
                       {seeding === resource.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}

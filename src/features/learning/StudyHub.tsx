@@ -98,7 +98,7 @@ export default function StudyHub({
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-3">
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-border/70 bg-card/85 p-2.5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2 px-1.5">
           <span className="text-sm font-extrabold tracking-tight">Study Hub</span>
           <Badge variant="secondary" className="rounded-full font-semibold">Class {ownClass}</Badge>
@@ -115,8 +115,8 @@ export default function StudyHub({
                 onClick={() => chooseTool(item.value)}
                 className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-200 active:scale-[0.97] sm:text-sm ${
                   active
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
-                    : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    ? "bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/25"
+                    : "text-muted-foreground hover:bg-white/70 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
                 }`}
               >
                 <Icon className="h-4 w-4" /> {item.label}
