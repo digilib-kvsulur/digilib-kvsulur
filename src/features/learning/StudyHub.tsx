@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  Accessibility, BarChart3, BookOpen, Download, FileText, Layers, PenLine, Target,
+  Accessibility, BarChart3, BookOpen, Download, FileText, Layers, PenLine, Search, Target, X,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import StudyResources from "@/components/student/StudyResources";
 import type { StudyChapterTarget } from "@/components/student/StudyResumeCard";
 import { Badge } from "@/components/ui/badge";
@@ -77,6 +78,8 @@ export default function StudyHub({
     return isTool(initialTool) ? initialTool : "study";
   });
   const [chapterTarget, setChapterTarget] = useState<StudyChapterTarget | null>(initialChapter || null);
+  const [chapterSearch, setChapterSearch] = useState("");
+  const [chapterOpen, setChapterOpen] = useState(Boolean(initialChapter));
   const { dataSaver } = useReadingPrefs(userId);
 
   useEffect(() => {
@@ -90,23 +93,26 @@ export default function StudyHub({
 
   const chooseTool = (next: Tool) => {
     setTool(next);
+    if (next !== "study") setChapterOpen(false);
     syncUrl(next);
   };
 
   const openChapter = (target: StudyChapterTarget) => {
     setChapterTarget(target);
+    setChapterOpen(true);
     chooseTool("study");
   };
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-3">
-      <div className="flex flex-col gap-2.5 rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-2 px-1.5">
-          <span className="text-sm font-extrabold tracking-tight">Study Hub</span>
-          <Badge variant="secondary" className="rounded-full font-semibold">Class {ownClass}</Badge>
+      <div className="rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20">
+        <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 items-center gap-2 px-1.5">
+          <span className="shrink-0 whitespace-nowrap text-sm font-extrabold tracking-tight">Study Hub</span>
+          <Badge variant="secondary" className="shrink-0 rounded-full font-semibold">Class {ownClass}</Badge>
           {ownClass === "11" && subjectStream?.trim() && (
             <span
-              className="inline-flex max-w-[145px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:max-w-[260px]"
+              className="inline-flex max-w-[105px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:max-w-[200px]"
               title={subjectStream.trim()}
               aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
             >
@@ -114,7 +120,7 @@ export default function StudyHub({
             </span>
           )}
         </div>
-        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:pb-0" role="toolbar" aria-label="Study tools">
+        <div className="flex min-w-0 flex-1 justify-start gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:justify-end sm:pb-0" role="toolbar" aria-label="Study tools">
           {TOOLS.map((item) => {
             const Icon = item.icon;
             const active = tool === item.value;
@@ -135,6 +141,24 @@ export default function StudyHub({
             );
           })}
         </div>
+        </div>
+        {tool === "study" && !chapterOpen && (
+          <div className="relative mt-2 border-t border-indigo-200/50 pt-2 dark:border-indigo-900/50">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500/80" />
+            <Input
+              value={chapterSearch}
+              onChange={(event) => setChapterSearch(event.target.value)}
+              placeholder="Search chapters and study resources"
+              aria-label="Search chapters and study resources"
+              className="h-10 rounded-xl border-indigo-200/60 bg-white/75 pl-10 pr-10 shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
+            />
+            {chapterSearch && (
+              <button type="button" onClick={() => setChapterSearch("")} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-indigo-100 hover:text-indigo-700 dark:hover:bg-indigo-900/50">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div key={tool} className="animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -142,6 +166,8 @@ export default function StudyHub({
           <StudyResources
             studentClass={studentClass}
             subjectStream={subjectStream}
+            chapterSearch={chapterSearch}
+            onChapterSelectionChange={setChapterOpen}
             userId={userId}
             initialChapter={chapterTarget}
             onInitialChapterOpened={() => {

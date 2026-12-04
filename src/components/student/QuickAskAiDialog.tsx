@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpenCheck, Lightbulb, Loader2, Sparkles } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -55,8 +55,8 @@ export default function QuickAskAiDialog({
       setSubject(initialSubject);
     }
     const clean = selectedText.trim();
-    const prefix = chapterTitle ? `From "${chapterTitle}":\n\n` : "";
-    setQuestion(clean ? `${prefix}"${clean}"\n\nExplain this clearly.` : prefix);
+    const prefix = chapterTitle ? `Chapter: ${chapterTitle}\n\n` : "";
+    setQuestion(clean ? `${prefix}Explain this clearly, step by step:\n\n${clean}` : prefix);
     setAnswer(null);
     setError("");
   }, [open, selectedText, defaultClass, initialSubject, chapterTitle]);
@@ -114,14 +114,23 @@ export default function QuickAskAiDialog({
             </span>
             ASK DLMS AI
           </DialogTitle>
+          <DialogDescription className="pl-12 text-xs text-muted-foreground sm:text-sm">
+            Turn a tricky line into a clear, step-by-step explanation.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+          {chapterTitle && (
+            <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-white to-cyan-50 px-3.5 py-3 dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-card dark:to-cyan-950/30">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-300">Study context</p>
+              <p className="mt-1 truncate text-sm font-semibold text-foreground">Class {classValue} <span className="mx-1 text-indigo-400">·</span> {subject} <span className="mx-1 text-indigo-400">·</span> {chapterTitle}</p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1">
               <Label className="text-xs">Class</Label>
               <Select value={classValue} onValueChange={setClassValue}>
-                <SelectTrigger className="h-9">
+                <SelectTrigger className="h-10 rounded-xl border-indigo-200/70 bg-white/80 dark:border-indigo-900/60 dark:bg-background/80">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -134,7 +143,7 @@ export default function QuickAskAiDialog({
             <div className="space-y-1">
               <Label className="text-xs">Subject</Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="h-9">
+                <SelectTrigger className="h-10 rounded-xl border-indigo-200/70 bg-white/80 dark:border-indigo-900/60 dark:bg-background/80">
                   <SelectValue placeholder="Choose subject" />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,20 +159,23 @@ export default function QuickAskAiDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="quick-ask-question" className="text-xs">Selected text / your doubt</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="quick-ask-question" className="text-xs font-semibold">Your question</Label>
+              <span className="text-[11px] text-muted-foreground">You can edit it before sending</span>
+            </div>
             <textarea
               id="quick-ask-question"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              rows={4}
+              rows={5}
               maxLength={8000}
               placeholder="Paste or type the line you want explained…"
-              className="flex w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-[136px] w-full resize-y rounded-2xl border border-indigo-200/70 bg-white/90 px-4 py-3 text-sm leading-6 shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:border-indigo-900/60 dark:bg-background"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            <Button type="button" onClick={() => ask("solve")} disabled={loading || !question.trim()} className="min-h-10 gap-2 rounded-xl">
+            <Button type="button" onClick={() => ask("solve")} disabled={loading || !question.trim()} className="min-h-11 gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 px-5 font-bold text-white shadow-lg shadow-indigo-500/20 hover:from-violet-700 hover:via-indigo-700 hover:to-cyan-700">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               Explain with AI
             </Button>

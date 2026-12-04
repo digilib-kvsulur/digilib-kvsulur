@@ -44,8 +44,9 @@ export default function AskAiSelectionLayer({
       setCoords(null);
       return;
     }
-    const top = Math.max(12, Math.min(window.innerHeight - 56, rect.top - 48));
-    const left = Math.max(16, Math.min(window.innerWidth - 170, rect.left + rect.width / 2 - 75));
+    // Keep the selection action in a predictable corner instead of covering nearby note text.
+    const top = Math.max(16, window.innerHeight - 176);
+    const left = Math.max(16, window.innerWidth - 232);
     setSelectionText(text);
     setCoords({ top, left });
   }, [dialogOpen]);
@@ -79,7 +80,7 @@ export default function AskAiSelectionLayer({
 
       {coords && (
         <div
-          className="fixed z-50 animate-in fade-in zoom-in-95 duration-150"
+          className="fixed z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
           style={{ top: `${coords.top}px`, left: `${coords.left}px` }}
         >
           <Button
@@ -87,10 +88,11 @@ export default function AskAiSelectionLayer({
             size="sm"
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleAskClick}
-            className="h-9 gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-lg ring-2 ring-background"
+            title="Explain the selected text with AI"
+            className="h-10 gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 px-4 text-xs font-bold text-white shadow-xl shadow-indigo-900/20 ring-2 ring-background transition-transform hover:scale-[1.02]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            ASK DLMS AI
+            Ask DLMS AI
           </Button>
         </div>
       )}

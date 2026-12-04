@@ -89,7 +89,7 @@ function inferBoard(resource: Resource) {
   return resource.source_label || "PYQ";
 }
 
-export default function StudyResources({ studentClass, subjectStream, userId, onOpenDoubt, initialChapter, onInitialChapterOpened, dataSaver = false }: { studentClass?: string | number | null; subjectStream?: string | null; userId?: string; onOpenDoubt?: () => void; initialChapter?: { classNumber: string; subject: string; chapterTitle: string } | null; onInitialChapterOpened?: () => void; dataSaver?: boolean }) {
+export default function StudyResources({ studentClass, subjectStream, userId, onOpenDoubt, initialChapter, onInitialChapterOpened, dataSaver = false, chapterSearch = "", onChapterSelectionChange }: { studentClass?: string | number | null; subjectStream?: string | null; userId?: string; onOpenDoubt?: () => void; initialChapter?: { classNumber: string; subject: string; chapterTitle: string } | null; onInitialChapterOpened?: () => void; dataSaver?: boolean; chapterSearch?: string; onChapterSelectionChange?: (open: boolean) => void }) {
   const parsedClass = Number(String(studentClass ?? "").match(/\d+/)?.[0] || 6);
   const ownClass = String(Math.min(12, Math.max(6, parsedClass)));
   const [classFilter, setClassFilter] = useState(ownClass);
@@ -103,8 +103,6 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedChapter, setSelectedChapter] = useState("");
-  const [chapterSearchOpen, setChapterSearchOpen] = useState(false);
-  const [chapterSearch, setChapterSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -240,6 +238,9 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   }, [initialChapter, loading, selectedSubject, chapters, onInitialChapterOpened]);
 
   const activeChapter = chapters.find((item) => item.title === selectedChapter);
+  useEffect(() => {
+    onChapterSelectionChange?.(Boolean(selectedChapter));
+  }, [selectedChapter, onChapterSelectionChange]);
   const activeProgress = activeChapter && userId ? chapterProgress[progressKey(classFilter, selectedSubject, activeChapter.title)] : undefined;
   const filteredChapters = chapters.filter((chapter) => chapter.title.toLowerCase().includes(chapterSearch.trim().toLowerCase()));
   const chapterResources = activeChapter?.resources || [];
@@ -625,10 +626,8 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
               <SelectContent className="rounded-xl">{Array.from({ length: 7 }, (_, i) => String(i + 6)).map((c) => <SelectItem key={c} value={c}>Class {c}{c === ownClass ? " · My class" : ""}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl text-muted-foreground hover:text-foreground" aria-label="Search chapters" onClick={() => setChapterSearchOpen((o) => !o)}><Search className="h-4.5 w-4.5" /></Button>
         </header>
 
-        {chapterSearchOpen && <div className="px-4 pt-4"><div className="relative"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input autoFocus className="min-h-11 rounded-xl pl-11 text-sm" value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} placeholder={`Search ${selectedSubject || "chapters"}`} aria-label="Search chapters" /></div></div>}
         <div className="study-v2-tabs no-scrollbar" role="tablist" aria-label="Subjects">
           {subjects.map((s) => { const theme = subjectTheme(s); const Icon = theme.icon; const active = selectedSubject.toLowerCase() === s.toLowerCase(); return <button key={s} ref={active ? activeSubjectRef : undefined} type="button" role="tab" aria-selected={active} onClick={() => chooseSubject(s)} className={`study-v2-tab ${active ? "study-v2-tab-active" : ""}`}><span className="study-v2-subject-icon" style={{ backgroundColor: active ? theme.color : theme.tint, color: active ? "#fff" : theme.color }}><Icon className="h-4.5 w-4.5" /></span><span className="study-v2-tab-label" title={s}>{shortSubjectName(s)}</span></button>; })}
         </div>
