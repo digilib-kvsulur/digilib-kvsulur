@@ -135,7 +135,7 @@ export default function ExportReports() {
     doc.setFont("Helvetica", "bold");
     doc.setFontSize(16);
     doc.setTextColor(79, 70, 229); // Brand Indigo color
-    doc.text("Digital Library & Learning Hub", 14, 15);
+    doc.text("PM SHRI Kendriya Vidyalaya AFS Sulur", 14, 15);
     
     doc.setFont("Helvetica", "normal");
     doc.setFontSize(10);
@@ -707,7 +707,7 @@ export default function ExportReports() {
           const admNum = rawAdm || "—";
           const roll = (s.roll_number || "").trim() || "—";
           const cls = (s.student_class || "").trim() || "—";
-          // Barcode is purely numeric admission number in Digital Library standard
+          // Barcode is purely numeric admission number in KV Sulur standard
           const barcode = (s.library_card_barcode || "").trim() || rawAdm || "—";
           const email = (s.email || "").trim() || "—";
           const phone = (s.phone || "").trim() || "—";
@@ -1083,7 +1083,7 @@ export default function ExportReports() {
                 Master Registries & Complete Ledgers
               </h3>
               <Badge variant="outline" className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200">
-                Official Digital Library Records
+                Official KV Sulur DLMS Records
               </Badge>
             </div>
 

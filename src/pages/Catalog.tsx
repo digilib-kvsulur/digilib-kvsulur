@@ -415,17 +415,17 @@ const Catalog = () => {
           <div className="flex items-center space-x-2.5 cursor-pointer" onClick={() => navigate("/dashboard")}>
             {/* Dual Logo Placeholders */}
             <div className="flex items-center -space-x-2 shrink-0">
-              <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title=" Logo">
-                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
+              <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
+                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
                 <Sparkles className="h-4 w-4 text-amber-500 absolute hidden" />
               </div>
               <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs z-10" title="KV Logo">
-                <img src="/logos/dlms-mark.svg" alt="Digital Library" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
+                <img src="/logos/kv.png" alt="KV" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
                 <BookOpen className="h-4 w-4 text-indigo-600 absolute hidden" />
               </div>
             </div>
             <div>
-              <h1 className="text-xs font-black tracking-tight text-slate-900 leading-none">DLMS Digital Library</h1>
+              <h1 className="text-xs font-black tracking-tight text-slate-900 leading-none">DLMS KV Sulur</h1>
               <p className="text-[8px] text-indigo-600 font-bold uppercase tracking-wider mt-0.5">Catalog</p>
             </div>
           </div>
@@ -633,7 +633,7 @@ const Catalog = () => {
                     <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                       <BookOpen className="h-4.5 w-4.5 text-indigo-600" /> Featured &amp; Popular Books
                     </h3>
-                    <p className="text-xs text-slate-500">Frequently borrowed titles &amp; recommended reading in Digital Library</p>
+                    <p className="text-xs text-slate-500">Frequently borrowed titles &amp; recommended reading in KV Sulur</p>
                   </div>
                   <Badge variant="secondary" className="text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                     Popular Picks

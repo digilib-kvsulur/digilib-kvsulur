@@ -34,7 +34,7 @@ if (new URLSearchParams(window.location.search).get('migrated') === 'true') {
   setTimeout(async () => {
     try {
       const { toast } = await import('sonner');
-      toast.success('🎉 Welcome to the official Digital Library DigiLib domain!', {
+      toast.success('🎉 Welcome to the official KV Sulur DigiLib domain!', {
         description: 'You\'re now on dlms.kvsulur.in — follow the steps to add it to your home screen.',
         duration: 8000,
       });

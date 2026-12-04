@@ -37,7 +37,7 @@ const PolicyModal = ({ onClose }: { onClose: () => void }) => (
               Community & Moderation Policy
             </h3>
             <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
-              Digital Library & Learning Hub Digital Library
+              PM SHRI KV Sulur Digital Library
             </p>
           </div>
         </div>
@@ -153,8 +153,8 @@ export default function PlatformPause() {
             <div className="absolute inset-0 rounded-2xl blur-lg bg-blue-500/30 group-hover:bg-blue-500/50 transition-all duration-500" />
             <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-blue-500/30 shadow-xl overflow-hidden p-2 flex-shrink-0">
               <img
-                src="/logos/dlms-mark.svg"
-                alt="Digital Library"
+                src="/logos/kv-square.png"
+                alt="KV Sulur"
                 className="w-full h-full object-contain max-w-full max-h-full"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
@@ -168,7 +168,7 @@ export default function PlatformPause() {
           {/* School Name Pill */}
           <div className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-[11px] sm:text-xs font-semibold tracking-wide max-w-full">
             <Heart className="w-3.5 h-3.5 fill-blue-500/30 flex-shrink-0" />
-            <span className="truncate">Digital Library & Learning Hub · DIGITAL LIBRARY</span>
+            <span className="truncate">PM SHRI KV AFS SULUR · DIGITAL LIBRARY</span>
           </div>
 
           {/* Main Headline */}
@@ -303,7 +303,7 @@ export default function PlatformPause() {
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-center">
             <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 flex-shrink-0" />
             <span className="font-semibold text-foreground text-[11px] sm:text-xs">
-              Digital Library & Learning Hub
+              PM SHRI Kendriya Vidyalaya AFS Sulur
             </span>
           </div>
           <p className="text-[10px] sm:text-[11px] opacity-75 max-w-md text-balance leading-normal">

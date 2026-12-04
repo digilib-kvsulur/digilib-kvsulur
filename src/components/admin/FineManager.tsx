@@ -22,7 +22,7 @@ export default function FineManager() {
     rate_per_day: 1,
     grace_period_days: 0,
     upi_id: "",
-    upi_payee_name: "Digital Library & Learning Hub Library",
+    upi_payee_name: "PM SHRI KV AFS Sulur Library",
   });
   const [saving, setSaving] = useState(false);
   const [students, setStudents] = useState<any[]>([]);
@@ -53,7 +53,7 @@ export default function FineManager() {
         rate_per_day: Number(fs.rate_per_day) || 1,
         grace_period_days: Number(fs.grace_period_days) || 0,
         upi_id: fs.upi_id || "",
-        upi_payee_name: fs.upi_payee_name || "Digital Library & Learning Hub Library",
+        upi_payee_name: fs.upi_payee_name || "PM SHRI KV AFS Sulur Library",
       });
     }
     setStudents(studs || []);

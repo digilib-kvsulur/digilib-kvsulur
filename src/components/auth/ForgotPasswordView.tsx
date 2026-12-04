@@ -285,7 +285,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
       <div>
         <h3 className="text-2xl font-black text-slate-900 tracking-tight">Account Recovery</h3>
         <p className="text-xs text-slate-500 mt-1">
-          Recover your Digital Library password via Google account, registered email, or student verification.
+          Recover your KV Sulur DLMS password via Google account, registered email, or student verification.
         </p>
       </div>
 

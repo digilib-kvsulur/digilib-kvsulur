@@ -340,7 +340,7 @@ const ResetPassword = () => {
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-primary flex items-center justify-center shadow-lg shadow-primary/25 mb-3">
             <BookOpen className="h-7 w-7 text-white" />
           </div>
-          <h1 className="text-xl font-black tracking-tight text-foreground">Digital Library & Learning Hub</h1>
+          <h1 className="text-xl font-black tracking-tight text-foreground">PM SHRI KV AFS SULUR</h1>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Digital Library Security</p>
         </div>
 
@@ -491,7 +491,7 @@ const ResetPassword = () => {
                 </div>
                 <h2 className="text-xl font-black text-foreground tracking-tight">Set New Password</h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Create a strong, memorable password for your Digital Library account.
+                  Create a strong, memorable password for your KV Sulur DLMS account.
                 </p>
               </div>
 

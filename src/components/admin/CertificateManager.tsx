@@ -622,7 +622,7 @@ export default function CertificateManager() {
       saveCertificateLayout(OFFICIAL_KV_LAYOUT),
       saveCertificateTemplateUrl(OFFICIAL_KV_TEMPLATE_URL),
     ]);
-    toast({ title: "Reset Complete", description: "Bilingual Digital Library template restored." });
+    toast({ title: "Reset Complete", description: "Bilingual KV Sulur template restored." });
   };
 
   const getCertRenderData = (cert: CertificateRow): CertificateRenderData => {
@@ -770,7 +770,7 @@ export default function CertificateManager() {
             <div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Active Design</p>
               <p className="text-xs font-semibold text-purple-700 mt-1.5 truncate max-w-[140px]">
-                {templateUrl === OFFICIAL_KV_TEMPLATE_URL ? "Digital Library Official" : "Custom / Preset"}
+                {templateUrl === OFFICIAL_KV_TEMPLATE_URL ? "KV Sulur Official" : "Custom / Preset"}
               </p>
             </div>
             <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
@@ -922,7 +922,7 @@ export default function CertificateManager() {
                     <Sparkles className="h-4 w-4 text-amber-500" /> Certificate Template Studio
                   </CardTitle>
                   <CardDescription>
-                    Switch between the official Digital Library template, vector styles, or upload your own background.
+                    Switch between the official KV Sulur template, vector styles, or upload your own background.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -940,7 +940,7 @@ export default function CertificateManager() {
                     onChange={handleTemplateUpload}
                   />
                   <Button variant="ghost" size="sm" onClick={resetToOfficialKvLayout}>
-                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset to Official Digital Library
+                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset to Official KV Sulur
                   </Button>
                 </div>
               </div>
@@ -997,7 +997,7 @@ export default function CertificateManager() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={resetToOfficialKvLayout}>
-                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset to Calibrated Digital Library
+                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset to Calibrated KV Sulur
                   </Button>
                   <Button onClick={handleSaveLayout} disabled={savingLayout} size="sm">
                     <Save className="h-4 w-4 mr-1.5" /> {savingLayout ? "Saving…" : "Save Layout & Plain Text"}
@@ -1200,7 +1200,7 @@ export default function CertificateManager() {
                       during: "वर्ष 2026-2027",
                       title: "First Position",
                       titleHindi: "प्रथम स्थान",
-                      commonText: commonText || "Digital Library & Learning Hub LIBRARY",
+                      commonText: commonText || "PM SHRI KV AFS SULUR LIBRARY",
                       description: "For securing top position in library reading activities",
                       issuedAt: new Date().toISOString(),
                       templateUrl,

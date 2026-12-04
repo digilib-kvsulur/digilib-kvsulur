@@ -30,7 +30,7 @@ export default function LibrarySettings() {
   const [saving, setSaving] = useState(false);
   const [finePerDay, setFinePerDay] = useState(1);
   const [upiId, setUpiId] = useState("");
-  const [upiPayeeName, setUpiPayeeName] = useState("Digital Library & Learning Hub Library");
+  const [upiPayeeName, setUpiPayeeName] = useState("PM SHRI KV AFS Sulur Library");
   const [monthlyGoal, setMonthlyGoal] = useState(3);
   const [templateUrl, setTemplateUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -142,7 +142,7 @@ export default function LibrarySettings() {
       const upserts = [
         { key: "fine_per_day", value: finePerDay as any },
         { key: "upi_id", value: (upiId || "").trim() as any },
-        { key: "upi_payee_name", value: ((upiPayeeName || "").trim() || "Digital Library & Learning Hub Library") as any },
+        { key: "upi_payee_name", value: ((upiPayeeName || "").trim() || "PM SHRI KV AFS Sulur Library") as any },
         { key: "monthly_reading_goal", value: monthlyGoal as any },
         { key: "certificate_template_url", value: (templateUrl || null) as any },
         { key: "dev_message_enabled", value: devMessageEnabled as any },
@@ -170,7 +170,7 @@ export default function LibrarySettings() {
           id: 1,
           rate_per_day: finePerDay,
           upi_id: (upiId || "").trim(),
-          upi_payee_name: (upiPayeeName || "").trim() || "Digital Library & Learning Hub Library",
+          upi_payee_name: (upiPayeeName || "").trim() || "PM SHRI KV AFS Sulur Library",
           updated_at: new Date().toISOString(),
         });
       } catch (fErr) {
@@ -283,7 +283,7 @@ export default function LibrarySettings() {
       [{ key: "certificate_template_url", value: defaultUrl as any }],
       { onConflict: "key" }
     );
-    toast({ title: "Template reset", description: "Restored official Digital Library & Learning Hub certificate." });
+    toast({ title: "Template reset", description: "Restored official PM SHRI KV Sulur certificate." });
   };
 
 
@@ -340,7 +340,7 @@ export default function LibrarySettings() {
                 id="upiPayee"
                 value={upiPayeeName}
                 onChange={(e) => setUpiPayeeName(e.target.value)}
-                placeholder="Digital Library & Learning Hub Library"
+                placeholder="PM SHRI KV AFS Sulur Library"
               />
             </div>
           </div>

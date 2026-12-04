@@ -420,12 +420,12 @@ const Index = () => {
           <div className="flex items-center gap-6 text-slate-600">
             <span className="flex items-center gap-2 font-medium">
               <MapPin className="h-4 w-4 text-indigo-600" />
-              {settings.school_location}
+              {settings.school_location || "PM SHRI KV AFS Sulur, Coimbatore"}
             </span>
             <span className="h-3.5 w-px bg-slate-300 hidden md:block" />
             <span className="flex items-center gap-2 hidden md:flex font-medium">
               <Mail className="h-4 w-4 text-indigo-600" />
-              Contact your administrator
+              {settings.school_contact_email || "dlms@kvsulur.in"}
             </span>
             {settings.school_contact_phone && (
               <>
@@ -438,7 +438,7 @@ const Index = () => {
             )}
           </div>
           <span className="flex items-center gap-2 text-indigo-900 font-bold px-3 py-1 bg-white/60 rounded-full border border-indigo-100 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />  National Excellence School
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" /> PM SHRI National Excellence School
           </span>
         </div>
       </div>
@@ -449,15 +449,15 @@ const Index = () => {
           <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate("/")}>
             {/* Dual Logo Placeholders Container */}
             <div className="flex items-center -space-x-2.5 shrink-0">
-              {/*  Logo Slot */}
-              <div className="relative w-10 h-10 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title=" Logo">
-                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
+              {/* PM SHRI Logo Slot */}
+              <div className="relative w-10 h-10 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
+                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
                 <Sparkles className="h-5 w-5 text-amber-500 absolute hidden" />
               </div>
               {/* KV or Custom School Logo Slot */}
               <div className="relative w-10 h-10 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs z-10" title="School Logo">
                 <img
-                  src={settings.school_logo_url || "/logos/dlms-mark.svg"}
+                  src={settings.school_logo_url || "/logos/kv.png"}
                   alt="KV Logo"
                   className="w-full h-full object-contain relative z-10"
                   onError={(e) => {
@@ -470,7 +470,7 @@ const Index = () => {
             </div>
             <div>
               <h1 className="text-sm font-black tracking-tight text-slate-900 leading-tight">
-                {settings.school_name || "Digital Library & Learning Hub"}
+                {settings.school_name || "PM SHRI KV SULUR"}
               </h1>
               <p className="text-[9px] text-indigo-600 font-bold uppercase tracking-wider">
                 {settings.school_tagline || "Digital Library System"}
@@ -517,7 +517,7 @@ const Index = () => {
             <div className="lg:col-span-6 space-y-4 sm:space-y-6 lg:space-y-7 text-center lg:text-left">
               <div className="inline-flex items-center gap-2.5 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-full px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider mx-auto lg:mx-0 shadow-xs">
                 <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-indigo-600 text-indigo-600" />
-                {settings.school_name || "Digital Library & Learning Hub"} DLMS
+                {settings.school_name || "PM SHRI KV SULUR"} DLMS
               </div>
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.12] max-w-xl">
                 {settings.home_hero_title && settings.home_hero_title !== "A Library That Grows With Every Reader." ? (
@@ -536,7 +536,7 @@ const Index = () => {
                   <>
                     Welcome to the digital portal of{" "}
                     <span className="font-semibold text-slate-900">
-                      {settings.school_name || "Digital Library & Learning Hub"} DLMS
+                      {settings.school_name || "PM SHRI KENDRIYA VIDYALAYA"} DLMS
                     </span>
                     . Borrow your favorite books, participate in live quizzes, follow friends, and level up your reading XP!
                   </>
@@ -586,7 +586,7 @@ const Index = () => {
                 <div className="w-full h-full rounded-[20px] overflow-hidden relative">
                   <img
                     src={settings.school_banner_url || heroImg}
-                    alt={`${settings.school_name || "Digital Library"} library hall`}
+                    alt={`${settings.school_name || "KV"} library hall`}
                     width="1040"
                     height="780"
                     fetchPriority="high"
@@ -785,7 +785,7 @@ const Index = () => {
         <section className="py-20 relative overflow-hidden bg-gradient-to-tr from-indigo-900 via-indigo-800 to-blue-900 text-white">
           <div className="relative max-w-3xl mx-auto px-8 sm:px-12 text-center space-y-7">
             <h3 className="text-3.5xl sm:text-4xl font-black tracking-tight text-white">Ready to Start Your Reading Adventure?</h3>
-            <p className="text-indigo-100 text-base max-w-lg mx-auto leading-relaxed">Join 1500+ student bookworms at KV Student Campus. Log reading activities, earn custom badges, and climb classes league!</p>
+            <p className="text-indigo-100 text-base max-w-lg mx-auto leading-relaxed">Join 1500+ student bookworms at KV AFS Sulur. Log reading activities, earn custom badges, and climb classes league!</p>
             <Button onClick={() => navigate("/login")} size="lg" className="bg-white hover:bg-slate-100 hover:text-indigo-900 text-indigo-950 text-base px-9 py-4 h-14 rounded-xl font-bold shadow-xl border-0 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]">
               Create Account Now <ArrowRight className="ml-2.5 h-5 w-5" />
             </Button>
@@ -802,7 +802,7 @@ const Index = () => {
                 <div className="flex items-center -space-x-2 shrink-0">
                   <div className="relative w-8 h-8 rounded-full bg-indigo-500/30 flex items-center justify-center overflow-hidden">
                     <img
-                      src={settings.school_logo_url || "/logos/dlms-mark.svg"}
+                      src={settings.school_logo_url || "/logos/pm-shri.png"}
                       alt=""
                       className="w-full h-full object-contain"
                       onError={(e) => {
@@ -813,11 +813,11 @@ const Index = () => {
                   </div>
                 </div>
                 <h3 className="text-base font-extrabold text-white">
-                  {settings.school_name || "Digital Library & Learning Hub"} Digital Library
+                  {settings.school_name || "PM SHRI KV SULUR"} Digital Library
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-400 pr-4">
-                Empowering student development, comprehension capabilities, and literature-focused gamified progress for {settings.school_name || "school"} learners.
+                Empowering student development, comprehension capabilities, and literature-focused gamified progress for {settings.school_name || "Kendriya Vidyalaya"} learners.
               </p>
             </div>
             
@@ -833,10 +833,14 @@ const Index = () => {
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-white uppercase tracking-wider">Library Support</h4>
+              <h4 className="text-sm font-bold text-white uppercase tracking-wider">Official Contact</h4>
               <p className="text-xs leading-relaxed text-slate-400">
-                Digital Library &amp; Learning Hub<br />
-                For account or library help, contact your school administrator.
+                {settings.school_name || "PM SHRI KENDRIYA VIDYALAYA"}<br />
+                {settings.school_location || "Coimbatore"}<br />
+                {settings.school_contact_phone && <>Phone: {settings.school_contact_phone}<br /></>}
+                Official Site: <a href="https://sulur.kvs.ac.in" target="_blank" rel="noopener noreferrer" className="text-indigo-300 hover:underline">sulur.kvs.ac.in</a><br />
+                Principal: Shri Rakesh Kumar Mishra (<a href="mailto:sulurkvprincipal@gmail.com" className="text-indigo-300 hover:underline">sulurkvprincipal@gmail.com</a>)<br />
+                DLMS Desk: <a href="mailto:dlms@kvsulur.in" className="text-indigo-300 hover:underline">dlms@kvsulur.in</a>
               </p>
               <button
                 onClick={() => navigate("/support")}
@@ -848,7 +852,7 @@ const Index = () => {
           </div>
           
           <div className="flex flex-col sm:flex-row items-center justify-between pt-8 text-xs text-slate-300">
-            <p>&copy; 2026 Digital Library & Learning Hub, DLMS. All rights reserved. DLMS Built by G V TANISH VETTRIVEL, Student &amp; Team</p>
+            <p>&copy; 2026 PM SHRI KENDRIYA VIDYALAYA AFS SULUR, DLMS. All rights reserved. DLMS Built by G V TANISH VETTRIVEL, Student &amp; Team</p>
             <div className="flex space-x-6 mt-4 sm:mt-0">
               <a href="/privacy" className="hover:text-white transition-colors">Privacy Policy</a>
               <a href="/terms" className="hover:text-white transition-colors">Terms of Service</a>
@@ -871,7 +875,7 @@ const Index = () => {
               Congratulations!
             </DialogTitle>
             <DialogDescription className="text-slate-600 text-lg pt-4">
-              You've successfully installed and logged into the **Digital Library & Learning Hub DLMS** Native App!
+              You've successfully installed and logged into the **PM SHRI KV SULUR DLMS** Native App!
             </DialogDescription>
           </DialogHeader>
           <div className="my-6 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl">

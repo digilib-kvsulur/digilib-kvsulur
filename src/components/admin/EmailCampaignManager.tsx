@@ -70,35 +70,35 @@ const TEMPLATES: Template[] = [
     previewHtml: (name, note) => `
       <p style="margin-top:0;">Dear <strong>${name}</strong>,</p>
       <div style="font-size:14px;color:#1e293b;line-height:1.7;">
-        ${(note || "This is a direct notification from the Digital Library & Learning Hub Digital Library.").replace(/\n/g, "<br/>")}
+        ${(note || "This is a direct notification from the PM SHRI KV AFS Sulur Digital Library.").replace(/\n/g, "<br/>")}
       </div>
       <p style="margin-top:24px;margin-bottom:0;color:#475569;font-size:13px;">
-        Warm regards,<br/><strong>Digital Library & Learning Hub Library Team</strong>
+        Warm regards,<br/><strong>PM SHRI KV AFS Sulur Library Team</strong>
       </p>`,
   },
   {
     id: "book_issued",
     label: "Book Issued Receipt",
     description: "Automatic confirmation email sent when a book is issued to a student",
-    subject: "Book Issued — Digital Library & Learning Hub",
+    subject: "Book Issued — KV Sulur Digital Library",
     icon: BookOpen,
     color: "text-blue-600",
     isAutomated: true,
     previewHtml: (name, note) => `
       <p style="margin-top:0;">Dear <strong>${name}</strong>,</p>
-      <p>A book has been issued to your account at the <strong>Digital Library & Learning Hub Digital Library</strong>.</p>
+      <p>A book has been issued to your account at the <strong>PM SHRI KV AFS Sulur Digital Library</strong>.</p>
       <div style="background:#f0f9ff;border-left:4px solid #0284c7;padding:16px 20px;border-radius:8px;margin:20px 0;">
         <p style="margin:0;font-size:15px;color:#0369a1;font-weight:700;">📖 Borrow Details</p>
         <p style="margin:8px 0 0 0;font-size:14px;color:#0f172a;">${note || "Book Title: 'Wings of Fire' · Due Date: 14 Days"}</p>
       </div>
       <p style="color:#475569;font-size:13px;">Please handle the book with care and return or renew on time.</p>
-      <p style="margin-bottom:0;">Happy Reading!<br/><strong>— Digital Library & Learning Hub Library Team</strong></p>`,
+      <p style="margin-bottom:0;">Happy Reading!<br/><strong>— PM SHRI KV AFS Sulur Library Team</strong></p>`,
   },
   {
     id: "book_returned",
     label: "Book Returned Receipt",
     description: "Automatic receipt sent when a student returns a borrowed book",
-    subject: "Book Return Receipt — Digital Library Library",
+    subject: "Book Return Receipt — KV Sulur Library",
     icon: CheckCircle2,
     color: "text-emerald-600",
     isAutomated: true,
@@ -110,13 +110,13 @@ const TEMPLATES: Template[] = [
         <p style="margin:8px 0 0 0;font-size:14px;color:#0f172a;">${note || "Book Title: 'Wings of Fire' · Returned into collection."}</p>
       </div>
       <p style="color:#475569;font-size:13px;">You are now eligible to borrow your next favorite book from the catalog!</p>
-      <p style="margin-bottom:0;">— Digital Library & Learning Hub Library Team</p>`,
+      <p style="margin-bottom:0;">— PM SHRI KV AFS Sulur Library Team</p>`,
   },
   {
     id: "badge_awarded",
     label: "Badge Awarded",
     description: "Celebratory email when a student unlocks a new achievement badge",
-    subject: "🏆 Congratulations! You Earned a New Badge — Digital Library Library",
+    subject: "🏆 Congratulations! You Earned a New Badge — KV Sulur Library",
     icon: Award,
     color: "text-amber-500",
     isAutomated: true,
@@ -129,13 +129,13 @@ const TEMPLATES: Template[] = [
         <p style="margin:6px 0 0 0;font-size:12px;color:#78350f;">View your showcase on the Digital Library Student Dashboard.</p>
       </div>
       <p style="color:#475569;font-size:13px;">Keep participating in library activities, reading books, and taking quizzes to unlock more badges!</p>
-      <p style="margin-bottom:0;">— Digital Library & Learning Hub Library Team</p>`,
+      <p style="margin-bottom:0;">— PM SHRI KV AFS Sulur Library Team</p>`,
   },
   {
     id: "level_up",
     label: "Level Up / Rank Earned",
     description: "Notification sent when a student reaches a new level or rank",
-    subject: "🌟 Level Up! You Reached a New Rank — Digital Library Library",
+    subject: "🌟 Level Up! You Reached a New Rank — KV Sulur Library",
     icon: Coffee,
     color: "text-purple-600",
     isAutomated: true,
@@ -147,20 +147,20 @@ const TEMPLATES: Template[] = [
         <p style="margin:8px 0 0 0;font-size:15px;color:#1e1b4b;font-weight:600;">${note || "Level 5: Scholar Reader (150 Points)"}</p>
       </div>
       <p style="color:#475569;font-size:13px;">Check the Leaderboard on the Digital Library to see your standing among classmates!</p>
-      <p style="margin-bottom:0;">— Digital Library & Learning Hub Library Team</p>`,
+      <p style="margin-bottom:0;">— PM SHRI KV AFS Sulur Library Team</p>`,
   },
   {
     id: "library_update",
     label: "Library Update",
     description: "General news or announcement from the library",
-    subject: "Digital Library Library — Important Update",
+    subject: "KV Sulur Library — Important Update",
     icon: Bell,
     color: "text-blue-500",
     previewHtml: (name, note) => `
       <p>Dear <strong>${name}</strong>,</p>
-      <p>There is a new update from the <strong>Digital Library & Learning Hub Digital Library</strong>.</p>
+      <p>There is a new update from the <strong>PM SHRI KV AFS Sulur Digital Library</strong>.</p>
       ${note ? `<p>${note}</p>` : ""}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "due_reminder",
@@ -174,13 +174,13 @@ const TEMPLATES: Template[] = [
       <p>This is a friendly reminder that you have <strong>one or more library books due for return</strong>.</p>
       <p>Please return or renew them to avoid fines. You can renew online through the Digital Library.</p>
       ${note ? `<p>${note}</p>` : ""}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "event_invite",
     label: "Event Invitation",
     description: "Invite students to an upcoming library event or activity",
-    subject: "You're Invited: Digital Library Library Event",
+    subject: "You're Invited: KV Sulur Library Event",
     icon: Calendar,
     color: "text-purple-500",
     previewHtml: (name, note) => `
@@ -188,7 +188,7 @@ const TEMPLATES: Template[] = [
       <p>We are excited to invite you to an <strong>upcoming library event</strong>!</p>
       ${note ? `<p>${note}</p>` : "<p>Please check the Digital Library for full event details and timing.</p>"}
       <p>We look forward to seeing you there!</p>
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "certificate_notice",
@@ -202,22 +202,22 @@ const TEMPLATES: Template[] = [
       <p>Great news! A <strong>library certificate</strong> has been issued for you.</p>
       <p>Sign in to the Digital Library to view and download your certificate.</p>
       ${note ? `<p>${note}</p>` : ""}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "welcome",
     label: "Welcome",
     description: "Warmly welcome a newly approved student member",
-    subject: "Welcome to Digital Library & Learning Hub!",
+    subject: "Welcome to KV Sulur Digital Library!",
     icon: Coffee,
     color: "text-emerald-500",
     previewHtml: (name, note) => `
       <p>Dear <strong>${name}</strong>,</p>
-      <p>Welcome to the <strong>Digital Library & Learning Hub Digital Library</strong>! 🎉</p>
+      <p>Welcome to the <strong>PM SHRI KV AFS Sulur Digital Library</strong>! 🎉</p>
       <p>Your account has been approved. You can now borrow books, join quizzes, earn badges, and much more.</p>
       ${note ? `<p>${note}</p>` : ""}
       <p>Happy reading!</p>
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "fine_notice",
@@ -231,7 +231,7 @@ const TEMPLATES: Template[] = [
       <p>Our records show that you have an <strong>outstanding library fine</strong>.</p>
       <p>Please clear the fine at the library counter or online at the earliest to continue borrowing.</p>
       ${note ? `<p>${note}</p>` : ""}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "book_available",
@@ -245,13 +245,13 @@ const TEMPLATES: Template[] = [
       <p>Good news! A book you requested is now <strong>available for pickup</strong> at the library.</p>
       <p>Please collect it within <strong>2 working days</strong> to avoid losing your reservation.</p>
       ${note ? `<p>${note}</p>` : ""}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "quiz_result",
     label: "Quiz Result / Achievement",
     description: "Share a quiz score, leaderboard position, or badge earned",
-    subject: "Your Quiz Result — Digital Library Library",
+    subject: "Your Quiz Result — KV Sulur Library",
     icon: CheckCircle2,
     color: "text-indigo-500",
     previewHtml: (name, note) => `
@@ -259,32 +259,32 @@ const TEMPLATES: Template[] = [
       <p>Results are in for a recent <strong>Library Quiz</strong>!</p>
       ${note ? `<p>${note}</p>` : "<p>Log in to the Digital Library to see your score and leaderboard position.</p>"}
       <p>Keep reading and keep participating — every quiz earns you points!</p>
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "book_club",
     label: "Book Club Update",
     description: "Send a book club meeting notice or chapter discussion reminder",
-    subject: "Book Club Update — Digital Library Library",
+    subject: "Book Club Update — KV Sulur Library",
     icon: Users,
     color: "text-orange-500",
     previewHtml: (name, note) => `
       <p>Dear <strong>${name}</strong>,</p>
       <p>Your <strong>Library Book Club</strong> has a new update!</p>
       ${note ? `<p>${note}</p>` : "<p>Check the Digital Library for the latest discussion schedule and reading list.</p>"}
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
   {
     id: "event_winner",
     label: "Event Winner Announcement",
     description: "Celebratory award notification sent to event winners with trophy/certificate collection details",
-    subject: "🏆 Congratulations! You Won an Award in Library Event — Digital Library",
+    subject: "🏆 Congratulations! You Won an Award in Library Event — KV Sulur",
     icon: Trophy,
     color: "text-amber-500",
     isAutomated: true,
     previewHtml: (name, note) => `
       <p style="margin-top:0;">Dear <strong>${name}</strong>,</p>
-      <p>Heartiest Congratulations! We are thrilled to celebrate your outstanding accomplishment in the <strong>Digital Library & Learning Hub Digital Library Event</strong>! 🎉</p>
+      <p>Heartiest Congratulations! We are thrilled to celebrate your outstanding accomplishment in the <strong>PM SHRI KV AFS Sulur Digital Library Event</strong>! 🎉</p>
       <div style="background:#fffbeb;border:2px solid #f59e0b;padding:20px;border-radius:12px;margin:20px 0;">
         <div style="font-size:44px;line-height:1;margin-bottom:10px;text-align:center;">🏆</div>
         <p style="margin:0;font-size:18px;color:#b45309;font-weight:800;text-align:center;">🥇 First Position</p>
@@ -294,13 +294,13 @@ const TEMPLATES: Template[] = [
         </div>
       </div>
       <p style="color:#475569;font-size:13px;">Your official bilingual e-certificate is available under your <strong>Student Dashboard → Certificates</strong>.</p>
-      <p style="margin-bottom:0;">— Digital Library & Learning Hub Library Team</p>`,
+      <p style="margin-bottom:0;">— PM SHRI KV AFS Sulur Library Team</p>`,
   },
   {
     id: "rotational_badge",
     label: "Rotational Badge Award",
     description: "Send congratulations to students winning Best Library User or Reader of the Month honours",
-    subject: "👑 Congratulations! You Won the Rotational Badge — Digital Library Library",
+    subject: "👑 Congratulations! You Won the Rotational Badge — KV Sulur Library",
     icon: Crown,
     color: "text-purple-600",
     isAutomated: true,
@@ -316,21 +316,21 @@ const TEMPLATES: Template[] = [
         </div>
       </div>
       <p style="color:#475569;font-size:13px;">Wear your honour proudly and continue inspiring your classmates!</p>
-      <p style="margin-bottom:0;">— Digital Library & Learning Hub Library Team</p>`,
+      <p style="margin-bottom:0;">— PM SHRI KV AFS Sulur Library Team</p>`,
   },
   {
     id: "newsletter",
     label: "Monthly Newsletter",
     description: "Send the library's monthly digest / newsletter",
-    subject: "Digital Library Library — Monthly Newsletter",
+    subject: "KV Sulur Library — Monthly Newsletter",
     icon: Newspaper,
     color: "text-pink-500",
     previewHtml: (name, note) => `
       <p>Dear <strong>${name}</strong>,</p>
-      <p>Here is the latest edition of the <strong>Digital Library Library Newsletter</strong>!</p>
+      <p>Here is the latest edition of the <strong>KV Sulur Library Newsletter</strong>!</p>
       ${note ? `<p>${note}</p>` : "<p>Discover new arrivals, upcoming events, quiz toppers, and more inside.</p>"}
       <p>Happy reading!</p>
-      <p>— Digital Library Library Team</p>`,
+      <p>— KV Sulur Library Team</p>`,
   },
 ];
 
@@ -373,9 +373,9 @@ function buildFullPreviewHtml(
   return `
     <div style="font-family:sans-serif;max-width:580px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 10px 25px -5px rgba(15,23,42,0.08);">
       <div style="background:linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);padding:22px 28px;display:flex;align-items:center;gap:14px;">
-        <img src="https://dlms.kvsulur.in/logos/dlms-mark.svg" alt="KV Logo" style="width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,0.2);object-fit:cover;display:block;" />
+        <img src="https://dlms.kvsulur.in/logos/kv-square.png" alt="KV Logo" style="width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,0.2);object-fit:cover;display:block;" />
         <div>
-          <p style="margin:0;color:#bfdbfe;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;">Digital Library & Learning Hub</p>
+          <p style="margin:0;color:#bfdbfe;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;">PM SHRI KENDRIYA VIDYALAYA AFS SULUR</p>
           <p style="color:#fff;margin:4px 0 0 0;font-weight:800;font-size:18px;">📚 Digital Library Management System</p>
         </div>
       </div>
@@ -386,7 +386,7 @@ function buildFullPreviewHtml(
         ${body}
       </div>
       <div style="background:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center;">
-        Digital Library & Learning Hub · India's First Student Centric KVS DLMS<br/>
+        PM SHRI Kendriya Vidyalaya AFS Sulur · India's First Student Centric KVS DLMS<br/>
         <a href="https://dlms.kvsulur.in" style="color:#2563eb;text-decoration:none;font-weight:600;">dlms.kvsulur.in</a>
       </div>
     </div>`;
@@ -849,7 +849,7 @@ export default function EmailCampaignManager() {
                   rows={activeTemplate.id === "custom" ? 6 : 3}
                   placeholder={
                     activeTemplate.id === "custom"
-                      ? "Dear {{first_name}},\n\nWe would like to notify you that your account (Adm No: {{admission_number}}, Class: {{class}}) has an announcement...\n\nWarm regards,\nDigital Library & Learning Hub Library"
+                      ? "Dear {{first_name}},\n\nWe would like to notify you that your account (Adm No: {{admission_number}}, Class: {{class}}) has an announcement...\n\nWarm regards,\nPM SHRI KV AFS Sulur Library"
                       : "Add a date, specific instructions, or a personal message with tags like {{admission_number}}…"
                   }
                 />

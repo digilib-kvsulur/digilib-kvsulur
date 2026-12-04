@@ -1027,18 +1027,18 @@ const StudentDashboard = () => {
         <div className="p-5 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="flex items-center -space-x-2 shrink-0">
-              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-10" title=" Logo">
-                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain p-1" />
+              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-10" title="PM SHRI Logo">
+                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain p-1" />
               </div>
               <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm z-20" title="School Logo">
                 <img
-                  src={settings.school_logo_url || "/logos/dlms-mark.svg"}
+                  src={settings.school_logo_url || "/logos/kv.png"}
                   alt="School Logo"
                   className="w-full h-full object-contain p-1"
                   onError={(e) => {
                     const img = e.currentTarget as HTMLImageElement;
-                    if (img.src !== window.location.origin + "/logos/dlms-mark.svg" && !img.src.endsWith("/logos/dlms-mark.svg")) {
-                      img.src = "/logos/dlms-mark.svg";
+                    if (img.src !== window.location.origin + "/logos/kv.png" && !img.src.endsWith("/logos/kv.png")) {
+                      img.src = "/logos/kv.png";
                     }
                   }}
                 />
@@ -1127,7 +1127,7 @@ const StudentDashboard = () => {
             <button aria-label={mobileNavOpen ? "Close menu" : "Open menu"} onClick={() => setMobileNavOpen(!mobileNavOpen)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted">
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <span className="truncate font-bold text-sm text-foreground">DLMS <span className="hidden xs:inline">Digital Library</span></span>
+            <span className="truncate font-bold text-sm text-foreground">DLMS <span className="hidden xs:inline">KV Sulur</span></span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <NotificationBell />

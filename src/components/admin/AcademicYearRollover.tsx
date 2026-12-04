@@ -303,7 +303,7 @@ export const AcademicYearRollover: React.FC = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-indigo-600">{currentSession}</p>
-            <p className="text-xs text-muted-foreground mt-1">Digital Library & Learning Hub</p>
+            <p className="text-xs text-muted-foreground mt-1">PM SHRI KV AFS Sulur</p>
           </CardContent>
         </Card>
 

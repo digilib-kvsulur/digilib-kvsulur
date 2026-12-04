@@ -28,19 +28,19 @@ export interface SchoolBrandingSettings {
 }
 
 export const DEFAULT_SCHOOL_SETTINGS: SchoolBrandingSettings = {
-  school_name: "Digital Library & Learning Hub",
-  school_tagline: "Read · Learn · Grow",
-  school_logo_url: "/logos/dlms-mark.svg",
+  school_name: "PM SHRI KV SULUR",
+  school_tagline: "Digital Library System",
+  school_logo_url: "",
   school_banner_url: "",
-  school_favicon_url: "/logos/dlms-mark.svg",
+  school_favicon_url: "",
   school_primary_color: "#4f46e5", // Indigo-600
-  school_contact_email: "",
+  school_contact_email: "dlms@kvsulur.in",
   school_contact_phone: "",
-  school_location: "A student learning community",
-  school_website: "",
+  school_location: "PM SHRI KV AFS Sulur, Coimbatore",
+  school_website: "https://kvsulur.kvs.ac.in",
   home_hero_title: "A Library That Grows With Every Reader.",
   home_hero_subtitle:
-    "Explore books, build skills, and make progress with a learning platform designed for students.",
+    "Welcome to the digital portal of PM SHRI KENDRIYA VIDYALAYA, AIR FORCE STATION SULUR - DLMS. Borrow your favorite books, participate in live quizzes, follow friends, and level up your reading XP!",
   home_cta_text: "Open Account",
   home_cta_link: "/login",
   home_show_stats: true,
@@ -219,22 +219,8 @@ export function useSchoolSettings() {
     }
   };
 
-  const exhibitionSettings: SchoolBrandingSettings = {
-    ...settings,
-    school_name: "Digital Library & Learning Hub",
-    school_tagline: "Read · Learn · Grow",
-    school_logo_url: "/logos/dlms-mark.svg",
-    school_banner_url: "",
-    school_favicon_url: "/logos/dlms-mark.svg",
-    school_contact_email: "",
-    school_contact_phone: "",
-    school_location: "A student learning community",
-    school_website: "",
-    home_hero_subtitle: "Explore books, build skills, and make progress with a learning platform designed for students.",
-  };
-
   return {
-    settings: exhibitionSettings,
+    settings,
     loading,
     saving,
     updateSettings,

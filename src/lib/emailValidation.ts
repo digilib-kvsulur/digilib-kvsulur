@@ -10,4 +10,4 @@ export function isAllowedEmail(email: string): boolean {
   return Boolean(match && ALLOWED_EMAIL_DOMAINS.has(match[1]));
 }
 
-export const ALLOWED_EMAIL_HINT = "Use a Gmail address (@gmail.com) or a Digital Library address (@kvsulur.in).";
+export const ALLOWED_EMAIL_HINT = "Use a Gmail address (@gmail.com) or a KV Sulur address (@kvsulur.in).";

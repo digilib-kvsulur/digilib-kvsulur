@@ -9,7 +9,7 @@ export interface CertificateTemplateInfo {
 
 export const OFFICIAL_KV_TEMPLATE_URL = "/certificates/kv_sulur_certificate_template.png";
 
-// Calibrated field coordinates for the official bilingual Digital Library certificate image
+// Calibrated field coordinates for the official bilingual KV Sulur certificate image
 export const OFFICIAL_KV_LAYOUT = {
   // ── Hindi Line 1: प्रमाणित किया जाता है कि मास्टर /मिस [ Aarav Sharma / आरव शर्मा ]
   nameHindi: { x: 73.0, y: 45.4, fontSize: 18, visible: true, align: "center" as const, color: "#1e3a8a", bold: true, fontFamily: "serif" as const },
@@ -55,7 +55,7 @@ function createSvgTemplate(type: "gold" | "blue" | "emerald" | "purple"): string
       border: "#d97706",
       innerBorder: "#92400e",
       title: "CERTIFICATE OF MERIT",
-      subtitle: "Digital Library & Learning Hub · LIBRARY",
+      subtitle: "PM SHRI KENDRIYA VIDYALAYA AFS SULUR · LIBRARY",
     },
     blue: {
       primary: "#1e3a8a",
@@ -65,7 +65,7 @@ function createSvgTemplate(type: "gold" | "blue" | "emerald" | "purple"): string
       border: "#1d4ed8",
       innerBorder: "#1e3a8a",
       title: "CERTIFICATE OF EXCELLENCE",
-      subtitle: "Digital Library & Learning Hub · DIGITAL LIBRARY",
+      subtitle: "PM SHRI KENDRIYA VIDYALAYA AFS SULUR · DIGITAL LIBRARY",
     },
     emerald: {
       primary: "#065f46",
@@ -75,7 +75,7 @@ function createSvgTemplate(type: "gold" | "blue" | "emerald" | "purple"): string
       border: "#047857",
       innerBorder: "#064e3b",
       title: "STAR READER AWARD",
-      subtitle: "Digital Library & Learning Hub · READING MISSION",
+      subtitle: "PM SHRI KENDRIYA VIDYALAYA AFS SULUR · READING MISSION",
     },
     purple: {
       primary: "#581c87",
@@ -85,7 +85,7 @@ function createSvgTemplate(type: "gold" | "blue" | "emerald" | "purple"): string
       border: "#7e22ce",
       innerBorder: "#581c87",
       title: "CERTIFICATE OF DISTINCTION",
-      subtitle: "Digital Library & Learning Hub · QUIZ & KNOWLEDGE",
+      subtitle: "PM SHRI KENDRIYA VIDYALAYA AFS SULUR · QUIZ & KNOWLEDGE",
     },
   }[type];
 
@@ -154,7 +154,7 @@ function createSvgTemplate(type: "gold" | "blue" | "emerald" | "purple"): string
 export const BUILTIN_TEMPLATES: CertificateTemplateInfo[] = [
   {
     id: "official_kv_sulur",
-    name: "Digital Library & Learning Hub Official",
+    name: "PM SHRI KV Sulur Official",
     category: "official",
     description: "Official bilingual merit certificate with school logos, KV seal, and principal/librarian signatures.",
     previewUrl: OFFICIAL_KV_TEMPLATE_URL,

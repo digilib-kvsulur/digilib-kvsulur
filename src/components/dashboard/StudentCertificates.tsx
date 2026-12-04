@@ -305,7 +305,7 @@ export default function StudentCertificates({ userId, userName, studentClass }: 
             <Award className="h-5 w-5 text-primary" /> My Certificates (मेरे प्रमाणपत्र)
           </h2>
           <p className="text-sm text-muted-foreground">
-            Official bilingual certificates of merit awarded by Digital Library & Learning Hub Library.
+            Official bilingual certificates of merit awarded by PM SHRI KV AFS Sulur Library.
           </p>
         </div>
       </div>
@@ -457,7 +457,7 @@ export default function StudentCertificates({ userId, userName, studentClass }: 
               <span>Enter Hindi Name / हिंदी नाम दर्ज करें</span>
             </DialogTitle>
             <DialogDescription>
-              This name will be printed on Line 1 of your bilingual KV Student Campus library certificate.
+              This name will be printed on Line 1 of your bilingual KV AFS Sulur library certificate.
             </DialogDescription>
           </DialogHeader>
 

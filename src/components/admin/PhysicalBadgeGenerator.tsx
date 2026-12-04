@@ -221,7 +221,7 @@ export const PhysicalBadgeGenerator: React.FC<PhysicalBadgeGeneratorProps> = ({
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `KV-your community-Physical-Badges-Top3-${period}-${Date.now()}.csv`);
+      link.setAttribute("download", `KV-Sulur-Physical-Badges-Top3-${period}-${Date.now()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -306,7 +306,7 @@ export const PhysicalBadgeGenerator: React.FC<PhysicalBadgeGeneratorProps> = ({
         <!DOCTYPE html>
         <html>
           <head>
-            <title>Digital Library - Physical Badges Top 3 List (${period})</title>
+            <title>KV Sulur - Physical Badges Top 3 List (${period})</title>
             <style>
               @page {
                 size: A4 portrait;
@@ -424,7 +424,7 @@ export const PhysicalBadgeGenerator: React.FC<PhysicalBadgeGeneratorProps> = ({
           </head>
           <body>
             <div class="header">
-              <h1>Digital Library & Learning Hub</h1>
+              <h1>PM SHRI KENDRIYA VIDYALAYA SULUR</h1>
               <h2>DIGITAL LIBRARY MANAGEMENT SYSTEM (DLMS)</h2>
               <h3>CLASS-WISE TOPPERS &amp; PHYSICAL BADGE DISTRIBUTION REGISTER</h3>
               <div class="header-meta">
@@ -754,7 +754,7 @@ export const PhysicalBadgeGenerator: React.FC<PhysicalBadgeGeneratorProps> = ({
         {/* Printable Section Fallback for Direct Print */}
         <div id="physical-badge-print" className="hidden print:block text-black">
           <div className="text-center pb-4 border-b-2 border-black space-y-1">
-            <h1 className="text-xl font-black uppercase tracking-wide">Digital Library & Learning Hub</h1>
+            <h1 className="text-xl font-black uppercase tracking-wide">PM SHRI KENDRIYA VIDYALAYA SULUR</h1>
             <h2 className="text-sm font-bold">DIGITAL LIBRARY MANAGEMENT SYSTEM (DLMS)</h2>
             <h3 className="text-base font-extrabold uppercase pt-1">
               CLASS-WISE TOPPERS &amp; PHYSICAL BADGE DISTRIBUTION SHEET

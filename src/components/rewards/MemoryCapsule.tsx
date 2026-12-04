@@ -396,7 +396,7 @@ export const MemoryCapsule: React.FC<MemoryCapsuleProps> = ({
         logging: false,
       });
       const link = document.createElement("a");
-      link.download = `KV-your community-Capsule-${monthName}-${year}.png`;
+      link.download = `KV-Sulur-Capsule-${monthName}-${year}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
       toast({ title: "Poster Downloaded! 📸", description: "Your high-resolution memory card has been saved." });
@@ -416,12 +416,12 @@ export const MemoryCapsule: React.FC<MemoryCapsuleProps> = ({
       try {
         await navigator.share({
           title: `${userName}'s ${monthName} Reading Capsule`,
-          text: `Check out my ${monthName} Reading Wrap from Digital Library & Learning Hub Digital Library! I earned ${summary?.totalXpEarned} XP${improvementText} and read ${summary?.booksReadCount} books! 📚✨`,
+          text: `Check out my ${monthName} Reading Wrap from PM SHRI KV Sulur Digital Library! I earned ${summary?.totalXpEarned} XP${improvementText} and read ${summary?.booksReadCount} books! 📚✨`,
           url: window.location.origin,
         });
       } catch (e) {}
     } else {
-      navigator.clipboard.writeText(`Check out my ${monthName} Reading Wrap from Digital Library & Learning Hub Digital Library! I earned ${summary?.totalXpEarned} XP${improvementText} and unlocked the "${summary?.persona.title}" persona! 📚✨`);
+      navigator.clipboard.writeText(`Check out my ${monthName} Reading Wrap from PM SHRI KV Sulur Digital Library! I earned ${summary?.totalXpEarned} XP${improvementText} and unlocked the "${summary?.persona.title}" persona! 📚✨`);
       toast({ title: "Copied to clipboard! 📋", description: "Share your achievements with friends." });
     }
   };
@@ -525,7 +525,7 @@ export const MemoryCapsule: React.FC<MemoryCapsuleProps> = ({
                     </div>
                   </div>
                   <Badge className="bg-white/10 text-white/90 border-white/20 text-xs font-bold px-3 py-1">
-                    Digital Library & Learning Hub Library
+                    PM SHRI KV Sulur Library
                   </Badge>
                   <h2 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-indigo-200 leading-tight">
                     {summary.monthName} Capsule
@@ -750,7 +750,7 @@ export const MemoryCapsule: React.FC<MemoryCapsuleProps> = ({
                     <div className="flex items-center justify-between border-b border-white/15 pb-3 relative z-10">
                       <div>
                         <p className="text-[9px] font-black text-amber-300 uppercase tracking-widest flex items-center gap-1">
-                          <Star className="h-2.5 w-2.5 fill-amber-300" /> Digital Library & Learning Hub
+                          <Star className="h-2.5 w-2.5 fill-amber-300" /> PM SHRI KV SULUR
                         </p>
                         <h4 className="text-base font-black text-white leading-tight mt-0.5">{userName}</h4>
                         <p className="text-[10px] text-white/70 font-semibold">{studentClass}</p>

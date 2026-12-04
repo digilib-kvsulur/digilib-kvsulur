@@ -209,7 +209,7 @@ export default function Maintenance() {
             className="text-xs sm:text-sm font-semibold tracking-[0.15em] sm:tracking-[0.2em] uppercase"
             style={{ color: "hsl(var(--muted-foreground))" }}
           >
-            DLMS · Digital Library & Learning Hub
+            DLMS · PM SHRI KV AFS Sulur
           </span>
         </div>
 
@@ -315,7 +315,7 @@ export default function Maintenance() {
           className="text-[10px] sm:text-xs font-medium text-center"
           style={{ color: "hsl(var(--muted-foreground))" }}
         >
-          Digital Library & Learning Hub · Digital Library Management System
+          PM SHRI Kendriya Vidyalaya AFS Sulur · Digital Library Management System
         </span>
       </div>
     </div>

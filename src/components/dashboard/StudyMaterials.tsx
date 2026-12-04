@@ -340,7 +340,7 @@ const COMPETITIVE_RESOURCES = [
   { exam: "CUET UG", title: "CUET (UG) Common University Entrance Test Portal", provider: "NTA", url: "https://cuetug.ntaonline.in/" },
   { exam: "Science Olympiad", title: "Homi Bhabha Centre for Science Education (HBCSE) Olympiads", provider: "TIFR / HBCSE", url: "https://olympiads.hbcse.tifr.res.in/" },
   { exam: "Math Olympiad", title: "Indian Olympiad Qualifier in Mathematics (IOQM)", provider: "MTA(I)", url: "https://www.mtai.org.in/" },
-  { exam: "KVS Regional", title: " KVS your community / Chennai Region Student Corner", provider: "KVS", url: "https://kvsangathan.nic.in/" },
+  { exam: "KVS Regional", title: "PM SHRI KVS Coimbatore / Chennai Region Student Corner", provider: "KVS", url: "https://kvsangathan.nic.in/" },
 ];
 
 const getBaseClass = (cls?: string) => {
@@ -685,7 +685,7 @@ const StudyMaterials = ({ studentClass }: { studentClass?: string }) => {
         {/* Competitive Exams & Olympiads Tab */}
         <TabsContent value="competitive" className="mt-4 space-y-4">
           <p className="text-sm text-muted-foreground">
-            Curated national entrance portals, syllabus bulletins, and Olympiad study resources for Digital Library students.
+            Curated national entrance portals, syllabus bulletins, and Olympiad study resources for KV Sulur students.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {COMPETITIVE_RESOURCES.map((comp, i) => (

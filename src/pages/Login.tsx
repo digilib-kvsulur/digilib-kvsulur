@@ -453,10 +453,10 @@ const Login = () => {
           {/* School Header & Dual Logos */}
           <div className="flex items-center gap-3.5">
             <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 shadow-lg backdrop-blur-md">
-              <div className="relative flex h-10 w-10 xl:h-11 xl:w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs" title=" Logo">
+              <div className="relative flex h-10 w-10 xl:h-11 xl:w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs" title="PM SHRI Logo">
                 <img
-                  src="/logos/dlms-mark.svg"
-                  alt=""
+                  src="/logos/pm-shri.png"
+                  alt="PM SHRI"
                   className="h-full w-full object-contain"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";
@@ -467,8 +467,8 @@ const Login = () => {
               </div>
               <div className="relative flex h-10 w-10 xl:h-11 xl:w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs" title="KV Logo">
                 <img
-                  src="/logos/dlms-mark.svg"
-                  alt="Digital Library"
+                  src="/logos/kv.png"
+                  alt="KV"
                   className="h-full w-full object-contain"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";
@@ -480,7 +480,7 @@ const Login = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-sm xl:text-base font-black tracking-wider uppercase text-white">Digital Library & Learning Hub</h1>
+                <h1 className="text-sm xl:text-base font-black tracking-wider uppercase text-white">PM SHRI KV AFS SULUR</h1>
                 <span className="text-[10px] font-black bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-2 py-0.5 rounded-full">
                   DLMS
                 </span>
@@ -567,14 +567,14 @@ const Login = () => {
           <div className="flex flex-col items-center text-center gap-1.5 lg:hidden mb-1">
             <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-card border border-border shadow-xs">
               <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                <img src="/logos/dlms-mark.svg" alt="" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logos/pm-shri.png" alt="PM SHRI" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                <img src="/logos/dlms-mark.svg" alt="Digital Library" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logos/kv.png" alt="KV" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
             </div>
             <div>
-              <h2 className="text-xs font-black text-foreground uppercase tracking-tight">Digital Library & Learning Hub</h2>
+              <h2 className="text-xs font-black text-foreground uppercase tracking-tight">PM SHRI KV AFS SULUR</h2>
               <p className="text-[10px] text-muted-foreground">Digital Library Management System</p>
             </div>
           </div>

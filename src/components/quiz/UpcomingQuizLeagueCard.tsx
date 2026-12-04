@@ -263,7 +263,7 @@ export const UpcomingQuizLeagueCard = ({
   const currentQIndex = leagueSession.current_question_index || 0;
   const tooLateToJoin = leagueSession.status === "finished" || currentQIndex > Math.floor(totalQuestions * 0.6);
 
-  const quizTitle = leagueSession.league_name || leagueSession.quizzes?.title || "Digital Library & Learning Hub Live Quiz League";
+  const quizTitle = leagueSession.league_name || leagueSession.quizzes?.title || "PM SHRI KV Sulur Live Quiz League";
   const questionCount = totalQuestions;
   const targetClass = leagueSession.target_class || "all";
   const eligible = targetClass === "all" || !userClass || userClass.includes(targetClass);

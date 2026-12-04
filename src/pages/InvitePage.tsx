@@ -102,14 +102,14 @@ const InvitePage = () => {
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex items-center -space-x-1.5 shrink-0">
               <div className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-0.5 shadow-2xs">
-                <img src="/logos/dlms-mark.svg" alt="" className="w-full h-full object-contain" onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }} />
+                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain" onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }} />
               </div>
               <div className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-0.5 shadow-2xs">
-                <img src="/logos/dlms-mark.svg" alt="Digital Library" className="w-full h-full object-contain" onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }} />
+                <img src="/logos/kv.png" alt="KV" className="w-full h-full object-contain" onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }} />
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-extrabold text-foreground truncate">Digital Library & Learning Hub</p>
+              <p className="text-xs sm:text-sm font-extrabold text-foreground truncate">PM SHRI KV AFS SULUR</p>
               <p className="text-[10px] text-muted-foreground truncate">Digital Library Management System</p>
             </div>
           </div>
@@ -152,7 +152,7 @@ const InvitePage = () => {
             ) : (
               <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-white">
                 <Sparkles className="h-4 w-4 text-amber-300" />
-                <span>Official Student Reading Portal · KV Student Campus</span>
+                <span>Official Student Reading Portal · KV AFS Sulur</span>
               </div>
             )}
 
@@ -239,7 +239,7 @@ const InvitePage = () => {
               What's Waiting for You in DLMS
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Everything in Digital Library & Learning Hub Library, accessible from your phone or PC.
+              Everything in PM SHRI KV AFS Sulur Library, accessible from your phone or PC.
             </p>
           </div>
 
@@ -289,9 +289,9 @@ const InvitePage = () => {
 
       {/* Footer */}
       <footer className="border-t border-border/40 py-6 px-4 text-center text-xs text-muted-foreground">
-        <p>© Digital Library & Learning Hub · Digital Library System</p>
+        <p>© PM SHRI Kendriya Vidyalaya AFS Sulur · Digital Library System</p>
         <p className="mt-1 text-[11px] text-muted-foreground/80">
-          Open the learning hub to invite a friend.
+          Main Domain: <a href="https://dlms.kvsulur.in" className="text-primary hover:underline font-medium">dlms.kvsulur.in</a>
         </p>
       </footer>
     </div>

@@ -21,7 +21,7 @@ interface BotMessage {
 const BUILTIN_DEFAULTS: BotMessage[] = [
   { id: "timings", label: "Library Timings", isBuiltin: true,
     keywords: ["timing", "opening hour", "opening time", "what time", "when open", "library hour", "library time", "open today", "closed"],
-    response: "🕐 **Library Timings**\n\nThe Digital Library & Learning Hub Library is open:\n• **Monday – Friday:** 8:30 AM – 3:30 PM\n• **Saturday:** 8:30 AM – 12:00 PM (half-day)\n• **Sundays & Public Holidays:** Closed\n\nPlease note: The library may close early on exam and event days." },
+    response: "🕐 **Library Timings**\n\nThe PM SHRI KV AFS Sulur Library is open:\n• **Monday – Friday:** 8:30 AM – 3:30 PM\n• **Saturday:** 8:30 AM – 12:00 PM (half-day)\n• **Sundays & Public Holidays:** Closed\n\nPlease note: The library may close early on exam and event days." },
   { id: "borrow", label: "How to Borrow a Book", isBuiltin: true,
     keywords: ["how to borrow", "how to issue", "how do i borrow", "issue book", "borrow book", "get a book", "checkout"],
     response: "📚 **How to Borrow a Book**\n\n1. Search for the book in the **Catalog** tab.\n2. Click on the book and press **'Request'**.\n3. Wait for the librarian to approve your request.\n4. Visit the library counter with your **Student ID card**.\n5. The librarian will scan your barcode and issue the book.\n\n⏰ Books can be borrowed for **up to 14 days**.\n📌 Maximum **2 books** can be issued at a time." },

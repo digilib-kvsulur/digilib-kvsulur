@@ -37,7 +37,7 @@ export default function DigitalQuestGame({ dayTitle, onComplete, onClose }: Vaca
   // Clue 1 check: Answer is "SULUR" or "11.0" or "KONGU" or "COIMBATORE"
   const handleSolveCoords = () => {
     const clean = coordGuess.trim().toUpperCase();
-    if (clean === "SULUR" || clean === "COIMBATORE" || clean === "Digital Library" || clean.includes("SULUR")) {
+    if (clean === "SULUR" || clean === "COIMBATORE" || clean === "KV SULUR" || clean.includes("SULUR")) {
       setCoordSolved(true);
       setCoordError(false);
       setScore((s) => s + 150);
@@ -120,7 +120,7 @@ export default function DigitalQuestGame({ dayTitle, onComplete, onClose }: Vaca
             </p>
             <div className="p-3 bg-slate-950 text-emerald-400 font-mono text-xs rounded-xl border space-y-1">
               <p>&gt; LAT: 11.0267° N | LONG: 77.1264° E</p>
-              <p>&gt; CLUE: Famous Air Force Station base &amp;  school campus nestled in your community district.</p>
+              <p>&gt; CLUE: Famous Air Force Station base &amp; PM SHRI Kendriya Vidyalaya campus nestled in Coimbatore district.</p>
               <p>&gt; MISSION: Decode the 5-letter township name!</p>
             </div>
           </div>

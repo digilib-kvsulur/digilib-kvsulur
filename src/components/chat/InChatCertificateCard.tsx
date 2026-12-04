@@ -54,7 +54,7 @@ export const InChatCertificateCard = ({
                 {loading ? "…" : certificates.length}
               </span>
             </p>
-            <p className="text-[9px] text-muted-foreground">Official Digital Library recognitions</p>
+            <p className="text-[9px] text-muted-foreground">Official KV Sulur recognitions</p>
           </div>
         </div>
         <Button

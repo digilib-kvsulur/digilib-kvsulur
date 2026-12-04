@@ -348,7 +348,7 @@ export function generateSmartBookDescription(title: string, author?: string, cat
 
   // General Dynamic Overview
   const byAuthor = cleanAuthor ? ` written by ${cleanAuthor}` : "";
-  return `"${cleanTitle}" is a cataloged work${byAuthor} in the Digital Library under ${category || "General Literature"}. It serves as a resource for academic study, reference, and reading enrichment.`;
+  return `"${cleanTitle}" is a cataloged work${byAuthor} in the Kendriya Vidyalaya Digital Library under ${category || "General Literature"}. It serves as a resource for academic study, reference, and reading enrichment.`;
 }
 
 const fromGoogleItem = (info: any): FetchedBookDetails => {

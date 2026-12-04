@@ -78,7 +78,7 @@ export default function BookDetails() {
         return;
       }
       setBook(bookData);
-      document.title = `${bookData.title} | Digital Library & Learning Hub`;
+      document.title = `${bookData.title} | KV Sulur Digital Library`;
 
       // If missing description or cover, try to auto-fetch/generate
       if (!bookData.description || bookData.description.trim().length < 20 || !bookData.cover_url || !bookData.category) {

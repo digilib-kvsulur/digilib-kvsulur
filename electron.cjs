@@ -3,10 +3,10 @@ const path = require("path");
 const isDev = process.env.NODE_ENV === "development";
 
 // App metadata
-app.setName("Digital Library");
+app.setName("KV Sulur DLMS");
 app.setVersion("1.0.0");
 if (process.platform === "win32") {
-  app.setAppUserModelId("PM SHRI Digital Library");
+  app.setAppUserModelId("PM SHRI KV Sulur DLMS");
 }
 
 function createWindow() {
@@ -23,7 +23,7 @@ function createWindow() {
     height: 850,
     minWidth: 800,
     minHeight: 600,
-    title: "Digital Library — Learning Hub",
+    title: "PM SHRI KV Sulur — Digital Library Management System",
     icon: icon || undefined,
     backgroundColor: "#4F46E5",
     show: false, // Will show after ready-to-show for smooth loading
@@ -48,7 +48,7 @@ function createWindow() {
   // Keep the window title in sync (React might change it)
   win.on("page-title-updated", (e) => {
     e.preventDefault();
-    win.setTitle("Digital Library — Learning Hub");
+    win.setTitle("PM SHRI KV Sulur — Digital Library Management System");
   });
 }
 

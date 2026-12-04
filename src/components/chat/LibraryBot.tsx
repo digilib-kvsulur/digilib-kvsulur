@@ -81,9 +81,9 @@ const getWelcomeMessage = (name: string, context: LibraryBotContext) => {
     return `Hi! 👋 I’m **${name}**, your sign-in helper.\n\nStudents: use your **5-digit admission number** and password. Teachers and staff can use their registered email or username. Complete the verification check before tapping **Sign In**.\n\nAsk me for the login steps, password reset help, or what to do if sign-in isn’t working.`;
   }
   if (context === "home") {
-    return `Welcome! 👋 I’m **${name}**, your Digital Library & Learning Hub DLMS helper.\n\nI can guide you through signing in, finding your 5-digit student admission number, resetting a password, or checking whether the service is up. Ask **“What can you help me with?”** to see all options.`;
+    return `Welcome! 👋 I’m **${name}**, your PM SHRI KV AFS Sulur DLMS helper.\n\nI can guide you through signing in, finding your 5-digit student admission number, resetting a password, or checking whether the service is up. Ask **“What can you help me with?”** to see all options.`;
   }
-  return `Hello! 👋 I am **${name}**, your library helper for Digital Library & Learning Hub Digital Library.\n\nI can help you find books, check your borrowed books and due dates, view events, create or track support tickets, edit your profile, send feedback, and check badges, certificates, and XP.\n\nHow can I help you today? Tap a prompt below, type your question, or tap 🎙️ to speak!`;
+  return `Hello! 👋 I am **${name}**, your library helper for PM SHRI KV AFS Sulur Digital Library.\n\nI can help you find books, check your borrowed books and due dates, view events, create or track support tickets, edit your profile, send feedback, and check badges, certificates, and XP.\n\nHow can I help you today? Tap a prompt below, type your question, or tap 🎙️ to speak!`;
 };
 
 export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggestedPrompts?: string[]; context?: LibraryBotContext }) => {
@@ -331,7 +331,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
       ...prev,
       {
         role: "assistant",
-        content: `💌 **Feedback Submitted!**\n\n• **Rating:** ${stars} (${fbInfo.rating}/5)\n• **Category:** ${fbInfo.category.toUpperCase()}\n• **Topic:** ${fbInfo.subject}\n\nThank you for helping us improve Digital Library & Learning Hub Digital Library! 🌟`
+        content: `💌 **Feedback Submitted!**\n\n• **Rating:** ${stars} (${fbInfo.rating}/5)\n• **Category:** ${fbInfo.category.toUpperCase()}\n• **Topic:** ${fbInfo.subject}\n\nThank you for helping us improve PM SHRI KV Sulur Digital Library! 🌟`
       }
     ]);
   };
@@ -400,7 +400,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
       t.includes("reading certificate") || t.includes("quiz certificate")
     ) {
       setActiveWidget('certificates');
-      return "📜 I have opened your **Issued Certificates Hub** above! View all your official Digital Library reading and event certificates.";
+      return "📜 I have opened your **Issued Certificates Hub** above! View all your official KV Sulur reading and event certificates.";
     }
 
     // 6. Level & XP Info Intent
@@ -531,24 +531,24 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
         t.includes("gvtanish") || t.includes("9865190190") ||
         /\bdeveloper\b/.test(t)
       ) {
-        return "👨‍💻 **DLMS Developer: G V Tanish Vettrivel**\n\nThe Digital Library Management System (DLMS) was architected and developed by **G V Tanish Vettrivel**, an innovative student programmer and ISRO Yuvika participant from Digital Library & Learning Hub (Class 11).\n\n🚀 **Key Achievements:**\n• **Software Innovation:** Developed India's first student-centric school DLMS featuring one-click book issues, automated barcode stickers, Reading Wrap capsules, gamified XP, and integrated NCERT/CBSE digital resources (launched July 2026).\n• **ISRO Yuvika:** Selected for ISRO's prestigious Young Scientist Programme (YUVIKA 2025) at the Vikram Sarabhai Space Centre (VSSC) in Thiruvananthapuram — chosen as 1 of only 10 students across all of Tamil Nadu.\n• **IIT Kharagpur:** Selected for a 6-week program for IIT Kharagpur's i-Kites / RISE event.\n\n📞 **Developer Contact Details:**\n• **Phone / WhatsApp:** **+91 9865190190**\n• **Social Media Handles:** **@gvtanish** (Instagram, GitHub, LinkedIn)\n• **School Channels:** `@pmshrikvsulur`· `@kvian_rocks`";
+        return "👨‍💻 **DLMS Developer: G V Tanish Vettrivel**\n\nThe PM SHRI KV AFS Sulur Digital Library Management System (DLMS) was architected and developed by **G V Tanish Vettrivel**, an innovative student programmer and ISRO Yuvika participant from PM SHRI Kendriya Vidyalaya AFS Sulur (Class 11).\n\n🚀 **Key Achievements:**\n• **Software Innovation:** Developed India's first student-centric Kendriya Vidyalaya DLMS featuring one-click book issues, automated barcode stickers, Reading Wrap capsules, gamified XP, and integrated NCERT/CBSE digital resources (launched July 2026).\n• **ISRO Yuvika:** Selected for ISRO's prestigious Young Scientist Programme (YUVIKA 2025) at the Vikram Sarabhai Space Centre (VSSC) in Thiruvananthapuram — chosen as 1 of only 10 students across all of Tamil Nadu.\n• **IIT Kharagpur:** Selected for a 6-week program for IIT Kharagpur's i-Kites / RISE event.\n\n📞 **Developer Contact Details:**\n• **Phone / WhatsApp:** **+91 9865190190**\n• **Social Media Handles:** **@gvtanish** (Instagram, GitHub, LinkedIn)\n• **School Channels:** `@pmshrikvsulur`· `@kvian_rocks`";
       }
 
       if (/\b(principal|head of school|school head|vice principal)\b/.test(t)) {
-        return "🏫 **School Leadership**\n\nPlease contact your school administrator for current leadership and staff information.";
+        return "🏫 **School Leadership**\n\nThe school’s official website currently lists **Shri Rakesh Kumar Mishra** as Principal. Leadership and staff postings can change, so please check the [official school website](https://sulur.kvs.ac.in/en/) for the latest details. For school matters, contact the office through the official website.";
       }
 
       if (/\b(librarian|library in.?charge|library teacher)\b/.test(t)) {
-        return "📚 **Librarian**\n\nThe KVS librarian seniority list dated **1 January 2026** lists **V. K. Aiswaria** at your community AFS ([view the KVS list](https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/03/2026030978.pdf)). Staff postings can change; please confirm current availability through the [official school website](https://sulur.kvs.ac.in/en/).";
+        return "📚 **Librarian**\n\nThe KVS librarian seniority list dated **1 January 2026** lists **V. K. Aiswaria** at Sulur AFS ([view the KVS list](https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/03/2026030978.pdf)). Staff postings can change; please confirm current availability through the [official school website](https://sulur.kvs.ac.in/en/).";
       }
 
       if (/\b(teacher|teachers|staff|faculty|who works|school people|school leadership)\b/.test(t)) {
-        return "👥 **School Staff and Leadership**\n\nPlease contact your school administrator for current staff information.";
+        return "👥 **School Staff and Leadership**\n\nI can help with the developer, principal, and librarian. For the current list of teachers and other staff, check the [official school website](https://sulur.kvs.ac.in/en/) or contact the school office, since staff details can change.";
       }
 
-      // Digital Library & Learning Hub School Information
+      // PM SHRI KV AFS Sulur School Information
       if (t.includes("kv sulur") || t.includes("about kv sulur") || t.includes("sulur.kvs.ac.in") || t.includes("school code") || t.includes("affiliation") || t.includes("about school") || t.includes("kendriya vidyalaya sulur") || t.includes("afs sulur") || t.includes("school info") || t.includes("udise") || t.includes("board result") || t.includes("topper")) {
-        return "🏫 **Digital Library & Learning Hub**\n**\n\n• **Location:** Air Force Station your community, Kangayampalayam, your community, Tamil Nadu - 641401\n• **Affiliation Codes:** \n• **Academic Excellence:** 100% pass rate in Class 10 Board Exams & 98.55% in Class 12.\n• **Senior Secondary Streams:** Computer Science, Biology, and Commerce.\n• **Key Features:** NEP 2020  exemplar school, NIPUN Lakshya, Digital Language Lab, ICT E-Classrooms, BaLA (Building as Learning Aid), NCC & Scouts, and our student-built DLMS digital library!\n• **Official Website:** ";
+        return "🏫 **PM SHRI Kendriya Vidyalaya AFS Sulur**\n*(पीएम श्री केन्द्रीय विद्यालय वायुसेना अवस्थान सुलूर)*\n\n• **Location:** Air Force Station Sulur, Kangayampalayam, Coimbatore, Tamil Nadu - 641401\n• **Affiliation Codes:** KV Code: **1787** | CBSE Affiliation: **1900016** | School Code: **59022** | UDISE: **33122100403**\n• **Academic Excellence:** 100% pass rate in Class 10 Board Exams & 98.55% in Class 12.\n• **Senior Secondary Streams:** Computer Science, Biology, and Commerce.\n• **Key Features:** NEP 2020 PM SHRI exemplar school, NIPUN Lakshya, Digital Language Lab, ICT E-Classrooms, BaLA (Building as Learning Aid), NCC & Scouts, and our student-built DLMS digital library!\n• **Official Website:** [sulur.kvs.ac.in](https://sulur.kvs.ac.in)";
       }
 
       // Reading Wrap / Memory Capsule
@@ -573,7 +573,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
 
       // Timings / Hours
       if (t.includes("timing") || t.includes("opening hour") || t.includes("opening time") || t.includes("what time") || t.includes("when open") || t.includes("library hour") || t.includes("library time") || t.includes("open today") || t.includes("closed")) {
-        return "🕐 **Library Timings**\n\nThe Digital Library & Learning Hub Library is open:\n• **Monday – Friday:** 8:30 AM – 3:30 PM\n• **Saturday:** 8:30 AM – 12:00 PM (half-day)\n• **Sundays & Public Holidays:** Closed\n\nPlease note: The library may close early on exam and event days.";
+        return "🕐 **Library Timings**\n\nThe PM SHRI KV AFS Sulur Library is open:\n• **Monday – Friday:** 8:30 AM – 3:30 PM\n• **Saturday:** 8:30 AM – 12:00 PM (half-day)\n• **Sundays & Public Holidays:** Closed\n\nPlease note: The library may close early on exam and event days.";
       }
 
       // Rules & Regulations
@@ -979,7 +979,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
               <div>
                 <h3 className="font-bold text-sm text-foreground leading-tight">{botName}</h3>
                 <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  <span>Digital Library Library Helper</span>
+                  <span>KV Sulur Library Helper</span>
                   <span>·</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">Online</span>
                 </p>

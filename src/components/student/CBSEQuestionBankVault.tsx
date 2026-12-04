@@ -31,7 +31,7 @@ export interface QuestionPaper {
   description?: string;
 }
 
-// Curated CBSE & KVS your community academic papers vault
+// Curated CBSE & KVS Sulur academic papers vault
 const CBSE_PAPERS_DATA: QuestionPaper[] = [
   // Class 10
   {
@@ -285,7 +285,7 @@ export const CBSEQuestionBankVault: React.FC<CBSEQuestionBankVaultProps> = ({ st
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Badge className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black text-[10px] px-2.5 py-0.5 border-0">
-                <GraduationCap className="h-3 w-3 mr-1 inline" /> CBSE & STUDY RESOURCE VAULT
+                <GraduationCap className="h-3 w-3 mr-1 inline" /> CBSE & KVS SULUR VAULT
               </Badge>
               <Badge variant="outline" className="text-indigo-300 border-indigo-400/30 text-[10px]">
                 Updated 2024-25

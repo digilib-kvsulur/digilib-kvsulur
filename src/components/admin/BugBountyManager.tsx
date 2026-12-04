@@ -674,7 +674,7 @@ export default function BugBountyManager() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `KV_your community_Bug_Bounty_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `KV_Sulur_Bug_Bounty_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -837,7 +837,7 @@ export default function BugBountyManager() {
                 <ShieldAlert className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                Bug Bounty Hub
+                PM SHRI Bug Bounty Hub
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">

@@ -2200,7 +2200,7 @@ export default function VacationStudentPage({
               Day {selectedDayNumber}: {selectedDayData.event.title} — All 5 Problem Statements
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Digital Library & Learning Hub Autumn Break Festival • Each team or student is randomly allotted one problem statement at 8:00 AM.
+              PM SHRI Kendriya Vidyalaya AFS Sulur Autumn Break Festival • Each team or student is randomly allotted one problem statement at 8:00 AM.
             </DialogDescription>
           </DialogHeader>
 
@@ -2294,7 +2294,7 @@ export default function VacationStudentPage({
               Autumn Break Team Hub &amp; Program Guide
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Digital Library & Learning Hub • Search Peers by Admission No. or Name • 2–4 Members
+              PM SHRI Kendriya Vidyalaya AFS Sulur • Search Peers by Admission No. or Name • 2–4 Members
             </DialogDescription>
           </DialogHeader>
 
@@ -2328,7 +2328,7 @@ export default function VacationStudentPage({
                   <Input
                     value={newTeamName}
                     onChange={(e) => setNewTeamName(e.target.value)}
-                    placeholder="e.g. Student Innovators"
+                    placeholder="e.g. Sulur Aero Innovators"
                     className="text-xs h-9"
                   />
                 </div>

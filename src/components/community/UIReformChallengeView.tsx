@@ -381,7 +381,7 @@ export default function UIReformChallengeView({ userId }: UIReformChallengeViewP
             </h2>
 
             <p className="text-xs sm:text-sm text-purple-100/80 leading-relaxed">
-              Help make Digital Library modern, sleek, and intuitive. Propose visual layouts, color themes, or mobile wireframes to earn massive reward XP!
+              Help make KV Sulur DLMS modern, sleek, and intuitive. Propose visual layouts, color themes, or mobile wireframes to earn massive reward XP!
             </p>
 
             {/* Mobile-responsive 2x2 Prize Grid */}

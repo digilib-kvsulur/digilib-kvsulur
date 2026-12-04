@@ -29,7 +29,7 @@ export const PAUSE_CONFIG: PauseConfig = {
     "Your daily streak will be preserved and will resume on the reopening day. Don't worry!",
   ],
   closing: "With care,",
-  author: "Team DLMS, Digital Library & Learning Hub",
+  author: "Team DLMS, PM SHRI KV AFS Sulur",
   supportEmail: "dlms@kvsulur.in",
 };
 

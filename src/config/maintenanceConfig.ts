@@ -22,7 +22,7 @@ export const MAINTENANCE_CONFIG: MaintenanceConfig = {
   modalBody:
     "DLMS is currently undergoing scheduled maintenance for essential system updates and improvements.\n\nThe site will be back online smoothly by today, 1:30 PM IST.\n\nThank you for your patience and cooperation. 🙏",
   author: "G V Tanish Vettrivel",
-  authorRole: "Developer · Digital Library & Learning Hub",
+  authorRole: "Developer · PM SHRI KV AFS Sulur",
   supportEmail: "dlms@kvsulur.in",
 };
 

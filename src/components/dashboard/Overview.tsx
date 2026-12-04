@@ -130,7 +130,7 @@ export default function Overview({
 
   const handleWhatsAppShare = () => {
     const msg = encodeURIComponent(
-      `📚 Hey! Join DLMS (Digital Library Digital Library & Learning Hub) with my link:\n${inviteLink}\n\nSign in with your student credentials to earn XP & badges! 🎉`
+      `📚 Hey! Join DLMS (Digital Library PM SHRI KV AFS Sulur) with my link:\n${inviteLink}\n\nSign in with your student credentials to earn XP & badges! 🎉`
     );
     window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
   };
