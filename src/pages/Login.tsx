@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import {
   BookOpen, AlertCircle, ArrowLeft, Star, Eye, EyeOff, Sparkles,
   Shield, Zap, Lock, User, CheckCircle2, HelpCircle, GraduationCap,
-  Trophy, Flame, Compass
+  Trophy, Flame, Compass, Rocket
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -81,8 +81,8 @@ const Login = () => {
             navigate("/admin-dashboard", { replace: true });
           } else if (isPauseActive()) {
             toast({
-              title: "DLMS 2.0 is coming soon ✨",
-              description: "Student and teacher access is paused while we prepare the updated DLMS experience. Administrators can still sign in.",
+              title: "DLMS 2.0 has launched 🎉",
+              description: "Access is open for a first group of students and teachers. Everyone gets in before 15 December — try again then.",
             });
             navigate("/", { replace: true });
           } else if (profile.role === "teacher") {
@@ -383,8 +383,8 @@ const Login = () => {
           navigate("/admin-dashboard", { replace: true });
         } else if (isPauseActive()) {
           toast({
-            title: "DLMS 2.0 is coming soon ✨",
-            description: "Student and teacher access is paused while we prepare the updated DLMS experience. Administrators can still sign in.",
+            title: "DLMS 2.0 has launched 🎉",
+            description: "Access is open for a first group of students and teachers. Everyone gets in before 15 December — try again then.",
           });
           navigate("/", { replace: true });
         } else {
@@ -592,14 +592,15 @@ const Login = () => {
           {/* Form Card Container */}
           <div className="rounded-3xl border border-border/80 bg-card p-5 sm:p-7 xl:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/20 backdrop-blur-xl">
             {isPauseActive() && (
-              <div className="mb-4 p-3 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-start gap-2.5">
-                <div className="p-1 rounded-lg bg-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5">
-                  <Lock className="w-3.5 h-3.5" />
+              <div className="mb-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5">
+                <div className="p-1 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                  <Rocket className="w-3.5 h-3.5" />
                 </div>
                 <div className="text-xs leading-snug">
-                  <p className="font-bold text-foreground">Community Pause Active</p>
+                  <p className="font-bold text-foreground">DLMS 2.0 has launched 🎉</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    DLMS is currently taking a short break for students. Administrator access is open.
+                    Early access is open for a first group of students and teachers. Everyone gets in
+                    before 15 December — sign in with your usual credentials.
                   </p>
                 </div>
               </div>

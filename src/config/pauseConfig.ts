@@ -1,33 +1,37 @@
 export interface PauseConfig {
   enabled: boolean;
   indefinite?: boolean;
-  until: string; // ISO 8601 UTC timestamp
-  displayDate: string; // Human-readable date e.g. "Saturday, 28 November 2026"
-  displayTime: string; // Human-readable time e.g. "8:00 AM IST"
-  title: string;
+  until: string; // ISO 8601 timestamp for full rollout ("everyone gets in")
+  displayDate: string; // Human-readable date e.g. "Tuesday, 15 December 2026"
+  displayTime: string; // Human-readable time e.g. "12:00 AM IST"
   badge: string;
-  salutation: string;
+  title: string;
+  subtitle: string;
   paragraphs: string[];
-  closing: string;
+  videoSrc: string;
+  videoPoster: string;
   author: string;
   supportEmail: string;
 }
 
 export const PAUSE_CONFIG: PauseConfig = {
   enabled: true,
-  indefinite: true,
-  until: "2099-12-31T00:00:00.000Z",
-  displayDate: "",
-  displayTime: "",
-  title: "DLMS 2.0 is coming soon ✨",
-  badge: "A better DLMS experience is on the way",
-  salutation: "Dear students and teachers,",
+  indefinite: false,
+  // Full rollout: everyone has access before 15 December 2026 (IST midnight).
+  until: "2026-12-15T00:00:00+05:30",
+  displayDate: "Tuesday, 15 December 2026",
+  displayTime: "12:00 AM IST",
+  badge: "DLMS 2.0 is live",
+  title: "DLMS 2.0 has launched 🎉",
+  subtitle:
+    "The rebuilt digital library is here. Early access is already open for a first group of students and teachers, and everyone else gets in before 15 December.",
   paragraphs: [
-    "We are rebuilding DLMS with a refreshed experience and new ways to learn, read, and explore. The updated platform will be available soon.",
-    "During this preparation period, student and teacher access is paused. Your existing account and learning data will be available when DLMS reopens.",
-    "Thank you for being part of DLMS. We look forward to welcoming you back.",
+    "Your account, borrowing history, points and reading progress all carry over — there is nothing to set up again.",
+    "Access has been given to a select group of students and teachers so we can iron out the last rough edges. If you are not in yet, you will be before 15 December.",
+    "Watch the launch video to see what is new in DLMS 2.0.",
   ],
-  closing: "With care,",
+  videoSrc: "/launch-video.mp4",
+  videoPoster: "/og-image.jpg",
   author: "Team DLMS, PM SHRI KV AFS Sulur",
   supportEmail: "dlms@kvsulur.in",
 };
