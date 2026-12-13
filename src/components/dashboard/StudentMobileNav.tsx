@@ -90,7 +90,10 @@ export default function StudentMobileNav({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4">
           <button
             type="button"
-            onClick={() => onSelect("profile")}
+            onClick={() => {
+              onSelect("profile");
+              onOpenChange(false);
+            }}
             className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-r from-indigo-500/10 via-card to-card p-3 text-left transition-all duration-200 hover:border-primary/30 hover:shadow-sm active:scale-[0.99]"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl gradient-primary text-sm font-black text-white">
@@ -163,7 +166,10 @@ export default function StudentMobileNav({
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => onSelect(item.id)}
+                        onClick={() => {
+                          onSelect(item.id);
+                          onOpenChange(false);
+                        }}
                         className={`mobile-nav-tile group flex min-h-[94px] flex-col items-center justify-center gap-2 rounded-2xl border p-2.5 text-center transition-all duration-200 active:scale-95 ${
                           active
                             ? "border-primary/35 bg-gradient-to-b from-primary/12 via-primary/5 to-card text-primary shadow-sm"
