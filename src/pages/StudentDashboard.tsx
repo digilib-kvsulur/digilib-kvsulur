@@ -69,7 +69,6 @@ import MonthlyGoalsWidget from "@/components/dashboard/MonthlyGoalsWidget";
 import StudentCertificates from "@/components/dashboard/StudentCertificates";
 import Periodicals from "@/components/dashboard/Periodicals";
 import IssuedBooksHub from "@/components/dashboard/IssuedBooksHub";
-import { PWAControls } from "@/components/PWAControls";
 import { fetchMonthlyReadingGoal } from "@/lib/librarySettings";
 import { getUserActivityStats } from "@/lib/userActivityStatsCache";
 import { getUserLevel } from "@/lib/userLevelCache";
@@ -77,7 +76,8 @@ import { getUserLevel } from "@/lib/userLevelCache";
 import StudentPortfolio from "./StudentPortfolio";
 import Feedback from "./Feedback";
 import LibraryMapExplorer from "@/components/student/LibraryMapExplorer";
-import MobileBottomNav, { mobileNavSections } from "@/components/dashboard/MobileBottomNav";
+import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
+import StudentMobileNav from "@/components/dashboard/StudentMobileNav";
 import { useBackHandler } from "@/hooks/useBackHandler";
 import UIReformChallengeView from "@/components/community/UIReformChallengeView";
 import { VacationOverviewBanner, VacationPromoStrip, VacationStudentPage, useActiveVacationCampaign } from "@/features/vacation";
@@ -145,6 +145,7 @@ const StudentDashboard = () => {
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [monthlyBooksRead, setMonthlyBooksRead] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
   const [showMemoryCapsule, setShowMemoryCapsule] = useState(false);
   const [capsuleMonth, setCapsuleMonth] = useState<string | undefined>(undefined);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
@@ -223,6 +224,15 @@ const StudentDashboard = () => {
   useEffect(() => {
     setMobileNavOpen(false);
   }, [activeTab, location.pathname, location.search]);
+
+  // The dashboard uses its own scroll container. Without resetting it, a newly
+  // selected tab inherits the previous tab's scroll position and can open
+  // halfway down the page (or past the end of short content).
+  useEffect(() => {
+    const scroller = mainScrollRef.current;
+    if (!scroller) return;
+    scroller.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [activeTab, location.pathname]);
 
   const [capsuleEnabled, setCapsuleEnabled] = useState(false);
 
@@ -1134,76 +1144,32 @@ const StudentDashboard = () => {
             <Button aria-label="Search library catalog" variant="ghost" size="icon" className="h-11 w-11" onClick={() => navigate('/catalog')}><Search className="h-4 w-4" /></Button>
           </div>
         </div>
-        {mobileNavOpen && (
-          <>
-            <div 
-              className="fixed inset-0 top-14 bg-black/50 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <div className="relative z-50 bg-card border-b border-border p-4 pb-6 max-h-[80vh] overflow-y-auto space-y-5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between pb-2 border-b border-border/60">
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">All Library Apps & Hubs</h3>
-                <span className="text-[11px] text-muted-foreground">Tap an option</span>
-              </div>
-              {mobileNavSections.map((section) => {
-                const sectionItems = section.items.filter((item) =>
-                  navItems.some((n) => n.id === item.id) || item.id === "locator" || item.id === "challenges"
-                );
-                if (sectionItems.length === 0) return null;
-                return (
-                  <div key={section.title} className="space-y-2">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-1">{section.title}</p>
-                    <div className="grid grid-cols-3 xs:grid-cols-4 gap-2.5">
-                      {sectionItems.map((item) => {
-                        const navItem = navItems.find((n) => n.id === item.id) || item;
-                        const active = activeTab === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              setMobileNavOpen(false);
-                              if (item.id === "catalog") {
-                                navigate("/catalog");
-                              } else {
-                                setActiveTab(item.id as Tab);
-                              }
-                            }}
-                            className={`flex flex-col items-center justify-center text-center p-3 rounded-2xl border transition-all active:scale-95 ${
-                              active
-                                ? "bg-primary/10 border-primary/40 text-primary font-bold shadow-xs"
-                                : "bg-card hover:bg-muted/60 border-border/70 text-foreground"
-                            }`}
-                          >
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1.5 ${
-                              active ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground"
-                            }`}>
-                              <navItem.icon className="h-5 w-5" />
-                            </div>
-                            <span className="text-[11px] font-semibold leading-tight line-clamp-1 w-full text-center">
-                              {navItem.label || item.label}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-              <div className="space-y-2 border-t border-border pt-4">
-                <PWAControls userId={user?.id} showText />
-                <Button variant="outline" size="sm" className="min-h-11 w-full rounded-xl font-bold" onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" /> Log out
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
+        <StudentMobileNav
+          open={mobileNavOpen}
+          onOpenChange={setMobileNavOpen}
+          activeTab={activeTab}
+          sections={navSections}
+          onSelect={(id) => {
+            if (id === "catalog") {
+              navigate("/catalog");
+              return;
+            }
+            setActiveTab(id as Tab);
+          }}
+          onLogout={handleLogout}
+          user={user}
+          schoolName={settings.school_name}
+          schoolTagline={settings.school_tagline}
+        />
       </div>
 
       {/* Main Content */}
-      <main className="h-dvh min-h-0 flex-1 overflow-y-auto pt-14 pb-36 lg:pb-20 lg:ml-64 lg:pt-1">
-        <div key={activeTab} className="max-w-6xl mx-auto p-4 sm:p-5 lg:p-6 lg:pt-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <main
+        ref={mainScrollRef}
+        data-dashboard-scroll
+        className="h-dvh min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain pt-14 pb-36 lg:ml-64 lg:pb-20 lg:pt-1"
+      >
+        <div key={activeTab} className="mx-auto w-full min-w-0 max-w-6xl p-4 sm:p-5 lg:p-6 lg:pt-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {levelUpBanner && <LevelUpBanner newLevel={levelUpBanner} onClose={() => setLevelUpBanner(null)} />}
           <EventWinnerReleaseBanner onAvailabilityChange={setHasEventWinnerRelease} onOpen={() => { setActiveTab("event-results"); navigate("?tab=event-results", { replace: true }); }} />
           <RotationalWinnerReleaseBanner onAvailabilityChange={setHasRotationalRelease} onOpen={() => { setActiveTab("rotational-results"); navigate("?tab=rotational-results", { replace: true }); }} />

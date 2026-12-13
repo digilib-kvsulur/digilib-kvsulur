@@ -32,8 +32,8 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
   const isPrimaryActive = tabs.some((t) => t.id === activeTab);
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]">
-      <div className="grid grid-cols-5 h-16">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl lg:hidden">
+      <div className="grid h-[68px] grid-cols-5">
         {tabs.map((item) => {
           const active = activeTab === item.id;
           if (item.center) {
@@ -42,21 +42,21 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 rounded-xl mx-0.5 group"
+                className="group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95"
               >
                 <div className="h-5 w-5" aria-hidden="true" />
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none">
+                <div className="pointer-events-none absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center justify-center">
                   <span
-                    className={`h-12 w-12 rounded-full shadow-lg flex items-center justify-center border-4 border-card transition-transform group-active:scale-90 ${
-                      active ? "bg-amber-600 text-white" : "bg-amber-500 text-white group-hover:bg-amber-600"
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border-4 border-card shadow-lg transition-all duration-300 group-active:scale-90 ${
+                      active ? "scale-105 bg-amber-600 text-white shadow-amber-500/30" : "bg-amber-500 text-white group-hover:bg-amber-600"
                     }`}
                   >
                     <item.icon className="h-6 w-6" />
                   </span>
                 </div>
                 <span
-                  className={`truncate max-w-[56px] transition-colors ${
-                    active ? "text-amber-700 dark:text-amber-300 font-bold" : "text-muted-foreground"
+                  className={`max-w-[58px] truncate transition-colors duration-200 ${
+                    active ? "font-bold text-amber-700 dark:text-amber-300" : "text-muted-foreground"
                   }`}
                 >
                   {item.label}
@@ -69,24 +69,56 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 rounded-xl mx-0.5 ${
-                active ? "text-primary bg-primary/8" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              className={`group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95 ${
+                active ? "text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               }`}
             >
-              <item.icon className={`h-5 w-5 transition-transform ${active ? "text-primary scale-110" : ""}`} />
-              <span className="truncate max-w-[56px]">{item.label}</span>
+              <span
+                className={`absolute inset-x-4 top-1 h-8 rounded-full bg-primary/10 transition-all duration-300 ${
+                  active ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                }`}
+                aria-hidden="true"
+              />
+              <item.icon
+                className={`relative h-5 w-5 transition-all duration-300 ${
+                  active ? "-translate-y-0.5 scale-110 text-primary" : "group-hover:-translate-y-0.5"
+                }`}
+              />
+              <span className="relative max-w-[58px] truncate">{item.label}</span>
+              <span
+                className={`absolute bottom-1 h-1 w-1 rounded-full bg-primary transition-all duration-300 ${
+                  active ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                }`}
+                aria-hidden="true"
+              />
             </button>
           );
         })}
         <button
           type="button"
           onClick={onOpenMenu}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 rounded-xl mx-0.5 ${
-            !isPrimaryActive ? "text-primary bg-primary/8" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+          className={`group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95 ${
+            !isPrimaryActive ? "text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           }`}
         >
-          <Menu className={`h-5 w-5 transition-transform ${!isPrimaryActive ? "scale-110" : ""}`} />
+          <span
+            className={`absolute inset-x-4 top-1 h-8 rounded-full bg-primary/10 transition-all duration-300 ${
+              !isPrimaryActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+          <Menu
+            className={`relative h-5 w-5 transition-all duration-300 ${
+              !isPrimaryActive ? "-translate-y-0.5 scale-110" : "group-hover:-translate-y-0.5"
+            }`}
+          />
           <span>More</span>
+          <span
+            className={`absolute bottom-1 h-1 w-1 rounded-full bg-primary transition-all duration-300 ${
+              !isPrimaryActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
+            }`}
+            aria-hidden="true"
+          />
         </button>
       </div>
     </nav>
@@ -106,6 +138,8 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
     title: "Study",
     items: [
       { id: "study-resources", label: "Study (NCERT & Notes)", icon: BookOpen },
+      { id: "skills-lab", label: "Skills Lab", icon: Sparkles },
+      { id: "career-hub", label: "Career Hub", icon: Award },
       { id: "doubt-solver", label: "AI Doubt Solver", icon: Sparkles },
       { id: "notes", label: "My Notes", icon: StickyNote },
     ],
