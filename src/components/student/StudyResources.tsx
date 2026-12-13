@@ -5,7 +5,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import {
-  ArrowLeft, Bookmark, BookmarkCheck, BookOpen, Calculator, CheckCircle2,
+  ArrowLeft, Bookmark, BookmarkCheck, BookOpen, CalendarClock, Calculator, CheckCircle2,
   ChevronRight, CircleHelp, Clock3, ExternalLink, FileText, FlaskConical,
   NotebookText, Plus, Search, Sparkles, TimerReset, Volume2, VolumeX,
 } from "lucide-react";
@@ -71,6 +71,8 @@ async function fetchAllApprovedMaterials(classFilter: string): Promise<{ data: R
 }
 const progressKey = (classNumber: string, subject: string, chapterTitle: string) => `${classNumber}|${subject.trim().toLocaleLowerCase()}|${chapterTitle.trim().toLocaleLowerCase()}`;
 const progressLabel: Record<ChapterProgressStatus, string> = { in_progress: "Studying", needs_revision: "Needs revision", completed: "Completed" };
+const hasDlmsMaterial = (chapter: Chapter) => chapter.resources.some((resource) => resource.resource_type !== "textbook");
+const EXPECTED_RESOURCE_DAYS = 7;
 const SUBJECT_STORAGE_KEY = "dlms-study-last-subject";
 const STUDY_CACHE_TTL_MS = 3 * 60 * 1000;
 const studyDataCache = new Map<string, {
@@ -118,6 +120,11 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const [readerItem, setReaderItem] = useState<InAppReaderItem | null>(null);
   const activeSubjectRef = useRef<HTMLButtonElement>(null);
   const { speak, stop, speaking, supported } = useSpeech();
+
+  const scrollStudyToTop = (behavior: ScrollBehavior = "smooth") => {
+    const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");
+    scroller?.scrollTo({ top: 0, left: 0, behavior });
+  };
 
   useEffect(() => { activeSubjectRef.current?.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" }); }, [selectedSubject, classFilter]);
   useEffect(() => { setClassFilter(ownClass); }, [ownClass]);
@@ -221,6 +228,19 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     });
     return Array.from(byTitle.values()).sort((a, b) => (a.chapterNumber ?? 999) - (b.chapterNumber ?? 999) || a.title.localeCompare(b.title));
   }, [ncertChapters, resources, selectedSubject, streamFilterActive, subjectStream]);
+
+  const selectedSubjectResources = useMemo(
+    () => resources.filter((resource) =>
+      (!streamFilterActive || subjectMatchesStream(resource.subject, subjectStream)) &&
+      normalizeSubject(resource.subject || "General").toLowerCase() === selectedSubject.toLowerCase() &&
+      resource.resource_type !== "textbook",
+    ),
+    [resources, selectedSubject, streamFilterActive, subjectStream],
+  );
+  const selectedSubjectHasMaterials = selectedSubjectResources.length > 0;
+  const completedChapterCount = chapters.filter(
+    (chapter) => chapterProgress[progressKey(classFilter, selectedSubject, chapter.title)]?.status === "completed",
+  ).length;
 
   useEffect(() => {
     if (!initialChapter || loading) return;
