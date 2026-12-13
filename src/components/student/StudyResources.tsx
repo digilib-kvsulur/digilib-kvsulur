@@ -368,7 +368,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const chooseSubject = (subject: string) => {
     setSelectedSubject(subject);
     setSelectedChapter("");
-    setChapterSearch("");
+    setQuery("");
     window.localStorage.setItem(SUBJECT_STORAGE_KEY, subject);
     scrollStudyToTop("smooth");
   };
@@ -376,7 +376,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     setClassFilter(nextClass);
     setSelectedSubject("");
     setSelectedChapter("");
-    setChapterSearch("");
+    setQuery("");
     scrollStudyToTop("smooth");
   };
   const closeChapter = () => {

@@ -179,7 +179,9 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
           <CardContent className="flex items-start gap-3 p-4">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white"><Sparkles className="h-5 w-5" /></div>
             <div>
-              <p className="font-bold">✨ Skills Lab · Class {classNumber}</p>
+              <p className="font-bold flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4" /> Skills Lab · Class {classNumber}
+              </p>
               <p className="text-xs text-white/85">Build practical skills with short, self-paced lessons and hands-on challenges.</p>
             </div>
           </CardContent>
