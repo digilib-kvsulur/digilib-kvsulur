@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Accessibility, BarChart3, BookOpen, Download, FileText, Layers, PenLine, Search, Target, X,
+  Accessibility, ArrowRight, BarChart3, BookOpen, Download, FileText, GraduationCap, Layers, PenLine, Search, Sparkles, Target, X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import StudyResources from "@/components/student/StudyResources";
 import type { StudyChapterTarget } from "@/components/student/StudyResumeCard";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import AnswerCoach from "./AnswerCoach";
 import FlashcardReview from "./FlashcardReview";
 import LearningReport from "./LearningReport";
@@ -51,6 +52,11 @@ function syncUrl(tool: Tool) {
   window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
 }
 
+function scrollDashboardTop() {
+  const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");
+  scroller?.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 export default function StudyHub({
   studentClass,
   subjectStream,
@@ -80,6 +86,8 @@ export default function StudyHub({
   const [chapterTarget, setChapterTarget] = useState<StudyChapterTarget | null>(initialChapter || null);
   const [chapterSearch, setChapterSearch] = useState("");
   const [chapterOpen, setChapterOpen] = useState(Boolean(initialChapter));
+  const toolRailRef = useRef<HTMLDivElement>(null);
+  const activeToolRef = useRef<HTMLButtonElement>(null);
   const { dataSaver } = useReadingPrefs(userId);
 
   useEffect(() => {
@@ -91,10 +99,15 @@ export default function StudyHub({
     setTool(initialTool);
   }, [initialTool]);
 
+  useEffect(() => {
+    activeToolRef.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [tool]);
+
   const chooseTool = (next: Tool) => {
     setTool(next);
     if (next !== "study") setChapterOpen(false);
     syncUrl(next);
+    scrollDashboardTop();
   };
 
   const openChapter = (target: StudyChapterTarget) => {
@@ -104,56 +117,94 @@ export default function StudyHub({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-3">
-      <div className="rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20">
-        <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex shrink-0 items-center gap-2 px-1.5">
-          <span className="shrink-0 whitespace-nowrap text-sm font-extrabold tracking-tight">Study Hub</span>
-          <Badge variant="secondary" className="shrink-0 rounded-full font-semibold">Class {ownClass}</Badge>
-          {ownClass === "11" && subjectStream?.trim() && (
-            <span
-              className="inline-flex max-w-[105px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:max-w-[200px]"
-              title={subjectStream.trim()}
-              aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
-            >
-              {subjectStream.trim()}
+    <div className="study-hub mx-auto w-full min-w-0 max-w-[1200px] space-y-3">
+      <div className="study-hub-bar rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20">
+        <div className="flex min-w-0 items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-md shadow-indigo-500/20">
+              <GraduationCap className="h-5 w-5" />
             </span>
+            <div className="min-w-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <h1 className="shrink-0 text-sm font-extrabold tracking-tight text-foreground">Study Hub</h1>
+                <Badge variant="secondary" className="shrink-0 rounded-full px-2 py-0 text-[10px] font-bold">
+                  Class {ownClass}
+                </Badge>
+                {ownClass === "11" && subjectStream?.trim() && (
+                  <span
+                    className="hidden max-w-[220px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:inline-flex"
+                    title={subjectStream.trim()}
+                    aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
+                  >
+                    {subjectStream.trim()}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                Chapters, notes, PYQs & a little AI help when you are stuck.
+              </p>
+            </div>
+          </div>
+          {onOpenDoubt && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onOpenDoubt}
+              className="h-9 shrink-0 rounded-xl gradient-primary px-3 text-[11px] font-bold text-white shadow-sm transition-transform hover:opacity-95 active:scale-95 sm:text-xs"
+            >
+              <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+              <span className="hidden xs:inline">Ask</span> AI
+            </Button>
           )}
         </div>
-        <div className="flex min-w-0 flex-1 justify-start gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:justify-end sm:pb-0" role="toolbar" aria-label="Study tools">
+
+        <div
+          ref={toolRailRef}
+          className="study-tool-rail no-scrollbar mt-3 flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 sm:gap-2"
+          role="toolbar"
+          aria-label="Study tools"
+        >
           {TOOLS.map((item) => {
             const Icon = item.icon;
             const active = tool === item.value;
             return (
               <button
                 key={item.value}
+                ref={active ? activeToolRef : undefined}
                 type="button"
                 aria-pressed={active}
                 onClick={() => chooseTool(item.value)}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-200 active:scale-[0.97] sm:text-sm ${
+                className={`study-tool-btn group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] sm:text-sm ${
                   active
                     ? "bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/25"
-                    : "text-muted-foreground hover:bg-white/70 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
+                    : "text-muted-foreground hover:bg-white/75 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
                 }`}
               >
-                <Icon className="h-4 w-4" /> {item.label}
+                <Icon className={`h-4 w-4 transition-transform duration-200 ${active ? "scale-110" : "group-hover:scale-110"}`} />
+                <span>{item.label}</span>
+                {active && <span className="ml-0.5 hidden h-1.5 w-1.5 rounded-full bg-white/80 sm:inline-block" aria-hidden="true" />}
               </button>
             );
           })}
         </div>
-        </div>
+
         {tool === "study" && !chapterOpen && (
-          <div className="relative mt-2 border-t border-indigo-200/50 pt-2 dark:border-indigo-900/50">
+          <div className="relative mt-2.5 border-t border-indigo-200/50 pt-2.5 dark:border-indigo-900/50">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500/80" />
             <Input
               value={chapterSearch}
               onChange={(event) => setChapterSearch(event.target.value)}
               placeholder="Search chapters and study resources"
               aria-label="Search chapters and study resources"
-              className="h-10 rounded-xl border-indigo-200/60 bg-white/75 pl-10 pr-10 shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
+              className="h-10 rounded-xl border-indigo-200/60 bg-white/75 pl-10 pr-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
             />
             {chapterSearch && (
-              <button type="button" onClick={() => setChapterSearch("")} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-indigo-100 hover:text-indigo-700 dark:hover:bg-indigo-900/50">
+              <button
+                type="button"
+                onClick={() => setChapterSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-indigo-100 hover:text-indigo-700 dark:hover:bg-indigo-900/50"
+              >
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -161,7 +212,7 @@ export default function StudyHub({
         )}
       </div>
 
-      <div key={tool} className="animate-in fade-in slide-in-from-bottom-2 duration-200">
+      <div key={tool} className="min-w-0 animate-in fade-in slide-in-from-bottom-2 duration-200">
         {tool === "study" && (
           <StudyResources
             studentClass={studentClass}
@@ -191,6 +242,11 @@ export default function StudyHub({
         {tool === "report" && <LearningReport studentName={studentName} studentClass={ownClass} />}
         {tool === "offline" && <OfflinePacks studentClass={ownClass} subjectStream={subjectStream} userId={userId} />}
         {tool === "reading" && <ReadingSettings userId={userId} />}
+      </div>
+
+      <div className="flex items-center justify-center gap-1.5 pb-1 text-[10px] font-medium text-muted-foreground/80">
+        <ArrowRight className="h-3 w-3" />
+        Progress saves automatically as you study
       </div>
     </div>
   );
