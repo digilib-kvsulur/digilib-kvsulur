@@ -258,6 +258,12 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   }, [initialChapter, loading, selectedSubject, chapters, onInitialChapterOpened]);
 
   const activeChapter = chapters.find((item) => item.title === selectedChapter);
+  const activeChapterHasMaterials = Boolean(activeChapter && hasDlmsMaterial(activeChapter));
+  const comingSoonDate = useMemo(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + EXPECTED_RESOURCE_DAYS);
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  }, []);
   useEffect(() => {
     onChapterSelectionChange?.(Boolean(selectedChapter));
   }, [selectedChapter, onChapterSelectionChange]);
@@ -359,8 +365,35 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     });
   }, [chapters, chapterProgress, classFilter, selectedSubject]);
 
-  const chooseSubject = (subject: string) => { setSelectedSubject(subject); setSelectedChapter(""); setChapterSearch(""); window.localStorage.setItem(SUBJECT_STORAGE_KEY, subject); };
-  const openChapter = (title: string) => { setSelectedChapter(title); setTab("notes"); setQuery(""); setBookmarkedOnly(false); setTwoMinuteMode(false); writeLastStudy({ classNumber: classFilter, subject: selectedSubject, chapterTitle: title, ts: Date.now() }); };
+  const chooseSubject = (subject: string) => {
+    setSelectedSubject(subject);
+    setSelectedChapter("");
+    setChapterSearch("");
+    window.localStorage.setItem(SUBJECT_STORAGE_KEY, subject);
+    scrollStudyToTop("smooth");
+  };
+  const chooseClass = (nextClass: string) => {
+    setClassFilter(nextClass);
+    setSelectedSubject("");
+    setSelectedChapter("");
+    setChapterSearch("");
+    scrollStudyToTop("smooth");
+  };
+  const closeChapter = () => {
+    setSelectedChapter("");
+    setQuery("");
+    setBookmarkedOnly(false);
+    scrollStudyToTop("smooth");
+  };
+  const openChapter = (title: string) => {
+    setSelectedChapter(title);
+    setTab("notes");
+    setQuery("");
+    setBookmarkedOnly(false);
+    setTwoMinuteMode(false);
+    writeLastStudy({ classNumber: classFilter, subject: selectedSubject, chapterTitle: title, ts: Date.now() });
+    requestAnimationFrame(() => scrollStudyToTop("smooth"));
+  };
   const openResourceFile = (url: string, title?: string) => {
     if (dataSaver && !window.confirm("Low-data mode is on. Opening this file may use mobile data. Continue?")) return;
     setReaderItem({
@@ -549,11 +582,94 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       </div>
     ) : loadError ? (
       <Card className="m-4 rounded-xl"><CardContent className="p-6 text-center"><p role="alert" className="text-sm text-destructive">{loadError}</p><Button className="mt-4 min-h-11 rounded-xl" variant="outline" onClick={() => setReloadKey((k) => k + 1)}>Try again</Button></CardContent></Card>
+    ) : selectedChapter && activeChapter && !activeChapterHasMaterials ? (
+      <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
+        <header className="sticky top-14 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
+          <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-0">
+            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div className="min-w-0 flex-1">
+              <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center rounded-full border bg-muted/30 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Class {classFilter}</span>
+                <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/70 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-700/60 dark:text-amber-300"><Clock3 className="h-3 w-3" /> Being prepared</span>
+              </div>
+              <h1 className="truncate text-sm font-bold text-foreground sm:text-base">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
+            </div>
+            <div className="shrink-0">{progressMenu}</div>
+          </div>
+        </header>
+
+        <div className="space-y-4 px-3 pt-4 sm:px-0">
+          <Card className="overflow-hidden rounded-3xl border-amber-200/70 bg-gradient-to-br from-amber-50/90 via-card to-indigo-50/70 shadow-sm dark:border-amber-900/50 dark:from-amber-950/20 dark:to-indigo-950/20">
+            <CardContent className="p-6 text-center sm:p-10">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/20 dark:text-amber-300">
+                <CalendarClock className="h-8 w-8" />
+              </div>
+              <p className="mt-5 text-[10px] font-black uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">Teacher review in progress</p>
+              <h2 className="mt-2 text-xl font-black tracking-tight text-foreground sm:text-2xl">Resources are on the way</h2>
+              <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                Notes, formulas, revision cards and practice questions for{" "}
+                <strong className="text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</strong>{" "}
+                will be added <strong className="text-foreground">within a week</strong>.
+              </p>
+              <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-white/70 px-3 py-1.5 text-xs font-bold text-amber-800 shadow-xs dark:border-amber-800/60 dark:bg-slate-950/40 dark:text-amber-200">
+                <Clock3 className="h-3.5 w-3.5" /> Expected by {comingSoonDate}
+              </div>
+              <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+                {["Chapter notes", "Formula sheet", "PYQs", "Quick revision", "Practice set"].map((label) => (
+                  <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/80 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-500" /> {label}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
+                <Button type="button" className="min-h-11 rounded-xl font-bold" onClick={openNcert}>
+                  <BookOpen className="mr-2 h-4 w-4" /> {activeChapter?.textbookUrl ? "Open NCERT chapter" : "Open NCERT portal"}
+                </Button>
+                {onOpenDoubt && (
+                  <Button type="button" variant="outline" className="min-h-11 rounded-xl font-bold" onClick={askDoubt}>
+                    <Sparkles className="mr-2 h-4 w-4" /> Ask AI doubt
+                  </Button>
+                )}
+              </div>
+              {userId && (
+                <button
+                  type="button"
+                  onClick={requestNotes}
+                  disabled={requestingNotes}
+                  className="mt-3 text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-60"
+                >
+                  {requestingNotes ? "Sending request…" : "Request these notes now"}
+                </button>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { icon: BookOpen, title: "Read the NCERT chapter", text: "Start with the official textbook while DLMS notes are reviewed." },
+              { icon: Sparkles, title: "Ask the AI doubt solver", text: "Get a step-by-step explanation for anything unclear." },
+              { icon: Clock3, title: "Come back in a week", text: "This chapter is in the teacher review queue for Class " + classFilter + "." },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+                  <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-4 w-4" /></div>
+                  <p className="mt-2.5 text-sm font-bold text-foreground">{item.title}</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     ) : selectedChapter ? (
       <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
-        <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+        <header className="sticky top-14 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
           <div className="px-3 sm:px-0 py-2.5 flex items-center gap-2 sm:gap-3">
-            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={() => { setSelectedChapter(""); setQuery(""); setBookmarkedOnly(false); }}>
+            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="min-w-0 flex-1">
@@ -597,7 +713,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           </Card>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
-            <div className="sticky top-[57px] z-20 bg-background/95 backdrop-blur py-2 -mx-4 px-4 border-b border-border/60">
+            <div className="sticky top-[108px] z-20 -mx-3 border-b border-border/60 bg-background/95 px-3 py-2 backdrop-blur lg:top-[57px] lg:mx-0 lg:px-0">
               <div className="flex flex-col gap-2">
                 <TabsList className="h-auto w-full justify-start overflow-x-auto no-scrollbar rounded-xl bg-muted/50 p-1 gap-1">
                   {TAB_DEFS.map(({ value, label, icon: Icon }) => (
@@ -664,7 +780,63 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           </div>
         )}
 
-        {selectedSubject ? <div key={selectedSubject} className="study-v2-chapter-grid animate-in fade-in slide-in-from-bottom-2 duration-200">
+        {selectedSubject && !selectedSubjectHasMaterials ? (
+          <div key={selectedSubject} className="study-v2-coming-soon animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="study-v2-coming-soon-banner">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                <CalendarClock className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-foreground">
+                  {shortSubjectName(selectedSubject)} resources are being prepared
+                </p>
+                <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                  Chapters are listed below. Notes, formulas, PYQs and revision cards will be added{" "}
+                  <strong className="text-foreground">within a week</strong>. Tap any chapter to see its status.
+                </p>
+              </div>
+            </div>
+
+            {filteredChapters.length ? (
+              <ul className="study-v2-chapter-list" aria-label={`${selectedSubject} chapters`}>
+                {filteredChapters.map((chapter, index) => {
+                  const cleanTitle = displayChapterTitle(chapter.title, chapter.chapterNumber);
+                  return (
+                    <li key={chapter.title}>
+                      <button
+                        type="button"
+                        onClick={() => openChapter(chapter.title)}
+                        className="study-v2-chapter-row group"
+                      >
+                        <span
+                          className="study-v2-chapter-row-index"
+                          style={{ color: subjectTheme(selectedSubject).color }}
+                        >
+                          {String(chapter.chapterNumber || index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-left text-sm font-semibold text-foreground">
+                            {cleanTitle}
+                          </span>
+                          <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                            <Clock3 className="h-3 w-3" /> Resources coming this week
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="study-v2-empty">
+                <BookOpen className="mx-auto h-6 w-6 text-muted-foreground" />
+                <p className="mt-3 text-sm font-semibold">No matching chapters</p>
+                <p className="mt-1 text-xs text-muted-foreground">Try another search or subject.</p>
+              </div>
+            )}
+          </div>
+        ) : selectedSubject ? <div key={selectedSubject} className="study-v2-chapter-grid animate-in fade-in slide-in-from-bottom-2 duration-200">
           {filteredChapters.length ? filteredChapters.map((chapter, index) => {
             const theme = subjectTheme(selectedSubject);
             const progress = chapterProgress[progressKey(classFilter, selectedSubject, chapter.title)];

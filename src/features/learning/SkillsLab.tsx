@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, BarChart3, BookOpenCheck, Briefcase, CheckCircle2, Code2, Globe2, Layers,
   Loader2, ShieldCheck, Sparkles, Volume2, VolumeX,
@@ -39,7 +39,19 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
   const [lessonId, setLessonId] = useState("");
   const [savingLesson, setSavingLesson] = useState(false);
   const [savingChallenge, setSavingChallenge] = useState(false);
+  const [showTrackPicker, setShowTrackPicker] = useState(false);
+  const lessonPanelRef = useRef<HTMLDivElement>(null);
   const { speak, stop, speaking, supported } = useSpeech();
+
+  const selectLesson = (id: string) => {
+    setLessonId(id);
+    stop();
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => {
+        lessonPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
 
   const load = useCallback(async () => {
     if (!userId) {
@@ -160,7 +172,7 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
     );
   }
 
-  if (!track || !lesson) {
+  if (showTrackPicker || !track || !lessons.length) {
     return (
       <div className="space-y-3">
         <Card className="overflow-hidden rounded-3xl border-0 bg-gradient-to-r from-amber-500 via-orange-500 to-pink-600 text-white shadow-md">
@@ -172,6 +184,12 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
             </div>
           </CardContent>
         </Card>
+
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="text-sm font-bold text-foreground">Choose a track</h2>
+          <span className="text-[11px] font-medium text-muted-foreground">{visibleTracks.length} tracks available</span>
+        </div>
+
         <div className="grid gap-3 md:grid-cols-2">
           {visibleTracks.map((item) => {
             const Icon = TRACK_ICONS[item.slug] || Layers;
@@ -179,7 +197,10 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
             const done = trackLessons.filter((lessonRow) => completed.has(lessonRow.id)).length;
             const percent = trackLessons.length ? Math.round((done / trackLessons.length) * 100) : 0;
             return (
-              <Card key={item.id} className="rounded-2xl border-border/60 bg-gradient-to-br from-amber-50/70 via-card to-pink-50/60 shadow-sm dark:from-amber-950/20 dark:to-pink-950/20">
+              <Card
+                key={item.id}
+                className="group rounded-2xl border-border/60 bg-gradient-to-br from-amber-50/70 via-card to-pink-50/60 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/80 hover:shadow-md dark:from-amber-950/20 dark:to-pink-950/20"
+              >
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">
                     <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: `${item.accent}18`, color: item.accent }}><Icon className="h-5 w-5" /></div>
@@ -190,11 +211,19 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
                   </div>
                   <p className="text-sm text-muted-foreground">{item.summary}</p>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${item.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-                    <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: item.accent }} />
+                    <div className="h-full rounded-full transition-all duration-300" style={{ width: `${percent}%`, backgroundColor: item.accent }} />
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">{done} of {trackLessons.length} complete</span>
-                    <Button type="button" size="sm" className="min-h-10 rounded-xl" onClick={() => { setTrackId(item.id); setLessonId(""); }}>Open track</Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="min-h-10 rounded-xl transition-transform active:scale-95"
+                      onClick={() => { setTrackId(item.id); setLessonId(""); setShowTrackPicker(false); }}
+                      disabled={!trackLessons.length}
+                    >
+                      {percent === 100 ? "Review track" : percent > 0 ? "Resume track" : "Open track"}
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -211,7 +240,7 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="ghost" size="sm" className="min-h-10 rounded-lg" onClick={() => { setTrackId(""); setLessonId(""); stop(); }}>
+        <Button type="button" variant="ghost" size="sm" className="min-h-10 rounded-lg" onClick={() => { setShowTrackPicker(true); stop(); }}>
           <ArrowLeft className="mr-1.5 h-4 w-4" /> All tracks
         </Button>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -221,7 +250,7 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Card className="h-fit rounded-2xl shadow-none">
+        <Card className="hidden h-fit rounded-2xl shadow-none lg:block">
           <CardHeader className="pb-2"><CardTitle className="text-base">Lessons</CardTitle></CardHeader>
           <CardContent className="space-y-1.5">
             {trackLessons.map((item, index) => {
@@ -231,8 +260,8 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
                   key={item.id}
                   type="button"
                   aria-pressed={item.id === lesson.id}
-                  onClick={() => { setLessonId(item.id); stop(); }}
-                  className={`flex min-h-11 w-full items-start gap-2 rounded-xl border p-2.5 text-left ${item.id === lesson.id ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
+                  onClick={() => selectLesson(item.id)}
+                  className={`flex min-h-11 w-full items-start gap-2 rounded-xl border p-2.5 text-left transition-colors duration-200 ${item.id === lesson.id ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
                 >
                   <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}>
                     {done ? <CheckCircle2 className="h-3 w-3" /> : index + 1}
@@ -247,8 +276,40 @@ export default function SkillsLab({ studentClass, userId }: { studentClass: stri
           </CardContent>
         </Card>
 
-        <div className="min-w-0 space-y-3">
-          <Card className="rounded-2xl border-violet-200/70 bg-gradient-to-br from-violet-50/70 via-card to-cyan-50/60 shadow-sm dark:border-violet-900/60 dark:from-violet-950/20 dark:to-cyan-950/20">
+        <div className="min-w-0 space-y-3" ref={lessonPanelRef}>
+          <div className="lg:hidden -mx-1">
+            <div className="mb-1.5 flex items-center justify-between px-1">
+              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Lessons</p>
+              <p className="text-[11px] font-semibold text-muted-foreground">{trackDone}/{trackLessons.length} done</p>
+            </div>
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1">
+              {trackLessons.map((item, index) => {
+                const done = completed.has(item.id);
+                const active = item.id === lesson.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectLesson(item.id)}
+                    className={`flex min-h-11 w-[190px] shrink-0 snap-start items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all duration-200 active:scale-[0.98] ${
+                      active ? "border-primary/50 bg-primary/5 shadow-sm" : "border-border/70 bg-card hover:bg-muted/40"
+                    }`}
+                  >
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-bold ${done ? "bg-emerald-500 text-white" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate text-xs font-semibold ${active ? "text-primary" : "text-foreground"}`}>{item.title}</span>
+                      <span className="block text-[10px] text-muted-foreground">{item.est_minutes} min</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <Card className="scroll-mt-20 rounded-2xl border-violet-200/70 bg-gradient-to-br from-violet-50/70 via-card to-cyan-50/60 shadow-sm dark:border-violet-900/60 dark:from-violet-950/20 dark:to-cyan-950/20">
             <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
               <div className="min-w-0">
                 <CardTitle className="text-lg">{lesson.title}</CardTitle>
