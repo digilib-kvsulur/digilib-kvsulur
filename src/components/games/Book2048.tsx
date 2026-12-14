@@ -248,7 +248,7 @@ export default function Book2048({ onComplete, onExit }: GameProps) {
                   {val > 0 ? (
                     <>
                       <span className="text-lg sm:text-xl leading-none">{info.icon}</span>
-                      <span className="text-[10px] sm:text-xs font-semibold mt-0.5 tracking-tight line-clamp-1">
+                      <span className="mt-0.5 text-[11px] font-semibold leading-[1.1] tracking-tight sm:text-xs">
                         {info.label}
                       </span>
                       <span className="text-[9px] opacity-75">{val}</span>

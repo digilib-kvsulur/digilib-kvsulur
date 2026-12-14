@@ -27,6 +27,8 @@ import PyqCard, { type PyqItem } from "@/components/student/study/PyqCard";
 import RevisionCards from "@/components/student/study/RevisionCards";
 import StudyEmptyState from "@/components/student/study/StudyEmptyState";
 import { displayChapterTitle, shortSubjectName, subjectTheme, writeLastStudy } from "@/lib/subjectTheme";
+import { chapterSortOrder, isGeneralResources, resolveChapterNumber } from "@/lib/chapterNumbering";
+import { fixMojibake, normalizeStudyMarkdown } from "@/lib/studyText";
 import { useSpeech } from "@/features/learning/useSpeech";
 import { toast } from "sonner";
 import { subjectMatchesStream } from "@/lib/subjectStream";
@@ -210,23 +212,39 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
 
   const chapters = useMemo<Chapter[]>(() => {
     if (!selectedSubject) return [];
-    const byTitle = new Map<string, Chapter>();
+    const byNumberOrTitle = new Map<string, Chapter>();
+    const keyFor = (title: string, chapterNumber?: number | null) => {
+      const resolved = resolveChapterNumber(selectedSubject, title, chapterNumber);
+      return resolved ? `num:${resolved}` : `title:${normalizeChapter(title)}`;
+    };
+
     ncertChapters.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject).toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
-      const key = normalizeChapter(item.chapter_title);
-      const chapter = byTitle.get(key) || { title: item.chapter_title, resources: [] };
-      chapter.chapterNumber = chapter.chapterNumber ?? item.chapter_number;
+      const resolved = resolveChapterNumber(selectedSubject, item.chapter_title, item.chapter_number);
+      const key = keyFor(item.chapter_title, item.chapter_number);
+      const chapter = byNumberOrTitle.get(key) || { title: item.chapter_title, chapterNumber: resolved, resources: [] };
+      chapter.chapterNumber = chapter.chapterNumber ?? resolved;
       chapter.textbookUrl = chapter.textbookUrl || item.file_url;
       chapter.bookName = chapter.bookName || item.book_name;
-      byTitle.set(key, chapter);
+      byNumberOrTitle.set(key, chapter);
     });
+
     resources.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject || "General").toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const title = item.chapter_title?.trim() || "General Resources";
-      const key = normalizeChapter(title);
-      const chapter = byTitle.get(key) || { title, resources: [] };
+      const resolved = resolveChapterNumber(selectedSubject, title, null);
+      const key = keyFor(title, resolved);
+      const chapter = byNumberOrTitle.get(key) || { title, chapterNumber: resolved, resources: [] };
       chapter.resources.push(item);
-      byTitle.set(key, chapter);
+      byNumberOrTitle.set(key, chapter);
     });
-    return Array.from(byTitle.values()).sort((a, b) => (a.chapterNumber ?? 999) - (b.chapterNumber ?? 999) || a.title.localeCompare(b.title));
+
+    return Array.from(byNumberOrTitle.values()).sort((a, b) => {
+      const aGeneral = isGeneralResources(a.title);
+      const bGeneral = isGeneralResources(b.title);
+      if (aGeneral !== bGeneral) return aGeneral ? 1 : -1;
+      return chapterSortOrder(selectedSubject, a.title, a.chapterNumber)
+        - chapterSortOrder(selectedSubject, b.title, b.chapterNumber)
+        || displayChapterTitle(a.title, a.chapterNumber).localeCompare(displayChapterTitle(b.title, b.chapterNumber));
+    });
   }, [ncertChapters, resources, selectedSubject, streamFilterActive, subjectStream]);
 
   const selectedSubjectResources = useMemo(
@@ -468,8 +486,8 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
                 <Badge variant="secondary" className="rounded-full">{KIND[r.resource_type] || "Resource"}</Badge>
                 {r.source_label && <Badge variant="outline" className="rounded-full">{r.source_label}</Badge>}
               </div>
-              <h3 className="text-base font-semibold leading-6">{r.title}</h3>
-              {r.description && <p className="text-sm text-muted-foreground mt-1 leading-6">{r.description}</p>}
+              <h3 className="text-base font-semibold leading-6">{fixMojibake(r.title)}</h3>
+              {r.description && <p className="text-sm text-muted-foreground mt-1 leading-6">{fixMojibake(r.description)}</p>}
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {supported && r.markdown_content && (
@@ -482,11 +500,11 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           </div>
           {r.markdown_content ? <details className="rounded-lg border bg-muted/20 p-3 group">
             <summary className="cursor-pointer text-sm font-medium min-h-11 flex items-center">Read notes</summary>
-            <div className="prose prose-sm mt-3 max-w-none dark:prose-invert reading-content"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{r.markdown_content}</ReactMarkdown></div>
+            <div className="prose prose-sm mt-3 max-w-none overflow-x-auto dark:prose-invert reading-content"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeStudyMarkdown(r.markdown_content)}</ReactMarkdown></div>
           </details> : null}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm min-h-11 px-1 cursor-pointer">
-              <input type="checkbox" className="h-4 w-4 accent-primary" checked={read} onChange={() => markRead(r.id)} />
+            <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg px-1 text-sm">
+              <input type="checkbox" className="h-5 w-5 accent-primary" checked={read} onChange={() => markRead(r.id)} />
               <span className={read ? "text-muted-foreground line-through" : ""}>Mark as read</span>
             </label>
             {r.file_url && <Button size="sm" variant="outline" className="min-h-11 rounded-xl ml-auto" onClick={() => openResourceFile(r.file_url, r.title)}>Open resource <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></Button>}
@@ -584,7 +602,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       <Card className="m-4 rounded-xl"><CardContent className="p-6 text-center"><p role="alert" className="text-sm text-destructive">{loadError}</p><Button className="mt-4 min-h-11 rounded-xl" variant="outline" onClick={() => setReloadKey((k) => k + 1)}>Try again</Button></CardContent></Card>
     ) : selectedChapter && activeChapter && !activeChapterHasMaterials ? (
       <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
-        <header className="sticky top-14 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
+        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
           <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-0">
             <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
@@ -667,7 +685,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       </section>
     ) : selectedChapter ? (
       <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
-        <header className="sticky top-14 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
+        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
           <div className="px-3 sm:px-0 py-2.5 flex items-center gap-2 sm:gap-3">
             <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
@@ -713,7 +731,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           </Card>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
-            <div className="sticky top-[108px] z-20 -mx-3 border-b border-border/60 bg-background/95 px-3 py-2 backdrop-blur lg:top-[57px] lg:mx-0 lg:px-0">
+            <div className="sticky top-[calc(var(--header-h)+var(--study-tabs-h))] z-[calc(var(--z-sticky)-1)] -mx-3 border-b border-border/60 bg-background/95 px-3 py-2 backdrop-blur lg:top-[57px] lg:mx-0 lg:px-0">
               <div className="flex flex-col gap-2">
                 <TabsList className="h-auto w-full justify-start overflow-x-auto no-scrollbar rounded-xl bg-muted/50 p-1 gap-1">
                   {TAB_DEFS.map(({ value, label, icon: Icon }) => (
@@ -756,7 +774,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       <section aria-label="Study subjects and chapters" className={`study-v2-list animate-in fade-in duration-200 ${continueChapter ? "pb-28 sm:pb-32" : ""}`}>
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-card/40">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-lg sm:text-xl font-black text-foreground">Study</h1>
+            <span className="text-sm font-semibold text-muted-foreground">Class chapters</span>
             <Select value={classFilter} onValueChange={setClassFilter}>
               <SelectTrigger className="h-9 rounded-full bg-primary/10 hover:bg-primary/15 border-0 text-primary text-xs font-bold px-3 shadow-none gap-1 focus:ring-0" aria-label="Select class"><SelectValue placeholder={`Class ${classFilter}`} /></SelectTrigger>
               <SelectContent className="rounded-xl">{Array.from({ length: 7 }, (_, i) => String(i + 6)).map((c) => <SelectItem key={c} value={c}>Class {c}{c === ownClass ? " · My class" : ""}</SelectItem>)}</SelectContent>
@@ -764,14 +782,14 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
           </div>
         </header>
 
-        <div className="study-v2-tabs no-scrollbar" role="tablist" aria-label="Subjects">
+        <div className="study-v2-tabs no-scrollbar scroll-fade-x" role="tablist" aria-label="Subjects">
           {subjects.map((s) => { const theme = subjectTheme(s); const Icon = theme.icon; const active = selectedSubject.toLowerCase() === s.toLowerCase(); return <button key={s} ref={active ? activeSubjectRef : undefined} type="button" role="tab" aria-selected={active} onClick={() => chooseSubject(s)} className={`study-v2-tab ${active ? "study-v2-tab-active" : ""}`}><span className="study-v2-subject-icon" style={{ backgroundColor: active ? theme.color : theme.tint, color: active ? "#fff" : theme.color }}><Icon className="h-4.5 w-4.5" /></span><span className="study-v2-tab-label" title={s}>{shortSubjectName(s)}</span></button>; })}
         </div>
 
-        {selectedSubject && <div className="study-v2-action border border-border/50 transition-all duration-200" style={{ backgroundColor: subjectTheme(selectedSubject).tint }}><div className="min-w-0"><p className="text-sm font-bold text-slate-800 dark:text-slate-100">Stuck on something?</p><p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Ask the AI Doubt Solver</p></div><Button type="button" disabled={!onOpenDoubt} onClick={() => onOpenDoubt?.()} className="h-10 shrink-0 rounded-xl bg-white px-4 text-xs font-bold text-slate-900 shadow-sm transition-transform hover:bg-white/90 active:scale-[0.97]">Ask a doubt</Button></div>}
+        {selectedSubject && <div className="study-v2-action border border-border/60 bg-muted/40 transition-all duration-200"><div className="min-w-0"><p className="text-sm font-bold text-foreground">Need a hand?</p><p className="mt-0.5 text-xs text-muted-foreground">Ask the AI Doubt Solver</p></div><Button type="button" disabled={!onOpenDoubt} onClick={() => onOpenDoubt?.()} className="h-11 shrink-0 rounded-xl bg-card px-4 text-xs font-bold text-foreground shadow-sm transition-transform hover:bg-card/90 active:scale-[0.97]">Ask a doubt</Button></div>}
 
         {continueChapter && !selectedChapter && (
-          <div className="fixed bottom-4 left-4 right-20 z-40 mx-auto flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white/95 p-3 shadow-xl shadow-indigo-950/10 backdrop-blur-md dark:border-indigo-900/70 dark:bg-slate-950/95 sm:bottom-5 sm:left-1/2 sm:right-auto sm:w-[min(760px,calc(100vw-6rem))] sm:-translate-x-1/2 lg:left-[calc(50%+10.75rem)] lg:w-[min(760px,calc(100vw-27rem))] sm:px-4">
+          <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+8px)] left-3 right-3 z-[var(--z-fab)] mx-auto flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white/95 p-3 shadow-xl shadow-indigo-950/10 backdrop-blur-md dark:border-indigo-900/70 dark:bg-slate-950/95 sm:bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] sm:left-1/2 sm:right-auto sm:w-[min(760px,calc(100vw-6rem))] sm:-translate-x-1/2 sm:px-4 lg:bottom-5 lg:left-[calc(50%+10.75rem)] lg:w-[min(760px,calc(100vw-27rem))]">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Continue studying · {selectedSubject}</p>
               <p className="truncate text-sm font-bold text-foreground">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p>
@@ -799,7 +817,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
 
             {filteredChapters.length ? (
               <ul className="study-v2-chapter-list" aria-label={`${selectedSubject} chapters`}>
-                {filteredChapters.map((chapter, index) => {
+                {filteredChapters.map((chapter) => {
                   const cleanTitle = displayChapterTitle(chapter.title, chapter.chapterNumber);
                   return (
                     <li key={chapter.title}>
@@ -811,8 +829,11 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
                         <span
                           className="study-v2-chapter-row-index"
                           style={{ color: subjectTheme(selectedSubject).color }}
+                          aria-label={chapter.chapterNumber ? `Chapter ${chapter.chapterNumber}` : "General resources"}
                         >
-                          {String(chapter.chapterNumber || index + 1).padStart(2, "0")}
+                          {chapter.chapterNumber
+                            ? String(chapter.chapterNumber).padStart(2, "0")
+                            : <BookOpen className="h-4 w-4" />}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-left text-sm font-semibold text-foreground">
@@ -837,11 +858,11 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
             )}
           </div>
         ) : selectedSubject ? <div key={selectedSubject} className="study-v2-chapter-grid animate-in fade-in slide-in-from-bottom-2 duration-200">
-          {filteredChapters.length ? filteredChapters.map((chapter, index) => {
+          {filteredChapters.length ? filteredChapters.map((chapter) => {
             const theme = subjectTheme(selectedSubject);
             const progress = chapterProgress[progressKey(classFilter, selectedSubject, chapter.title)];
             const progressPercent = progress?.status === "completed" ? 100 : progress?.status === "needs_revision" ? 70 : progress?.status === "in_progress" ? 40 : 0;
-            const progressText = progress?.status === "completed" ? "Done" : progress?.status === "in_progress" ? "40%" : progress?.status === "needs_revision" ? "Needs revision" : "Yet to start";
+            const progressText = progress?.status === "completed" ? "Done" : progress?.status === "in_progress" ? "40%" : progress?.status === "needs_revision" ? "70%" : "New";
             const chips = [
               { label: "Notes", count: chapter.resources.filter((r) => ["short_notes","chapter_lesson"].includes(r.resource_type)).length, icon: NotebookText },
               { label: "Formulas", count: chapter.resources.filter((r) => r.resource_type === "formula_sheet").length, icon: Calculator },
@@ -851,7 +872,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
             const cleanTitle = displayChapterTitle(chapter.title, chapter.chapterNumber);
             return <button key={chapter.title} type="button" onClick={() => openChapter(chapter.title)} className="study-v2-chapter-card">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="pt-0.5 text-sm font-black tabular-nums" style={{ color: theme.color }}>{String(chapter.chapterNumber || index + 1).padStart(2, "0")}</span>
+                <span className="pt-0.5 text-sm font-black tabular-nums" style={{ color: theme.color }}>{chapter.chapterNumber ? String(chapter.chapterNumber).padStart(2, "0") : <BookOpen className="h-4 w-4" aria-label="General resources" />}</span>
                 <h2 className="min-w-0 line-clamp-2 text-left text-sm font-bold leading-5 text-foreground">{cleanTitle}</h2>
               </div>
               <div className="mt-2.5 flex min-h-6 flex-wrap gap-1.5">
@@ -859,7 +880,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
               </div>
               <div className="mt-auto flex items-center gap-3 pt-2.5">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="progressbar" aria-label={`${cleanTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}><div className="h-full rounded-full transition-all duration-300" style={{ width: `${progressPercent}%`, backgroundColor: theme.color }} /></div>
-                <span className="shrink-0 text-xs font-semibold text-muted-foreground">{progressText}</span>
+                <span className="study-v2-chapter-row-progress truncate text-xs font-semibold text-muted-foreground">{progressText}</span>
               </div>
             </button>;
           }) : <div className="study-v2-empty"><BookOpen className="mx-auto h-6 w-6 text-muted-foreground" /><p className="mt-3 text-sm font-semibold">No matching chapters</p><p className="mt-1 text-xs text-muted-foreground">Try another search or subject.</p></div>}

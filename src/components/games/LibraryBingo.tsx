@@ -99,7 +99,7 @@ export default function LibraryBingo({ onComplete, onExit }: GameProps) {
             <button
               key={i}
               onClick={() => toggle(i)}
-              className={`aspect-square rounded-lg border p-1 text-[9px] sm:text-[11px] leading-tight font-medium transition-colors flex items-center justify-center text-center ${
+              className={`aspect-square rounded-lg border p-0.5 text-[10px] sm:text-[11px] leading-[1.15] font-medium transition-colors flex items-center justify-center text-center ${
                 on ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted border-border"
               }`}
             >

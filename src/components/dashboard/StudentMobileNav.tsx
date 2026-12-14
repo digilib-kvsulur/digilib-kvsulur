@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, LogOut, Search, X } from "lucide-react";
+import { ArrowRight, ChevronDown, LogOut, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,10 +34,31 @@ export default function StudentMobileNav({
   schoolTagline,
 }: StudentMobileNavProps) {
   const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!open) setQuery("");
   }, [open]);
+
+  // Lock the dashboard scroller and wire the hardware/browser back button.
+  useEffect(() => {
+    if (!open) return;
+    const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");
+    const previousOverflow = scroller?.style.overflow;
+    if (scroller) scroller.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    window.history.pushState({ dlmsMobileNav: true }, "");
+    const onPop = () => onOpenChange(false);
+    window.addEventListener("popstate", onPop);
+
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (scroller) scroller.style.overflow = previousOverflow || "";
+      document.body.style.overflow = "";
+      if (window.history.state?.dlmsMobileNav) window.history.back();
+    };
+  }, [open, onOpenChange]);
 
   const filteredSections = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -57,7 +78,7 @@ export default function StudentMobileNav({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="top"
-        className="z-[130] flex h-[100dvh] w-full max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200 [&>button.absolute]:hidden"
+        className="z-[var(--z-drawer)] flex h-[100dvh] w-full max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200 [&>button.absolute]:hidden"
       >
         <SheetTitle className="sr-only">DLMS menu</SheetTitle>
         <SheetDescription className="sr-only">Open any library app, study area, reward, or profile screen.</SheetDescription>
@@ -87,7 +108,7 @@ export default function StudentMobileNav({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4 [scrollbar-gutter:stable]">
           <button
             type="button"
             onClick={() => {
@@ -152,13 +173,19 @@ export default function StudentMobileNav({
           <div className="space-y-5">
             {filteredSections.map((section, sectionIndex) => (
               <section key={section.title} aria-label={section.title}>
-                <div className="mb-2 flex items-center gap-2 px-1">
-                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground/80">
+                <button
+                  type="button"
+                  onClick={() => setCollapsed((current) => ({ ...current, [section.title]: !current[section.title] }))}
+                  aria-expanded={query ? true : !collapsed[section.title]}
+                  className="mb-2 flex min-h-11 w-full items-center gap-2 rounded-lg px-1 text-left"
+                >
+                  <span className="text-[11px] font-black uppercase tracking-[0.16em] text-muted-foreground/90">
                     {section.title}
                   </span>
                   <span className="h-px flex-1 bg-border/60" />
-                </div>
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${!query && collapsed[section.title] ? "-rotate-90" : ""}`} />
+                </button>
+                <div className={`grid grid-cols-3 gap-2.5 sm:grid-cols-4 ${!query && collapsed[section.title] ? "hidden" : ""}`}>
                   {section.items.map((item, itemIndex) => {
                     const active = activeTab === item.id;
                     const Icon = item.icon;

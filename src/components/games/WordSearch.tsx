@@ -85,22 +85,24 @@ export default function WordSearch({ content, onComplete, onExit }: GameProps) {
       </div>
       <p className="text-xs text-muted-foreground text-center">Tap the first letter of a word, then its last letter.</p>
 
-      <div className="grid gap-0.5 mx-auto" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0,1fr))`, maxWidth: 420 }}>
-        {grid.map((ch, i) => (
-          <button
-            key={i}
-            onClick={() => clickCell(i)}
-            className={`aspect-square text-[11px] sm:text-sm font-semibold rounded-sm transition-colors ${
-              foundCells.includes(i)
-                ? "bg-emerald-500 text-white"
-                : start === i
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted hover:bg-primary/20"
-            }`}
-          >
-            {ch}
-          </button>
-        ))}
+      <div className="mx-auto max-w-full overflow-x-auto pb-1">
+        <div className="mx-auto grid min-w-[400px] gap-0.5" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0,1fr))`, maxWidth: 440 }}>
+          {grid.map((ch, i) => (
+            <button
+              key={i}
+              onClick={() => clickCell(i)}
+              className={`aspect-square rounded-sm text-sm font-semibold transition-colors ${
+                foundCells.includes(i)
+                  ? "bg-emerald-500 text-white"
+                  : start === i
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted hover:bg-primary/20"
+              }`}
+            >
+              {ch}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 justify-center">

@@ -139,7 +139,7 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
             {claimedToday ? (
               <>
                 <Check className="h-4 w-4 mr-1 text-emerald-500 shrink-0" />
-                <span>Claimed ✓ (Back tomorrow)</span>
+                <span className="truncate">Claimed for today</span>
               </>
             ) : claiming ? (
               <span>Claiming XP…</span>

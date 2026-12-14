@@ -931,29 +931,31 @@ const QuizManager = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="bg-muted/60 p-1">
-          <TabsTrigger value="leagues" className="flex items-center gap-2 font-bold">
-            <Flame className="h-4 w-4 text-amber-500" />
-            Live Quiz Leagues
-            {leagueSessions.filter((s) => s.status === "scheduled" || s.status === "waiting").length > 0 && (
-              <Badge className="ml-1 px-1.5 py-0 text-[10px] bg-amber-500 text-slate-950 font-black">
-                {leagueSessions.filter((s) => s.status === "scheduled" || s.status === "waiting").length}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="quizzes" className="flex items-center gap-2 font-bold">
-            <FileText className="h-4 w-4" />
-            Quizzes ({quizzes.length})
-          </TabsTrigger>
-          <TabsTrigger value="results" className="flex items-center gap-2 font-bold">
-            <Trophy className="h-4 w-4 text-primary" />
-            Student Results
-          </TabsTrigger>
-          <TabsTrigger value="bulk-import" className="flex items-center gap-2 font-bold">
-            <Upload className="h-4 w-4 text-indigo-500" />
-            Bulk Import
-          </TabsTrigger>
-        </TabsList>
+        <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar">
+          <TabsList className="w-max min-w-full justify-start bg-muted/60 p-1">
+            <TabsTrigger value="leagues" className="flex shrink-0 items-center gap-2 font-bold">
+              <Flame className="h-4 w-4 text-amber-500" />
+              Live Quiz Leagues
+              {leagueSessions.filter((s) => s.status === "scheduled" || s.status === "waiting").length > 0 && (
+                <Badge className="ml-1 px-1.5 py-0 text-[10px] bg-amber-500 text-slate-950 font-black">
+                  {leagueSessions.filter((s) => s.status === "scheduled" || s.status === "waiting").length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="quizzes" className="flex shrink-0 items-center gap-2 font-bold">
+              <FileText className="h-4 w-4" />
+              Quizzes ({quizzes.length})
+            </TabsTrigger>
+            <TabsTrigger value="results" className="flex shrink-0 items-center gap-2 font-bold">
+              <Trophy className="h-4 w-4 text-primary" />
+              Student Results
+            </TabsTrigger>
+            <TabsTrigger value="bulk-import" className="flex shrink-0 items-center gap-2 font-bold">
+              <Upload className="h-4 w-4 text-indigo-500" />
+              Bulk Import
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="leagues" className="space-y-4">
           <Card className="border-indigo-500/20">

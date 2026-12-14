@@ -112,7 +112,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
   return (
     <div className="space-y-4">
       {/* Stats Summary Row */}
-      <div className={`grid grid-cols-2 md:grid-cols-${currentUserRank ? '4' : '3'} gap-4 mb-2`}>
+      <div className={`grid grid-cols-2 ${currentUserRank ? "md:grid-cols-4" : "md:grid-cols-3"} gap-4 mb-2`}>
         {currentUserRank && (
           <div className="col-span-2 md:col-span-1 relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 text-white shadow-md flex flex-col justify-between">
             <Trophy className="h-24 w-24 text-white/10 absolute -bottom-4 -right-4 rotate-12" />
@@ -120,7 +120,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
               <p className="text-white/80 text-xs font-semibold uppercase tracking-wider mb-1">Your Rank</p>
               <h3 className="text-4xl font-extrabold tracking-tight">#{currentUserRank}</h3>
             </div>
-            <div className="mt-4 relative z-10 self-start inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-md shadow-sm border border-white/20">
+            <div className="mt-4 relative z-10 self-start inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md shadow-sm border border-white/20">
               School Leaderboard
             </div>
           </div>
@@ -170,11 +170,11 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                     {entry.first_name.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
-                <h4 className="font-semibold text-sm text-foreground truncate">{entry.full_name}</h4>
+                <h4 className="break-words text-sm font-semibold text-foreground">{entry.full_name}</h4>
                 <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>
                 <p className="text-xl font-bold text-primary mt-2">{entry.points}</p>
-                <p className="text-[10px] text-muted-foreground">points</p>
-                {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[10px]">You</Badge>}
+                <p className="text-[11px] text-muted-foreground">points</p>
+                {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[11px]">You</Badge>}
               </div>
             </div>
           ))}

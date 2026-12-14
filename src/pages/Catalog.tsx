@@ -383,7 +383,7 @@ const Catalog = () => {
   };
 
   const skeletonGrid = (
-    <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
+    <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
       {Array.from({ length: 12 }).map((_, i) => (
         <div key={i} className="bg-white rounded-2xl border border-slate-200/80 p-3 animate-pulse flex flex-col justify-between">
           <div>
@@ -405,14 +405,14 @@ const Catalog = () => {
 
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-indigo-500/20 selection:text-indigo-900 overflow-x-hidden pb-12 animate-in fade-in duration-300">
+    <div className="min-h-dvh min-w-0 bg-slate-50 text-slate-800 font-sans selection:bg-indigo-500/20 selection:text-indigo-900 pb-12 animate-in fade-in duration-300">
       {/* Background patterns matching Index */}
       <div className="fixed inset-0 bg-[linear-gradient(to_right,#e2e8f080_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f080_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
       
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center space-x-2.5 cursor-pointer" onClick={() => navigate("/dashboard")}>
+        <div className="mx-auto flex min-w-0 max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+          <button type="button" className="flex min-h-11 min-w-0 items-center gap-2.5 text-left" onClick={() => navigate("/dashboard")} aria-label="Back to dashboard">
             {/* Dual Logo Placeholders */}
             <div className="flex items-center -space-x-2 shrink-0">
               <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
@@ -424,26 +424,26 @@ const Catalog = () => {
                 <BookOpen className="h-4 w-4 text-indigo-600 absolute hidden" />
               </div>
             </div>
-            <div>
-              <h1 className="text-xs font-black tracking-tight text-slate-900 leading-none">DLMS KV Sulur</h1>
-              <p className="text-[8px] text-indigo-600 font-bold uppercase tracking-wider mt-0.5">Catalog</p>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-black leading-tight tracking-tight text-slate-900 sm:text-base">DLMS KV Sulur</h1>
+              <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Catalog</p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
+          </button>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Button
               onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
               variant="outline"
               size="sm"
-              className="rounded-xl border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 font-bold text-indigo-700 shadow-sm transition-all duration-200 text-xs px-3 py-1.5 h-8 sm:h-9 gap-1"
+              className="min-h-11 rounded-xl border-indigo-200 px-3 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:py-1.5"
             >
               <Compass className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{viewMode === "grid" ? "Library Map" : "View Books"}</span>
             </Button>
-            <Button onClick={handleRequestNewBook} variant="outline" size="sm" className="rounded-xl border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 font-bold text-indigo-700 shadow-sm transition-all duration-200 text-xs px-3 py-1.5 h-8 sm:h-9">
+            <Button onClick={handleRequestNewBook} variant="outline" size="sm" className="min-h-11 rounded-xl border-indigo-200 px-2.5 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:px-3 sm:py-1.5">
               <Plus className="h-3.5 w-3.5 mr-1" /> <span className="hidden sm:inline">Request Book</span><span className="sm:hidden">Request</span>
             </Button>
             <BookRequestForm open={showRequestDialog} onOpenChange={setShowRequestDialog} onSuccess={() => setShowRequestDialog(false)} />
-            <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="rounded-xl text-slate-600 font-bold hover:text-indigo-600 hover:bg-indigo-50 text-xs px-3 py-1.5 h-8 sm:h-9">
+            <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="hidden min-h-11 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 sm:inline-flex sm:h-9">
               Dashboard
             </Button>
           </div>
@@ -455,7 +455,7 @@ const Catalog = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 space-y-4">
           <div className="flex gap-2 max-w-2xl mx-auto">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 h-4.5 w-4.5" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 h-4 w-4" />
               <Input 
                 placeholder="Search by title, author, ISBN..." 
                 value={searchTerm} 
@@ -516,7 +516,7 @@ const Catalog = () => {
               <button
                 key={idx}
                 onClick={chip.action}
-                className="text-xs font-semibold px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all text-slate-600 shadow-2xs"
+                className="text-xs font-semibold px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all text-slate-600 shadow-2xs min-h-11 sm:min-h-0"
               >
                 {chip.label}
               </button>
@@ -524,7 +524,7 @@ const Catalog = () => {
           </div>
           {(selectedGenre !== "all" || selectedClass !== "all" || availability !== "all" || selectedSubject !== "all" || selectedLang !== "all" || selectedAuthor !== "all" || debouncedSearch.trim()) && <div className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 pt-3" aria-label="Active catalog filters">
             <span className="text-xs font-semibold text-slate-500">Showing:</span>
-            {debouncedSearch.trim() && <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">Search: {debouncedSearch}</span>}
+            {debouncedSearch.trim() && <span className="max-w-[min(100%,18rem)] truncate rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800" title={debouncedSearch}>Search: {debouncedSearch}</span>}
             {selectedGenre !== "all" && <button type="button" onClick={() => setSelectedGenre("all")} className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">{selectedGenre} ×</button>}
             {selectedSubject !== "all" && <button type="button" onClick={() => setSelectedSubject("all")} className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">{selectedSubject} ×</button>}
             {selectedClass !== "all" && <button type="button" onClick={() => setSelectedClass("all")} className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">Class {selectedClass} ×</button>}
@@ -631,7 +631,7 @@ const Catalog = () => {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                      <BookOpen className="h-4.5 w-4.5 text-indigo-600" /> Featured &amp; Popular Books
+                      <BookOpen className="h-4 w-4 text-indigo-600" /> Featured &amp; Popular Books
                     </h3>
                     <p className="text-xs text-slate-500">Frequently borrowed titles &amp; recommended reading in KV Sulur</p>
                   </div>
@@ -680,7 +680,7 @@ const Catalog = () => {
 
             {loading ? skeletonGrid : catalogGridBooks.length > 0 ? (
               <div className="space-y-6">
-                <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
+                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
                   {catalogGridBooks.map(book => {
                     const r = ratings[book.id];
                     const issueCount = borrowCounts[book.id] ?? book.issue_count ?? 0;
@@ -688,7 +688,15 @@ const Catalog = () => {
                       <div
                         key={book.id}
                         onClick={() => navigate(`/book/${book.id}`)}
-                        className="group cursor-pointer flex flex-col bg-white rounded-2xl shadow-xs hover:shadow-xl hover:-translate-y-1 border border-slate-200/90 hover:border-indigo-300 transition-all duration-300 overflow-hidden p-3 h-full justify-between"
+                        role="link"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            navigate(`/book/${book.id}`);
+                          }
+                        }}
+                        className="group cursor-pointer flex flex-col bg-white rounded-2xl shadow-xs hover:shadow-xl hover:-translate-y-1 border border-slate-200/90 hover:border-indigo-300 transition-all duration-300 overflow-hidden p-3 h-full justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                       >
                         <div>
                           {/* 3/4 Cover with clean crop and no title-obscuring badge */}
@@ -731,11 +739,11 @@ const Catalog = () => {
                             
                             {/* Single Genre Chip */}
                             <div className="flex flex-wrap gap-1 mb-2.5">
-                              <span className="text-[9px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 truncate max-w-full">
+                              <span className="max-w-full truncate rounded-md border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
                                 {displayGenre(book.category, book.title, book.author)}
                               </span>
                               {(book.editionCount || 1) > 1 && (
-                                <span className="text-[9px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 truncate max-w-full">
+                                <span className="max-w-full truncate rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
                                   {book.editionCount} editions
                                 </span>
                               )}
@@ -746,7 +754,7 @@ const Catalog = () => {
                         <div>
                           {/* Standardized footer row: Status + Issue Count on every card for uniform height */}
                           <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium mb-2 pt-1">
-                            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                            <span className={`text-[11px] px-2 py-0.5 rounded-md font-bold ${
                               book.available_copies > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600 border border-slate-200"
                             }`}>
                               {book.available_copies > 0 ? "Available" : "All issued"}

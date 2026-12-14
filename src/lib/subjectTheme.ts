@@ -82,9 +82,11 @@ export function displayChapterTitle(raw: string, chapterNumber?: number | null) 
   return cleaned || (chapterNumber ? `Chapter ${chapterNumber}` : raw);
 }
 
-export function chapterNumberLabel(chapterNumber?: number | null, index = 0) {
-  const n = chapterNumber && chapterNumber > 0 ? chapterNumber : index + 1;
-  return String(n).padStart(2, "0");
+export function chapterNumberLabel(chapterNumber?: number | null) {
+  // Never invent a number from the array index: unnumbered groups such as
+  // "General Resources" must stay unnumbered.
+  if (!chapterNumber || chapterNumber <= 0) return "";
+  return String(chapterNumber).padStart(2, "0");
 }
 
 export const LAST_STUDY_KEY = "dlms_last_study_v1";

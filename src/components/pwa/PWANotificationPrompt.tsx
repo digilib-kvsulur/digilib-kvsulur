@@ -99,7 +99,7 @@ export default function PWANotificationPrompt({ userId }: PWANotificationPromptP
   if (!showPrompt || !userId) return null;
 
   return (
-    <div className="fixed top-16 right-4 left-4 sm:left-auto sm:max-w-md z-50 animate-in fade-in slide-in-from-top-4 duration-300">
+    <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] left-3 right-3 z-[var(--z-toast)] animate-in fade-in slide-in-from-bottom-4 duration-200 sm:bottom-auto sm:left-auto sm:right-4 sm:top-20 sm:max-w-md sm:slide-in-from-top-4">
       <div className="bg-card/95 backdrop-blur-md border border-indigo-200 dark:border-indigo-900/60 shadow-xl rounded-2xl p-4 flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md">
           <Bell className="h-5 w-5 animate-bounce" />

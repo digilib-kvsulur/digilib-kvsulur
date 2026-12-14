@@ -406,7 +406,7 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
 
   if (!loading && scheduleMsg) {
     return (
-      <div className="relative isolate flex min-h-[60vh] items-center justify-center overflow-hidden rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-5 py-12 text-center text-white shadow-xl sm:min-h-[66vh] sm:px-10">
+      <div className="relative isolate flex min-h-[300px] items-center justify-center overflow-hidden rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-5 py-8 text-center text-white shadow-xl sm:min-h-[420px] sm:px-10 sm:py-12">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <span className="absolute left-[12%] top-[18%] h-1 w-1 rounded-full bg-white/80 shadow-[0_0_12px_3px_rgba(255,255,255,0.4)]" />
           <span className="absolute right-[18%] top-[28%] h-1.5 w-1.5 rounded-full bg-sky-200 shadow-[0_0_14px_4px_rgba(186,230,253,0.35)]" />
@@ -512,7 +512,7 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
                       <span>{Math.max(g.daily_play_limit - used, 0)} plays left today</span>
                     )}
                   </div>
-                  <Button className="w-full" size="sm" variant={limitHit || !unlocked ? "outline" : "default"} onClick={() => openGame(g)} disabled={limitHit || !unlocked}>
+                  <Button className="min-h-11 w-full" variant={limitHit || !unlocked ? "outline" : "default"} onClick={() => openGame(g)} disabled={limitHit || !unlocked}>
                     {!unlocked ? <><LockKeyhole className="mr-1 h-4 w-4" />Unlock with {gameIndex < 20 ? 150 : 400} XP</> : limitHit ? "Come back tomorrow!" : <><Play className="mr-1 h-4 w-4" />Play now</>}
                   </Button>
                 </CardContent>
@@ -541,7 +541,7 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
       )}
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Gamepad2 className="h-5 w-5 text-primary" /> {active?.name}

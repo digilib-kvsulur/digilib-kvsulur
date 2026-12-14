@@ -1033,7 +1033,7 @@ const StudentDashboard = () => {
   return (
     <div className="h-dvh overflow-hidden bg-background flex">
       {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex w-64 bg-card border-r border-border flex-col fixed h-full z-40">
+      <aside className="hidden lg:flex w-64 bg-card border-r border-border flex-col fixed h-full z-[var(--z-sticky)]">
         <div className="p-5 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="flex items-center -space-x-2 shrink-0">
@@ -1131,7 +1131,7 @@ const StudentDashboard = () => {
       </aside>
 
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-nav)] bg-card/95 backdrop-blur-md border-b border-border">
         <div className="flex items-center justify-between gap-2 px-3 h-14">
           <div className="flex min-w-0 items-center gap-2">
             <button aria-label={mobileNavOpen ? "Close menu" : "Open menu"} onClick={() => setMobileNavOpen(!mobileNavOpen)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted">
@@ -1167,7 +1167,7 @@ const StudentDashboard = () => {
       <main
         ref={mainScrollRef}
         data-dashboard-scroll
-        className="h-dvh min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain pt-14 pb-36 lg:ml-64 lg:pb-20 lg:pt-1"
+        className="app-main-pad h-dvh min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain lg:ml-64"
       >
         <div key={activeTab} className="mx-auto w-full min-w-0 max-w-6xl p-4 sm:p-5 lg:p-6 lg:pt-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {levelUpBanner && <LevelUpBanner newLevel={levelUpBanner} onClose={() => setLevelUpBanner(null)} />}

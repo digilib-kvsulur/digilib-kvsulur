@@ -98,10 +98,10 @@ export default function IssuedBooksHub({ userId, currentBooks }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" className="flex-1 sm:flex-none h-9" onClick={() => navigate("/catalog")}>
+          <Button size="sm" variant="outline" className="min-h-11 flex-1 sm:h-9 sm:flex-none" onClick={() => navigate("/catalog")}>
             <Search className="h-3.5 w-3.5 mr-1.5" /> Catalog
           </Button>
-          <Button size="sm" className="flex-1 sm:flex-none h-9" onClick={() => setShowRequest(true)}>
+          <Button size="sm" className="min-h-11 flex-1 sm:h-9 sm:flex-none" onClick={() => setShowRequest(true)}>
             <BookPlus className="h-3.5 w-3.5 mr-1.5" /> Request book
           </Button>
         </div>
@@ -116,7 +116,7 @@ export default function IssuedBooksHub({ userId, currentBooks }: Props) {
           <Card key={s.label} className="border-border/50">
             <CardContent className="p-3 text-center">
               <p className={cn("text-lg sm:text-xl font-extrabold", s.danger && "text-destructive")}>{s.value}</p>
-              <p className="text-[10px] sm:text-xs text-muted-foreground">{s.label}</p>
+              <p className="text-xs text-muted-foreground">{s.label}</p>
             </CardContent>
           </Card>
         ))}
@@ -140,8 +140,9 @@ export default function IssuedBooksHub({ userId, currentBooks }: Props) {
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id)}
+                aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold border transition-colors shrink-0",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold border transition-colors shrink-0",
                   active
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-card text-muted-foreground border-border hover:bg-muted"
@@ -201,7 +202,7 @@ export default function IssuedBooksHub({ userId, currentBooks }: Props) {
                     return (
                       <div
                         key={i.id}
-                        className="flex flex-col xs:flex-row sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border text-sm bg-card"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border text-sm bg-card"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-medium truncate">{i.books?.title || "Book"}</p>
@@ -211,8 +212,8 @@ export default function IssuedBooksHub({ userId, currentBooks }: Props) {
                           </p>
                           <ol aria-label="Loan timeline" className="mt-3 grid grid-cols-3 gap-2">
                             {milestones.map((step, index) => <li key={`${step.label}-${index}`} className="min-w-0">
-                              <div className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", step.state === "complete" ? "bg-emerald-500" : step.state === "current" ? "bg-primary ring-2 ring-primary/20" : step.state === "alert" ? "bg-destructive ring-2 ring-destructive/20" : "bg-muted-foreground/30")} /><span className={cn("truncate text-[10px] font-semibold sm:text-[11px]", step.state === "alert" && "text-destructive", step.state === "upcoming" && "text-muted-foreground")}>{step.label}</span></div>
-                              <p className="ml-4 mt-1 text-[10px] text-muted-foreground">{step.date ? new Date(step.date).toLocaleDateString() : "Next"}</p>
+                              <div className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", step.state === "complete" ? "bg-emerald-500" : step.state === "current" ? "bg-primary ring-2 ring-primary/20" : step.state === "alert" ? "bg-destructive ring-2 ring-destructive/20" : "bg-muted-foreground/30")} /><span className={cn("break-words text-[11px] font-semibold", step.state === "alert" && "text-destructive", step.state === "upcoming" && "text-muted-foreground")}>{step.label}</span></div>
+                              <p className="ml-4 mt-1 text-[11px] text-muted-foreground">{step.date ? new Date(step.date).toLocaleDateString() : "Next"}</p>
                             </li>)}
                           </ol>
                         </div>

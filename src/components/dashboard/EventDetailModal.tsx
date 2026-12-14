@@ -195,7 +195,7 @@ export default function EventDetailModal({
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl">
           {/* Cover image */}
           {event.image_url && (
-            <div className="w-full overflow-hidden rounded-t-2xl relative" style={{ height: 260 }}>
+            <div className="relative aspect-[16/7] max-h-[240px] w-full overflow-hidden rounded-t-2xl">
               <img
                 src={event.image_url}
                 alt={event.title}
@@ -322,8 +322,9 @@ export default function EventDetailModal({
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-8 w-8 p-0 text-slate-400 hover:text-indigo-600"
+                            className="h-11 w-11 p-0 text-slate-400 hover:text-indigo-600"
                             onClick={() => setPreviewUrl(f.url)}
+                            aria-label={`Preview ${f.name}`}
                             title="Preview"
                           >
                             <Eye className="h-4 w-4" />
@@ -332,8 +333,9 @@ export default function EventDetailModal({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-8 w-8 p-0 text-slate-400 hover:text-indigo-600"
+                          className="h-11 w-11 p-0 text-slate-400 hover:text-indigo-600"
                           onClick={() => handleDownload(f)}
+                          aria-label={`Download ${f.name}`}
                           title="Download"
                         >
                           <Download className="h-4 w-4" />
@@ -393,25 +395,27 @@ export default function EventDetailModal({
                           {submissionClosed ? (
                             <span className="text-[10px] font-semibold text-slate-400">Closed</span>
                           ) : uploadingDay === dayNum ? (
-                            <Button disabled size="sm" className="h-8.5 rounded-xl text-xs gap-1.5 bg-indigo-50 text-indigo-600 border border-indigo-200">
+                            <Button disabled size="sm" className="min-h-11 rounded-xl text-xs gap-1.5 bg-indigo-50 text-indigo-600 border border-indigo-200">
                               <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" /> Uploading...
                             </Button>
                           ) : (
-                            <div className="relative">
+                            <label
+                              htmlFor={`event-day-upload-${dayNum}`}
+                              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-background px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+                            >
                               <input
+                                id={`event-day-upload-${dayNum}`}
                                 type="file"
                                 accept={acceptedTypes}
                                 onChange={e => {
                                   const f = e.target.files?.[0];
                                   if (f) handleFileUpload(dayNum, f);
                                 }}
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                className="sr-only"
                               />
-                              <Button size="sm" variant="outline" className="h-8.5 rounded-xl text-xs gap-1.5 border-slate-200 text-slate-700 hover:bg-slate-50">
-                                <CloudUpload className="h-3.5 w-3.5 text-slate-500" />
-                                {sub ? "Replace File" : "Upload Report"}
-                              </Button>
-                            </div>
+                              <CloudUpload className="h-3.5 w-3.5 text-slate-500" />
+                              {sub ? "Replace File" : "Upload Report"}
+                            </label>
                           )}
                         </div>
                       </div>

@@ -442,7 +442,7 @@ const Login = () => {
   return (
     <div className="flex min-h-dvh w-full overflow-x-hidden bg-background">
       {/* Left Panel - Premium Brand Showcase (Desktop >= lg) */}
-      <div className="hidden lg:flex lg:w-[48%] xl:w-[50%] lg:h-full lg:overflow-hidden relative bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white select-none">
+      <div className="hidden lg:flex lg:w-[48%] xl:w-[50%] lg:min-h-dvh lg:self-stretch lg:overflow-hidden relative bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white select-none">
         {/* Subtle grid texture & glowing mesh background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] opacity-40" />
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />

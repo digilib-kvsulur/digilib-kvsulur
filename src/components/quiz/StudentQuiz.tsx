@@ -369,7 +369,7 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
                   return (
                     <div key={j} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${cls}`}>
                       <span className="font-bold text-xs">{OPTION_LABELS[j]}</span>
-                      <span className="flex-1 truncate">{opt}</span>
+                      <span className="flex-1 break-words">{opt}</span>
                       {isCorrect && <Check className="h-3 w-3 shrink-0" />}
                       {!isCorrect && isSelected && <X className="h-3 w-3 shrink-0" />}
                     </div>
@@ -427,7 +427,7 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
       </Dialog>
 
       {/* Top Bar */}
-      <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border/50 -mx-2 px-4 py-3 mb-5">
+      <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] bg-background/95 backdrop-blur-sm border-b border-border/50 -mx-2 px-4 py-3 mb-5">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
           <Button variant="ghost" size="sm" onClick={onBack} className="shrink-0 h-8 px-2 rounded-lg">
             <ChevronLeft className="h-4 w-4" />
@@ -554,30 +554,32 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
       </div>
 
       {/* Submit Warning Modal */}
-      {showSubmitWarning && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card rounded-3xl border border-border/50 shadow-2xl p-6 max-w-sm w-full space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/30 flex items-center justify-center shrink-0">
-                <AlertCircle className="h-6 w-6 text-amber-500" />
-              </div>
-              <div>
-                <h3 className="font-bold text-foreground">Unanswered Questions</h3>
-                <p className="text-sm text-muted-foreground">{unansweredCount} question{unansweredCount > 1 ? "s" : ""} left unanswered.</p>
-              </div>
+      <Dialog open={showSubmitWarning} onOpenChange={(open) => { if (!open) setShowSubmitWarning(false); }}>
+        <DialogContent className="max-w-sm space-y-4 rounded-3xl p-6">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Unanswered questions</DialogTitle>
+            <DialogDescription>{unansweredCount} questions are still unanswered.</DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/30 flex items-center justify-center shrink-0">
+              <AlertCircle className="h-6 w-6 text-amber-500" />
             </div>
-            <p className="text-sm text-muted-foreground">Unanswered questions will be marked wrong. Do you want to submit anyway?</p>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setShowSubmitWarning(false)} className="flex-1 rounded-xl">
-                Go Back
-              </Button>
-              <Button onClick={() => handleSubmitQuiz(true)} disabled={submitting} className="flex-1 rounded-xl gradient-primary border-0">
-                {submitting ? "Submitting…" : "Submit Anyway"}
-              </Button>
+            <div>
+              <h3 className="font-bold text-foreground">Unanswered Questions</h3>
+              <p className="text-sm text-muted-foreground">{unansweredCount} question{unansweredCount > 1 ? "s" : ""} left unanswered.</p>
             </div>
           </div>
-        </div>
-      )}
+          <p className="text-sm text-muted-foreground">Unanswered questions will be marked wrong. Do you want to submit anyway?</p>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setShowSubmitWarning(false)} className="min-h-11 flex-1 rounded-xl">
+              Go Back
+            </Button>
+            <Button onClick={() => handleSubmitQuiz(true)} disabled={submitting} className="min-h-11 flex-1 rounded-xl gradient-primary border-0">
+              {submitting ? "Submitting…" : "Submit Anyway"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -595,7 +597,7 @@ const QuestionPalette = ({
       return (
         <button key={i} onClick={() => onSelect(i)}
           title={`Q${i + 1}`}
-          className={`w-9 h-9 rounded-lg text-xs font-bold border-2 transition-all
+          className={`h-11 w-11 rounded-lg text-xs font-bold border-2 transition-all
             ${isCurrent ? "border-primary bg-primary text-primary-foreground scale-110 shadow-md"
               : answered ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300"
               : "border-border/50 bg-background text-muted-foreground hover:border-primary/40"}`}>

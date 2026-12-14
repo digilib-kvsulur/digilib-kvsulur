@@ -117,7 +117,7 @@ const Rankings = ({ user }: RankingsProps) => {
               <Button
                 size="sm"
                 variant={period === "monthly" ? "default" : "ghost"}
-                className={`h-9 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`h-9 min-h-11 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                   period === "monthly" 
                     ? "bg-primary text-primary-foreground shadow-sm" 
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
@@ -130,7 +130,7 @@ const Rankings = ({ user }: RankingsProps) => {
               <Button
                 size="sm"
                 variant={period === "lifetime" ? "default" : "ghost"}
-                className={`h-9 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`h-9 min-h-11 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                   period === "lifetime" 
                     ? "bg-primary text-primary-foreground shadow-sm" 
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
@@ -143,11 +143,11 @@ const Rankings = ({ user }: RankingsProps) => {
             </div>
           </div>
           {period === "monthly" && (
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <Badge variant="outline" className={`px-2.5 py-1 text-xs font-bold rounded-md border-primary/40 bg-primary/5 ${timeLeft.includes("s") ? "text-destructive border-destructive/40 animate-pulse bg-destructive/5" : "text-primary"}`}>
                 ⏳ Resets in {timeLeft}
               </Badge>
-              <span className="text-[11px] text-muted-foreground">Showing points earned in current month</span>
+              <span className="text-xs text-muted-foreground">Showing points earned in current month</span>
             </div>
           )}
         </CardHeader>

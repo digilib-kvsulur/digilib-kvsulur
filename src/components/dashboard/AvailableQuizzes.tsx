@@ -80,7 +80,7 @@ const AvailableQuizzes = ({ quizzes, onSelectQuiz }: AvailableQuizzesProps) => {
                 <button
                   key={d}
                   onClick={() => setDifficulty(d)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 min-h-11 text-xs font-bold capitalize border transition-colors ${
                     difficulty === d
                       ? "bg-primary text-primary-foreground border-transparent"
                       : "bg-muted/50 text-muted-foreground border-border/60 hover:bg-muted"
@@ -93,7 +93,7 @@ const AvailableQuizzes = ({ quizzes, onSelectQuiz }: AvailableQuizzesProps) => {
               {subjects.length > 0 && (
                 <button
                   onClick={() => setSubject("all")}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold border transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 min-h-11 text-xs font-bold border transition-colors ${
                     subject === "all"
                       ? "bg-primary text-primary-foreground border-transparent"
                       : "bg-muted/50 text-muted-foreground border-border/60 hover:bg-muted"
@@ -106,7 +106,7 @@ const AvailableQuizzes = ({ quizzes, onSelectQuiz }: AvailableQuizzesProps) => {
                 <button
                   key={s}
                   onClick={() => setSubject(s)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold border transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 min-h-11 text-xs font-bold border transition-colors ${
                     subject === s
                       ? "bg-primary text-primary-foreground border-transparent"
                       : "bg-muted/50 text-muted-foreground border-border/60 hover:bg-muted"
@@ -165,7 +165,7 @@ const AvailableQuizzes = ({ quizzes, onSelectQuiz }: AvailableQuizzesProps) => {
                       {quiz.questions.length} Qs
                     </span>
                     {quiz.subject && (
-                      <span className="flex items-center gap-1 bg-muted rounded-lg px-2.5 py-1 truncate max-w-[45%]">
+                      <span className="flex min-w-0 items-center gap-1 break-words bg-muted rounded-lg px-2.5 py-1">
                         {quiz.subject}
                       </span>
                     )}

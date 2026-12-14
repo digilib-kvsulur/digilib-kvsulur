@@ -125,9 +125,9 @@ export default function LibraryMapExplorer() {
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && searchBooks()}
                   placeholder="Enter book title or author..."
-                  className="h-9 text-xs"
+                  className="h-11 text-sm"
                 />
-                <Button onClick={searchBooks} disabled={loading} size="sm" className="h-9 text-xs">
+                <Button onClick={searchBooks} disabled={loading} size="sm" className="min-h-11 text-xs">
                   Search
                 </Button>
               </div>
@@ -149,10 +149,10 @@ export default function LibraryMapExplorer() {
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex gap-1">
-                          {book.cupboard_number && <Badge variant="secondary" className="text-[9px] px-1 py-0 font-semibold">Cupboard {book.cupboard_number}</Badge>}
-                          {book.shelf_number && <Badge variant="outline" className="text-[9px] px-1 py-0 font-medium">Shelf {book.shelf_number}</Badge>}
+                          {book.cupboard_number && <Badge variant="secondary" className="text-[11px] px-1.5 py-0 font-semibold">Cupboard {book.cupboard_number}</Badge>}
+                          {book.shelf_number && <Badge variant="outline" className="text-[11px] px-1.5 py-0 font-medium">Shelf {book.shelf_number}</Badge>}
                         </div>
-                        <Button size="sm" variant="ghost" className="h-7 text-[10px] px-2 gap-1 font-bold text-primary" onClick={() => handleShowOnMap(book)}>
+                        <Button size="sm" variant="ghost" className="min-h-10 text-xs px-2 gap-1 font-bold text-primary" onClick={() => handleShowOnMap(book)}>
                           <MapPin className="h-3 w-3" /> Locate
                         </Button>
                       </div>
@@ -180,7 +180,18 @@ export default function LibraryMapExplorer() {
                       key={area.label}
                       onMouseEnter={() => setHoveredZone(area)}
                       onMouseLeave={() => setHoveredZone(null)}
-                      className={`flex justify-between items-center p-2 rounded-xl text-xs transition-all border ${
+                      onFocus={() => setHoveredZone(area)}
+                      onBlur={() => setHoveredZone(null)}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Highlight ${area.label} on the map`}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setHoveredZone(area);
+                        }
+                      }}
+                      className={`flex justify-between items-center p-2 rounded-xl text-xs transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         isActive 
                           ? "border-red-300 bg-red-50/50" 
                           : "border-transparent bg-muted/20 hover:bg-muted/40"
@@ -190,7 +201,7 @@ export default function LibraryMapExplorer() {
                         <span className={`w-3 h-3 rounded-full shrink-0 ${area.color.split(" ")[0]}`} />
                         <span className="font-semibold text-foreground">{area.label}</span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground bg-background border px-2 py-0.5 rounded-full font-medium">
+                      <span className="text-[11px] text-muted-foreground bg-background border px-2 py-0.5 rounded-full font-medium">
                         {area.cupboards ? `Cupboards: ${area.cupboards}` : "No Cupboards"}
                       </span>
                     </div>
@@ -211,14 +222,14 @@ export default function LibraryMapExplorer() {
                   <CardDescription className="text-xs">Physical map of the school library room</CardDescription>
                 </div>
                 {target && (
-                  <Badge className="bg-red-500 hover:bg-red-600 text-white font-bold text-[10px] py-0.5 px-2 animate-pulse">
+                  <Badge className="bg-red-500 hover:bg-red-600 text-white font-bold text-[11px] py-0.5 px-2 motion-safe:animate-pulse">
                     📍 Target: {target.areaName}
                   </Badge>
                 )}
               </div>
             </CardHeader>
-            <CardContent className="p-4 bg-slate-50 flex items-center justify-center">
-              <div className="w-full relative aspect-[8/5] max-w-[720px] bg-white rounded-xl shadow-inner border overflow-hidden">
+            <CardContent className="overflow-x-auto bg-slate-50 p-3 sm:p-4">
+              <div className="relative mx-auto aspect-[8/5] w-full min-w-[620px] max-w-[720px] overflow-hidden rounded-xl border bg-white shadow-inner sm:min-w-0">
                 <svg viewBox={`0 0 ${gridWidth} ${gridHeight}`} className="w-full h-full">
                   <defs>
                     <pattern id="grid-pattern" width="30" height="30" patternUnits="userSpaceOnUse">
@@ -259,8 +270,19 @@ export default function LibraryMapExplorer() {
                     return (
                       <g 
                         key={idx} 
-                        className="cursor-pointer transition-all duration-300 hover:scale-[1.01]"
+                        className="cursor-pointer transition-all duration-300 hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${area.label}${area.cupboards ? `, ${area.cupboards} cupboards` : ""}`}
                         onClick={() => setSelectedZone(area)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedZone(area);
+                          }
+                        }}
+                        onFocus={() => setHoveredZone(area)}
+                        onBlur={() => setHoveredZone(null)}
                         onMouseEnter={() => setHoveredZone(area)}
                         onMouseLeave={() => setHoveredZone(null)}
                       >
@@ -281,7 +303,7 @@ export default function LibraryMapExplorer() {
                         <text 
                           x={ax + aw / 2} 
                           y={ay + ah / 2 + 4} 
-                          fontSize="13" 
+                          fontSize="16" 
                           fontWeight="extrabold" 
                           fill="#1e293b" 
                           textAnchor="middle"

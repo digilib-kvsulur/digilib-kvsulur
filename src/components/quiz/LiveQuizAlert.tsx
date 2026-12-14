@@ -140,7 +140,7 @@ export const LiveQuizAlert = ({ onJoinLeague }: LiveQuizAlertProps) => {
 
   return (
     <div
-      className={`fixed z-[90] bottom-20 left-3 right-3 sm:bottom-auto sm:top-4 sm:left-auto sm:right-4 sm:w-[360px]
+      className={`fixed z-[var(--z-toast)] bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] left-3 right-3 sm:bottom-auto sm:top-4 sm:left-auto sm:right-4 sm:w-[360px]
         bg-indigo-600 rounded-2xl shadow-2xl shadow-indigo-800/50 text-white
         animate-in slide-in-from-bottom-4 sm:slide-in-from-right-4 duration-300
         border border-indigo-400/30`}

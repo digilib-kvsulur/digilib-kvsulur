@@ -197,7 +197,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
           <Card className="rounded-2xl shadow-none">
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
               <CardTitle className="text-base">Answer review</CardTitle>
-              <Button type="button" variant="ghost" size="sm" className="h-9 rounded-lg" onClick={() => setReviewOpen((value) => !value)}>
+              <Button type="button" variant="ghost" size="sm" className="min-h-11 rounded-lg" onClick={() => setReviewOpen((value) => !value)}>
                 {reviewOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </Button>
             </CardHeader>
@@ -252,7 +252,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
     const urgent = remaining <= 300;
     return (
       <div className="mx-auto w-full max-w-3xl space-y-3 pb-20">
-        <div className="sticky top-0 z-20 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-background/95 p-3 shadow-sm backdrop-blur">
+        <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-background/95 p-3 shadow-sm backdrop-blur">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{active.paper.title}</p>
             <p className="text-xs text-muted-foreground">{active.paper.subject} · {answeredCount}/{totalQuestions} answered</p>
@@ -289,7 +289,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
                             type="button"
                             aria-pressed={selected === optionIndex}
                             onClick={() => setAnswers((current) => ({ ...current, [key]: optionIndex }))}
-                            className={`flex min-h-10 w-full items-start gap-2 rounded-lg border p-2.5 text-left text-sm ${selected === optionIndex ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
+                            className={`flex min-h-11 w-full items-start gap-2 rounded-lg border p-2.5 text-left text-sm ${selected === optionIndex ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
                           >
                             <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold">{String.fromCharCode(65 + optionIndex)}</span>
                             <span className="min-w-0 flex-1">{option}</span>
@@ -301,7 +301,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
                         value={typeof selected === "string" ? selected : ""}
                         onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
                         placeholder="Write your answer. It will be saved with the attempt."
-                        className="min-h-[90px] w-full rounded-xl border bg-background p-3 text-sm"
+                        className="min-h-40 w-full rounded-xl border bg-background p-3 text-sm"
                       />
                     )}
                   </div>
@@ -311,9 +311,9 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
           </Card>
         ))}
 
-        <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur">
+        <div className="sticky bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+8px)] z-[var(--z-fab)] flex items-center justify-between gap-3 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
           <p className="text-xs text-muted-foreground">The test submits automatically when the timer ends.</p>
-          <Button type="button" className="min-h-11 shrink-0 rounded-xl" disabled={submitting} onClick={() => void submit()}>
+          <Button type="button" className="min-h-11 shrink-0 rounded-xl" disabled={submitting} onClick={() => { if (window.confirm("Submit this test now?")) void submit(); }}>
             {submitting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />} Submit test
           </Button>
         </div>
@@ -341,7 +341,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
               type="button"
               onClick={() => setSubjectFilter(subject)}
               aria-pressed={subjectFilter === subject}
-              className={`min-h-10 rounded-full border px-3 text-sm font-medium ${subjectFilter === subject ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted/50"}`}
+              className={`min-h-11 rounded-full border px-3 text-sm font-medium ${subjectFilter === subject ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted/50"}`}
             >
               {subject === "all" ? "All subjects" : subject}
             </button>
@@ -396,7 +396,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
                     </p>
                   </div>
                   {attempt.status === "submitted" ? (
-                    <Button type="button" size="sm" variant="outline" className="min-h-9 shrink-0 rounded-lg" onClick={() => void viewAttempt(attempt)}>View result</Button>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 shrink-0 rounded-lg" onClick={() => void viewAttempt(attempt)}>View result</Button>
                   ) : (
                     <Badge variant="secondary" className="rounded-full">{attempt.status === "active" ? <AlertCircle className="mr-1 h-3 w-3" /> : null}{attempt.status}</Badge>
                   )}

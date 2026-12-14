@@ -1,7 +1,8 @@
 import {
-  Home, BookOpen, FileText, Menu, Brain, User, Trophy,
+  Home, BookOpen, FileText, Menu, Brain, User,
   BookCheck, Compass, Timer, Award, Medal, CalendarDays,
-  StickyNote, LifeBuoy, MessageSquare, Gamepad2, Sparkles, Palette, Sun
+  StickyNote, LifeBuoy, MessageSquare, Gamepad2, Sparkles, Palette, Sun,
+  Newspaper, Bot, Briefcase, FileBadge, Bug
 } from "lucide-react";
 
 type Tab = string;
@@ -32,8 +33,8 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
   const isPrimaryActive = tabs.some((t) => t.id === activeTab);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl lg:hidden">
-      <div className="grid h-[68px] grid-cols-5">
+    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-nav)] border-t border-border/70 bg-card/95 pb-[var(--safe-bottom)] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl lg:hidden">
+      <div className="grid h-[var(--bottom-nav-h)] grid-cols-5">
         {tabs.map((item) => {
           const active = activeTab === item.id;
           if (item.center) {
@@ -55,7 +56,7 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
                   </span>
                 </div>
                 <span
-                  className={`max-w-[58px] truncate transition-colors duration-200 ${
+                  className={`max-w-[62px] text-center text-[10.5px] leading-[12px] transition-colors duration-200 ${
                     active ? "font-bold text-amber-700 dark:text-amber-300" : "text-muted-foreground"
                   }`}
                 >
@@ -84,7 +85,7 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
                   active ? "-translate-y-0.5 scale-110 text-primary" : "group-hover:-translate-y-0.5"
                 }`}
               />
-              <span className="relative max-w-[58px] truncate">{item.label}</span>
+              <span className="relative max-w-[62px] text-center text-[10.5px] leading-[12px]">{item.label}</span>
               <span
                 className={`absolute bottom-1 h-1 w-1 rounded-full bg-primary transition-all duration-300 ${
                   active ? "scale-100 opacity-100" : "scale-0 opacity-0"
@@ -139,8 +140,8 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
     items: [
       { id: "study-resources", label: "Study (NCERT & Notes)", icon: BookOpen },
       { id: "skills-lab", label: "Skills Lab", icon: Sparkles },
-      { id: "career-hub", label: "Career Hub", icon: Award },
-      { id: "doubt-solver", label: "AI Doubt Solver", icon: Sparkles },
+      { id: "career-hub", label: "Career Hub", icon: Briefcase },
+      { id: "doubt-solver", label: "AI Doubt Solver", icon: Bot },
       { id: "notes", label: "My Notes", icon: StickyNote },
     ],
   },
@@ -150,7 +151,7 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
       { id: "issued", label: "My Books & Issues", icon: BookCheck },
       { id: "catalog", label: "Books Catalog", icon: BookOpen },
       { id: "locator", label: "Library Map", icon: Compass },
-      { id: "periodicals", label: "Periodicals", icon: BookOpen },
+      { id: "periodicals", label: "Periodicals", icon: Newspaper },
     ],
   },
   {
@@ -158,11 +159,11 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
     items: [
       { id: "quizzes", label: "Quizzes", icon: Brain },
       { id: "badges", label: "Badge Cabinet", icon: Award },
-      { id: "certificates", label: "Certificates", icon: Award },
+      { id: "certificates", label: "Certificates", icon: FileBadge },
       { id: "rankings", label: "Rankings", icon: Medal },
       { id: "events", label: "Events", icon: CalendarDays },
       { id: "vacation", label: "Vacation Campaign", icon: Sun },
-      { id: "bounty", label: "Bug Bounty", icon: Trophy },
+      { id: "bounty", label: "Bug Bounty", icon: Bug },
       { id: "games", label: "Games Corner", icon: Gamepad2 },
       { id: "ui-reform", label: "UI Reform", icon: Palette },
     ],

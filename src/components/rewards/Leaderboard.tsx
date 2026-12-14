@@ -48,30 +48,38 @@ const Leaderboard = ({ entries, currentUserId, onEntryClick }: LeaderboardProps)
     <div className="space-y-4">
       {/* Top 3 - responsive podium */}
       {topThree.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {topThree.map((entry) => (
             <div
               key={entry.id || entry.studentId}
               onClick={() => entry.studentId && onEntryClick?.(entry.studentId)}
-              className={`relative p-4 rounded-xl border bg-gradient-to-b transition-all hover:shadow-md ${getRankBg(entry.rank)} ${
+              role={entry.studentId && onEntryClick ? "button" : undefined}
+              tabIndex={entry.studentId && onEntryClick ? 0 : undefined}
+              onKeyDown={(event) => {
+                if ((event.key === "Enter" || event.key === " ") && entry.studentId && onEntryClick) {
+                  event.preventDefault();
+                  onEntryClick(entry.studentId);
+                }
+              }}
+              className={`relative p-2 sm:p-4 rounded-xl border bg-gradient-to-b transition-all hover:shadow-md ${getRankBg(entry.rank)} ${
                 entry.studentId === currentUserId ? 'ring-2 ring-primary' : ''
               } ${entry.studentId && onEntryClick ? 'cursor-pointer' : ''
               }`}
             >
               <div className="text-center">
                 <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
-                <Avatar className="h-12 w-12 mx-auto mb-2">
+                <Avatar className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-2">
                   {entry.avatar && <AvatarImage src={getAvatarUrl(entry.avatar)} className="object-cover" />}
-                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs sm:text-sm">
                     {entry.studentName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                   </AvatarFallback>
                 </Avatar>
-                <h4 className="font-semibold text-sm text-foreground truncate">{entry.studentName}</h4>
-                <p className="text-xs text-muted-foreground">Class {entry.studentClass}</p>
-                <p className="text-xl font-bold text-primary mt-2">{entry.totalPoints}</p>
-                <p className="text-[10px] text-muted-foreground">points</p>
+                <h4 className="break-words text-xs font-semibold text-foreground sm:text-sm">{entry.studentName}</h4>
+                <p className="text-[11px] text-muted-foreground sm:text-xs">Class {entry.studentClass}</p>
+                <p className="text-base font-bold text-primary mt-1 sm:mt-2 sm:text-xl">{entry.totalPoints}</p>
+                <p className="text-[11px] text-muted-foreground">points</p>
                 {entry.studentId === currentUserId && (
-                  <Badge variant="secondary" className="mt-2 text-[10px]">You</Badge>
+                  <Badge variant="secondary" className="mt-1 text-[11px] sm:mt-2">You</Badge>
                 )}
               </div>
             </div>

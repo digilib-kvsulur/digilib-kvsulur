@@ -16,10 +16,20 @@ export default function EventsList({ userId }: { userId: string }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [filterType, setFilterType] = useState<string>("all");
   const [selectedEvent, setSelectedEvent] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = async () => {
-    const { data: ev } = await supabase.from("library_events").select("*")
+    setLoading(true);
+    setLoadError(null);
+    const { data: ev, error } = await supabase.from("library_events").select("*")
       .eq("is_published", true).order("event_date", { ascending: true });
+    if (error) {
+      setLoadError(error.message);
+      setEvents([]);
+      setLoading(false);
+      return;
+    }
     setEvents(ev || []);
 
     const { data: my } = await supabase.from("event_registrations").select("event_id").eq("user_id", userId);
@@ -29,6 +39,7 @@ export default function EventsList({ userId }: { userId: string }) {
     const c: Record<string, number> = {};
     (r || []).forEach((x: any) => { c[x.event_id] = (c[x.event_id] || 0) + 1; });
     setCounts(c);
+    setLoading(false);
 
     // Keep selected event in sync with fresh deadlines from DB
     if (selectedEvent?.id && ev) {
@@ -100,15 +111,27 @@ export default function EventsList({ userId }: { userId: string }) {
       </div>
 
       <Tabs defaultValue="all" value={filterType} onValueChange={setFilterType} className="space-y-4">
-        <TabsList className="bg-slate-100 p-1 rounded-xl">
-          <TabsTrigger value="all">All Events</TabsTrigger>
-          <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-          <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-          <TabsTrigger value="past">Past</TabsTrigger>
-        </TabsList>
+        <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar">
+          <TabsList className="w-max min-w-full justify-start bg-slate-100 p-1 rounded-xl">
+            <TabsTrigger value="all">All Events</TabsTrigger>
+            <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="past">Past</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value={filterType} className="mt-0">
-          {visibleEvents.length === 0 ? (
+          {loading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3" aria-label="Loading events">
+              {[0, 1, 2].map((key) => <Card key={key} className="h-56 animate-pulse rounded-2xl bg-muted/40" />)}
+            </div>
+          ) : loadError ? (
+            <Card><CardContent className="py-12 text-center text-sm">
+              <p role="alert" className="font-semibold text-destructive">Could not load events</p>
+              <p className="mt-1 text-muted-foreground">{loadError}</p>
+              <Button type="button" variant="outline" className="mt-4 min-h-11" onClick={() => void load()}>Try again</Button>
+            </CardContent></Card>
+          ) : visibleEvents.length === 0 ? (
             <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">
               No events found matching this status.
             </CardContent></Card>
@@ -124,25 +147,34 @@ export default function EventsList({ userId }: { userId: string }) {
                 return (
                   <Card
                     key={ev.id}
-                    className="overflow-hidden border-border/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer group rounded-2xl"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View ${ev.title}`}
+                    className="overflow-hidden border-border/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     onClick={() => setSelectedEvent(ev)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedEvent(ev);
+                      }
+                    }}
                   >
                     {ev.image_url && (
                       <div className={`w-full relative bg-slate-50 overflow-hidden ${ev.image_orientation === "vertical" ? "aspect-[3/4]" : "h-40"}`}>
                         <img src={ev.image_url} alt={ev.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                         {registered && (
-                          <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
+                          <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
                             Registered ✓
                           </span>
                         )}
                         {isPast && (
-                          <span className="absolute top-2 right-2 bg-slate-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
+                          <span className="absolute top-2 right-2 bg-slate-500 text-white text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
                             Completed
                           </span>
                         )}
                         {!registered && regClosed && (
-                          <span className="absolute top-2 right-2 bg-rose-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
+                          <span className="absolute top-2 right-2 bg-rose-500 text-white text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
                             Reg. closed
                           </span>
                         )}
@@ -154,8 +186,8 @@ export default function EventsList({ userId }: { userId: string }) {
                           <h3 className="font-bold text-sm text-foreground line-clamp-2 flex-1 group-hover:text-primary transition-colors">{ev.title}</h3>
                           <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-primary transition-colors shrink-0 mt-0.5" />
                         </div>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
                           <span>
                             {(() => {
                               const start = new Date(ev.event_date);
@@ -178,13 +210,13 @@ export default function EventsList({ userId }: { userId: string }) {
                           </p>
                         )}
                         {ev.registration_deadline && (
-                          <p className={`text-[10px] font-semibold ${regClosed ? "text-rose-600" : "text-slate-500"}`}>
+                          <p className={`text-[11px] font-semibold ${regClosed ? "text-rose-600" : "text-slate-500"}`}>
                             Register by {formatDeadline(ev.registration_deadline)}
                             {regClosed ? " · closed" : ""}
                           </p>
                         )}
                         {ev.submission_deadline && (
-                          <p className="text-[10px] font-semibold text-slate-500">
+                          <p className="text-[11px] font-semibold text-slate-500">
                             Submit by {formatDeadline(ev.submission_deadline)}
                           </p>
                         )}
@@ -194,11 +226,11 @@ export default function EventsList({ userId }: { userId: string }) {
                       </div>
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-[10px] font-semibold">
+                          <Badge variant="outline" className="text-[11px] font-semibold">
                             <Users className="h-3 w-3 mr-1" />{counts[ev.id] || 0}{ev.capacity ? `/${ev.capacity}` : ""}
                           </Badge>
                           {fileCount > 0 && (
-                            <Badge variant="secondary" className="text-[10px] font-semibold">
+                            <Badge variant="secondary" className="text-[11px] font-semibold">
                               <Paperclip className="h-3 w-3 mr-1" />{fileCount} file{fileCount > 1 ? "s" : ""}
                             </Badge>
                           )}
@@ -209,7 +241,7 @@ export default function EventsList({ userId }: { userId: string }) {
                             variant={registered ? "outline" : "default"}
                             disabled={!registered && (!!full || regClosed)}
                             onClick={e => { e.stopPropagation(); toggle(ev); }}
-                            className="h-8 text-xs font-bold rounded-xl px-4"
+                            className="min-h-11 text-xs font-bold rounded-xl px-4"
                           >
                             {registered ? "Cancel" : full ? "Full" : "Register"}
                           </Button>

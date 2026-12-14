@@ -963,7 +963,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
   if (!isEnabled || isAuthOrQuizRoute) return null;
 
   return (
-    <div className={`fixed bottom-[calc(4.25rem+12px+env(safe-area-inset-bottom))] right-3 md:bottom-5 md:right-5 z-40 transition-all duration-150 ${!isScrollVisible && !isOpen ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"}`}>
+    <div className={`fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] right-3 z-[var(--z-fab)] transition-all duration-150 md:bottom-5 md:right-5 ${!isScrollVisible && !isOpen ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"}`}>
       {isOpen ? (
         <div className="bg-background border shadow-2xl rounded-2xl w-[360px] sm:w-[400px] max-w-[calc(100vw-1.5rem)] h-[520px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 border-border/60">
 

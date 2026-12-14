@@ -87,23 +87,25 @@ const Register = () => {
 
   // Temporary notice while student accounts are supplied by the school.
   if (registrationsTemporarilyClosed) return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
       <section className="w-full max-w-lg rounded-3xl border border-indigo-100 bg-white p-8 text-center shadow-xl shadow-indigo-100/50 sm:p-10">
         <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
           <GraduationCap className="h-7 w-7" />
         </div>
         <h1 className="text-2xl font-extrabold text-slate-900">Student accounts are ready</h1>
         <p className="mt-4 text-sm leading-6 text-slate-600">
-          All student users have already been created. Please sign in using your 5-digit admission number and the default password below.
+          All student users have already been created. Use the password shared with you by the school office, or ask a librarian for help signing in.
         </p>
         <div className="my-6 rounded-2xl bg-indigo-50 px-5 py-4 text-left">
-          <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Default password</p>
-          <p className="mt-1 text-lg font-extrabold text-indigo-950">Welcome@123</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Signing in</p>
+          <p className="mt-1 text-sm font-medium leading-6 text-indigo-950">
+            Use your 5-digit admission number as the username. Never share your password with anyone.
+          </p>
         </div>
         <Button onClick={() => navigate("/login")} className="h-11 w-full rounded-xl bg-indigo-600 font-bold text-white hover:bg-indigo-700">
           Go to Login
         </Button>
-        <button onClick={() => navigate("/")} className="mt-4 text-sm font-semibold text-slate-600 hover:text-indigo-600">
+        <button onClick={() => navigate("/")} className="mt-2 min-h-11 px-3 text-sm font-semibold text-slate-600 hover:text-indigo-600">
           Back to home
         </button>
       </section>
@@ -124,7 +126,7 @@ const Register = () => {
   );
 
   return (
-    <div className="min-h-screen flex animate-in fade-in duration-300">
+    <div className="flex min-h-dvh animate-in fade-in duration-300">
       {/* Left Panel */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden">
         <div className="absolute inset-0 gradient-primary" />
@@ -165,7 +167,6 @@ const Register = () => {
             </div>
             <div>
               <h1 className="text-lg font-bold text-foreground">DLMS KV Sulur</h1>
-              <p className="text-xs text-muted-foreground">Create Account</p>
             </div>
           </div>
 
@@ -182,10 +183,10 @@ const Register = () => {
             {/* Step 1: Personal Info */}
             {step === 1 && (
               <div className="space-y-4 animate-fade-in">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-medium">First Name *</Label>
-                    <Input placeholder="John" value={formData.firstName} onChange={(e) => handleInputChange("firstName", e.target.value)} className="h-11 rounded-xl" required />
+                    <Input autoComplete="given-name" placeholder="John" value={formData.firstName} onChange={(e) => handleInputChange("firstName", e.target.value)} className="h-11 rounded-xl" required />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-medium">Last Name (Optional)</Label>
@@ -194,8 +195,8 @@ const Register = () => {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium">Email *</Label>
-                  <Input type="email" placeholder="your.email@example.com" value={formData.email} onChange={(e) => handleInputChange("email", e.target.value)} className="h-11 rounded-xl" required />
-                  <p className="text-[10px] text-muted-foreground">We’ll use this address for library updates and important notices.</p>
+                  <Input autoComplete="email" type="email" placeholder="your.email@example.com" value={formData.email} onChange={(e) => handleInputChange("email", e.target.value)} className="h-11 rounded-xl" required />
+                  <p className="text-xs text-muted-foreground">We'll use this address for library updates and important notices.</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium">Role *</Label>
@@ -209,7 +210,7 @@ const Register = () => {
                 </div>
                 {formData.role === "student" && (
                   <>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label className="text-xs font-medium">Class & Section *</Label>
                         <Select value={formData.studentClass} onValueChange={(v) => handleInputChange("studentClass", v)}>

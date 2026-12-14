@@ -130,7 +130,7 @@ const QuizPage = ({ quizzes, results, onSelectQuiz }: QuizPageProps) => {
                             </Badge>
                           </div>
                           
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed h-8">
+                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                             {quiz.description || "Test your reading retention of this book."}
                           </p>
 
@@ -168,8 +168,8 @@ const QuizPage = ({ quizzes, results, onSelectQuiz }: QuizPageProps) => {
                             onClick={() => handleStartQuiz(quiz)}
                             variant={attempt ? "outline" : "default"}
                             className={attempt
-                              ? "flex-1 border-primary/30 text-primary hover:bg-primary/5 font-bold rounded-xl h-9.5 text-xs transition-all"
-                              : "w-full gradient-primary border-0 text-white font-bold rounded-xl h-9.5 text-xs shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all"
+                              ? "flex-1 border-primary/30 text-primary hover:bg-primary/5 font-bold rounded-xl min-h-11 text-xs transition-all"
+                              : "w-full gradient-primary border-0 text-white font-bold rounded-xl min-h-11 text-xs shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all"
                             }
                           >
                             {attempt ? (
@@ -188,7 +188,7 @@ const QuizPage = ({ quizzes, results, onSelectQuiz }: QuizPageProps) => {
                               variant="secondary"
                               size="sm"
                               onClick={() => setSelectedReview(attempt)}
-                              className="h-9.5 px-3 rounded-xl text-xs font-semibold shrink-0"
+                              className="min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0"
                             >
                               <Eye className="h-3.5 w-3.5 mr-1" /> Review
                             </Button>

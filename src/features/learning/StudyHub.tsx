@@ -119,7 +119,7 @@ export default function StudyHub({
   return (
     <div className="study-hub mx-auto w-full min-w-0 max-w-[1200px] space-y-3">
       <div className="study-hub-bar rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20">
-        <div className="flex min-w-0 items-center justify-between gap-2.5">
+        {!chapterOpen && <div className="flex min-w-0 items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-md shadow-indigo-500/20">
               <GraduationCap className="h-5 w-5" />
@@ -140,7 +140,7 @@ export default function StudyHub({
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground">
                 Chapters, notes, PYQs & a little AI help when you are stuck.
               </p>
             </div>
@@ -156,11 +156,11 @@ export default function StudyHub({
               <span className="hidden xs:inline">Ask</span> AI
             </Button>
           )}
-        </div>
+        </div>}
 
         <div
           ref={toolRailRef}
-          className="study-tool-rail no-scrollbar mt-3 flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 sm:gap-2"
+          className={`study-tool-rail no-scrollbar grid min-w-0 grid-cols-4 gap-1.5 pb-0.5 sm:flex sm:gap-2 sm:overflow-x-auto ${chapterOpen ? "mt-0" : "mt-3"}`}
           role="toolbar"
           aria-label="Study tools"
         >
@@ -174,14 +174,14 @@ export default function StudyHub({
                 type="button"
                 aria-pressed={active}
                 onClick={() => chooseTool(item.value)}
-                className={`study-tool-btn group inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] sm:text-sm ${
+                className={`study-tool-btn group inline-flex min-h-[52px] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10.5px] font-semibold leading-[12px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${
                   active
                     ? "bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/25"
                     : "text-muted-foreground hover:bg-white/75 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
                 }`}
               >
                 <Icon className={`h-4 w-4 transition-transform duration-200 ${active ? "scale-110" : "group-hover:scale-110"}`} />
-                <span>{item.label}</span>
+                <span className="line-clamp-2 text-center sm:line-clamp-1">{item.label}</span>
                 {active && <span className="ml-0.5 hidden h-1.5 w-1.5 rounded-full bg-white/80 sm:inline-block" aria-hidden="true" />}
               </button>
             );
@@ -194,8 +194,8 @@ export default function StudyHub({
             <Input
               value={chapterSearch}
               onChange={(event) => setChapterSearch(event.target.value)}
-              placeholder="Search chapters and study resources"
-              aria-label="Search chapters and study resources"
+              placeholder="Search chapters"
+              aria-label="Search chapters"
               className="h-10 rounded-xl border-indigo-200/60 bg-white/75 pl-10 pr-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
             />
             {chapterSearch && (

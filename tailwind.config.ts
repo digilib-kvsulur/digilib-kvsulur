@@ -18,6 +18,15 @@ export default {
 			}
 		},
 		extend: {
+			screens: {
+				xs: '400px'
+			},
+			spacing: {
+				'4.5': '1.125rem',
+				'8.5': '2.125rem',
+				'9.5': '2.375rem',
+				'10.5': '2.625rem'
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

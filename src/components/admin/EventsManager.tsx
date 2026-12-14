@@ -43,6 +43,8 @@ export default function EventsManager() {
   const [submissionsOpen, setSubmissionsOpen] = useState(false);
   const [eventSubmissions, setEventSubmissions] = useState<any[]>([]);
   const [selectedEventTitle, setSelectedEventTitle] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadSubmissions = async (eventId: string, title: string) => {
     setSelectedEventTitle(title);
@@ -71,12 +73,21 @@ export default function EventsManager() {
 
 
   const load = async () => {
-    const { data } = await supabase.from("library_events").select("*").order("event_date", { ascending: true });
+    setLoading(true);
+    setLoadError(null);
+    const { data, error } = await supabase.from("library_events").select("*").order("event_date", { ascending: true });
+    if (error) {
+      setLoadError(error.message);
+      setEvents([]);
+      setLoading(false);
+      return;
+    }
     setEvents(data || []);
     const { data: r } = await supabase.from("event_registrations").select("event_id");
     const counts: Record<string, number> = {};
     (r || []).forEach((x: any) => { counts[x.event_id] = (counts[x.event_id] || 0) + 1; });
     setRegs(counts);
+    setLoading(false);
   };
   useEffect(() => { load(); }, []);
 
@@ -259,20 +270,20 @@ export default function EventsManager() {
             <div className="space-y-4">
               <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
               <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div><Label>Start Date &amp; time *</Label><Input type="datetime-local" value={form.event_date} onChange={e => setForm({ ...form, event_date: e.target.value })} /></div>
                 <div><Label>End Date &amp; time (optional)</Label><Input type="datetime-local" value={form.end_date} onChange={e => setForm({ ...form, end_date: e.target.value })} /></div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label>Registration deadline</Label>
                   <Input type="datetime-local" value={form.registration_deadline} onChange={e => setForm({ ...form, registration_deadline: e.target.value })} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Students can register only until this date/time (local).</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Students can register only until this date/time (local).</p>
                 </div>
                 <div>
                   <Label>Submission / upload deadline</Label>
                   <Input type="datetime-local" value={form.submission_deadline} onChange={e => setForm({ ...form, submission_deadline: e.target.value })} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Activity report uploads close after this date/time (local).</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Activity report uploads close after this date/time (local).</p>
                 </div>
               </div>
               <div><Label>Location</Label><Input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} /></div>
@@ -464,19 +475,19 @@ export default function EventsManager() {
                     </Badge>
                   )}
                 </div>
-                <div className="flex gap-2 flex-wrap">
-                  <Button size="sm" variant="outline" className="flex-1 h-8 text-xs" onClick={() => setViewEvent(ev)}>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" className="min-h-11 flex-1 text-xs" onClick={() => setViewEvent(ev)}>
                     <Eye className="h-3.5 w-3.5 mr-1" /> Preview
                   </Button>
                   {ev.allow_submissions && (
-                    <Button size="sm" variant="outline" className="flex-1 h-8 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50/50" onClick={() => loadSubmissions(ev.id, ev.title)}>
+                    <Button size="sm" variant="outline" className="min-h-11 flex-1 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50/50" onClick={() => loadSubmissions(ev.id, ev.title)}>
                       Submissions
                     </Button>
                   )}
                   <Button
                     size="sm"
                     variant={ev.is_published ? "secondary" : "default"}
-                    className="flex-1 h-8 text-xs"
+                    className="min-h-11 flex-1 text-xs"
                     onClick={() => togglePublish(ev)}
                   >
                     {ev.is_published ? "Unpublish" : "Publish"}
@@ -485,7 +496,7 @@ export default function EventsManager() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="w-full h-8 text-xs border-amber-300 text-amber-800 dark:text-amber-300 hover:bg-amber-50"
+                  className="min-h-11 w-full text-xs border-amber-300 text-amber-800 dark:text-amber-300 hover:bg-amber-50"
                   asChild
                 >
                   <a href="/admin?tab=event-winners">
@@ -496,7 +507,17 @@ export default function EventsManager() {
             </Card>
           );
         })}
-        {events.length === 0 && (
+        {loading ? (
+          <div className="col-span-full grid gap-3 sm:grid-cols-2" aria-label="Loading events">
+            {[0, 1].map((key) => <div key={key} className="h-48 animate-pulse rounded-2xl bg-muted/40" />)}
+          </div>
+        ) : loadError ? (
+          <div className="col-span-full py-10 text-center">
+            <p role="alert" className="text-sm font-semibold text-destructive">Could not load events</p>
+            <p className="mt-1 text-xs text-muted-foreground">{loadError}</p>
+            <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={() => void load()}>Try again</Button>
+          </div>
+        ) : events.length === 0 && (
           <p className="text-sm text-muted-foreground col-span-full text-center py-10">No events yet. Create one!</p>
         )}
       </div>
