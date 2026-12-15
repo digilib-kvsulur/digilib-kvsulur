@@ -1166,11 +1166,9 @@ const StudentDashboard = () => {
               <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white shadow-xs">
                 <img src="/logos/kv-square.png" alt="KV Sulur" className="h-full w-full object-contain p-0.5" />
               </span>
-            <div className="min-w-0 leading-none">
-              <p className="truncate text-sm font-black tracking-tight text-foreground">
+              <p className="truncate text-sm font-black leading-none tracking-tight text-foreground">
                 KV SULUR <span className="text-primary">DLMS</span>
               </p>
-            </div>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
