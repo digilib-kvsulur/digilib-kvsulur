@@ -246,7 +246,7 @@
 }
 
 @media (max-width: 639px) {
-  [role="dialog"] {
+  [role="dialog"]:not(.mobile-nav-fullscreen) {
     max-width: calc(100vw - 1.5rem) !important;
     max-height: calc(100dvh - 1.5rem);
     overflow-y: auto;

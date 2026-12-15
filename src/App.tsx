@@ -156,7 +156,7 @@ const PWAInstallBanner = () => {
   };
 
   return (
-    <div className="fixed bottom-4 left-4 right-auto max-w-sm z-40 animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] left-3 right-3 sm:right-auto sm:max-w-sm lg:bottom-4 lg:left-[17rem] z-[34] animate-in fade-in slide-in-from-bottom-4 duration-300">
       <div className="bg-card border border-border rounded-xl shadow-lg p-3.5 flex items-center gap-3">
         <DownloadCloud className="h-8 w-8 text-primary shrink-0" />
         <div className="flex-1 min-w-0">

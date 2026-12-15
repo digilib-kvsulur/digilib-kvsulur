@@ -78,7 +78,7 @@ export default function StudentMobileNav({
       <SheetContent
         side={fromBottom ? "bottom" : "top"}
         hideCloseButton
-        className="inset-0 z-[var(--z-drawer)] flex h-[100dvh] w-screen max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200"
+        className="mobile-nav-fullscreen inset-0 z-[var(--z-drawer)] flex h-[100dvh] w-screen max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200"
       >
         <SheetTitle className="sr-only">DLMS menu</SheetTitle>
         <SheetDescription className="sr-only">Open any library app, study area, reward, or profile screen.</SheetDescription>
@@ -108,19 +108,6 @@ export default function StudentMobileNav({
               <p className="truncate text-[11px] text-muted-foreground">{schoolTagline || "Digital Library Management System"}</p>
             </div>
           </div>
-          {!fromBottom && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-10 shrink-0 rounded-xl px-3 text-xs font-bold"
-              onClick={() => {
-                onOpenChange(false);
-                onLogout();
-              }}
-            >
-              <LogOut className="mr-1.5 h-3.5 w-3.5" /> Log out
-            </Button>
-          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4 [scrollbar-gutter:stable]">

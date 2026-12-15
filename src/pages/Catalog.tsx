@@ -50,7 +50,7 @@ const BookCoverPlaceholder = ({
         </span>
       </div>
       <div className="relative z-10 pl-1 space-y-1 my-auto py-1">
-        <p className="line-clamp-3 text-xs font-extrabold leading-snug text-white drop-shadow-xs">
+        <p className="line-clamp-3 text-xs font-extrabold leading-snug text-white drop-shadow-xs break-words">
           {cleanTitle}
         </p>
       </div>
@@ -607,7 +607,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
       )}
 
       {/* Sticky Search and Filters Strip */}
-      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-[var(--header-h)] lg:top-0 -mx-4 px-4 sm:-mx-5 sm:px-5 lg:mx-0 lg:px-0" : "top-[57px]"}`}>
+      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-[var(--header-h)] lg:top-0 -mx-4 -mt-4 px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0" : "top-[57px]"}`}>
         <div className={`${embedded ? "py-3" : "max-w-7xl mx-auto px-3 sm:px-4 py-3"} space-y-2.5`}>
           <div className="flex gap-2 max-w-3xl mx-auto">
             <div className="relative flex-1 min-w-0">
@@ -630,32 +630,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                 </button>
               )}
             </div>
-
-            {embedded && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
-                aria-label={viewMode === "grid" ? "Open library map" : "View book catalog"}
-                className="h-11 w-11 shrink-0 rounded-xl"
-              >
-                <Compass className="h-4 w-4" />
-              </Button>
-            )}
-
-            {embedded && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleRequestNewBook}
-                className="h-11 shrink-0 rounded-xl px-3 text-xs font-bold"
-              >
-                <Plus className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Request</span>
-              </Button>
-            )}
 
             {/* Mobile filters button */}
             <Button
@@ -897,11 +871,23 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
               </section>
             )}
 
-            <div className="flex items-center justify-between mb-3.5">
-              <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">Library Catalog</h2>
-              <Badge variant="outline" className="bg-card text-muted-foreground border-border font-semibold px-3 py-1 rounded-full text-xs whitespace-nowrap">
-                {loading ? "Loading…" : `${totalCount.toLocaleString()} book${totalCount !== 1 ? "s" : ""}`}
-              </Badge>
+            <div className="flex items-center justify-between gap-2 mb-3.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">Library Catalog</h2>
+                <Badge variant="outline" className="bg-card text-muted-foreground border-border font-semibold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap">
+                  {loading ? "Loading…" : `${totalCount.toLocaleString()} book${totalCount !== 1 ? "s" : ""}`}
+                </Badge>
+              </div>
+              {embedded && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-xl px-2.5 text-xs font-semibold" onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}>
+                    <Compass className="h-3.5 w-3.5 mr-1" /> Map
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-xl px-2.5 text-xs font-semibold" onClick={handleRequestNewBook}>
+                    <Plus className="h-3.5 w-3.5 mr-1" /> Request
+                  </Button>
+                </div>
+              )}
             </div>
 
             {loading ? skeletonGrid : loadError ? (
