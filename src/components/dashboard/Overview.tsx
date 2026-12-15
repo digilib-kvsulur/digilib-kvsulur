@@ -170,7 +170,7 @@ export default function Overview({
       color: "text-indigo-500",
       bg: "bg-indigo-500/10 hover:bg-indigo-500/15",
       border: "hover:border-indigo-500/30",
-      action: () => navigate("/catalog"),
+      action: () => setActiveTab("catalog"),
     },
     {
       id: "ncert",
@@ -472,7 +472,7 @@ export default function Overview({
 
             {/* Quick Browse Catalog Button */}
             <Button
-              onClick={() => navigate("/catalog")}
+              onClick={() => setActiveTab("catalog")}
               className="w-full sm:w-auto h-[50px] sm:h-[60px] px-5 rounded-2xl font-extrabold bg-white text-slate-900 hover:bg-slate-100 shadow-lg border-2 border-white gap-2 transition-all active:scale-95"
             >
               <Compass className="h-5 w-5 text-indigo-600 shrink-0" />
@@ -742,7 +742,7 @@ export default function Overview({
                     color: "text-indigo-600 dark:text-indigo-400",
                     bg: "bg-indigo-500/10 hover:bg-indigo-500/15",
                     border: "hover:border-indigo-500/30",
-                    action: () => navigate("/catalog"),
+                    action: () => setActiveTab("catalog"),
                   },
                   {
                     id: "ncert",

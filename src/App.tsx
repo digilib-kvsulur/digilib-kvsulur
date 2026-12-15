@@ -449,7 +449,7 @@ const App = () => {
                       <SetupRedirectGuard>
                         <PauseRestrictedRoute isPaused={isPaused}>
                           <ProtectedRoute allowedRoles={STUDENT_ROLES}>
-                            <StudentPortfolio embedded={false} />
+                            <Navigate to="/student-dashboard?tab=portfolio" replace />
                           </ProtectedRoute>
                         </PauseRestrictedRoute>
                       </SetupRedirectGuard>

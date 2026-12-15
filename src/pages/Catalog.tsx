@@ -38,7 +38,7 @@ const featuredReason = (book: { issue_count?: number | null; available_copies?: 
   return "Library pick";
 };
 
-const Catalog = () => {
+const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
@@ -405,50 +405,57 @@ const Catalog = () => {
 
 
   return (
-    <div className="min-h-dvh min-w-0 bg-slate-50 text-slate-800 font-sans selection:bg-indigo-500/20 selection:text-indigo-900 pb-12 animate-in fade-in duration-300">
-      {/* Background patterns matching Index */}
-      <div className="fixed inset-0 bg-[linear-gradient(to_right,#e2e8f080_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f080_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
-      
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex min-w-0 max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
-          <button type="button" className="flex min-h-11 min-w-0 items-center gap-2.5 text-left" onClick={() => navigate("/dashboard")} aria-label="Back to dashboard">
-            {/* Dual Logo Placeholders */}
-            <div className="flex items-center -space-x-2 shrink-0">
-              <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
-                <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
-                <Sparkles className="h-4 w-4 text-amber-500 absolute hidden" />
-              </div>
-              <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs z-10" title="KV Logo">
-                <img src="/logos/kv.png" alt="KV" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
-                <BookOpen className="h-4 w-4 text-indigo-600 absolute hidden" />
+    <div className={embedded ? "min-w-0 font-sans selection:bg-indigo-500/20 selection:text-indigo-900 pb-6" : "min-h-dvh min-w-0 bg-slate-50 text-slate-800 font-sans selection:bg-indigo-500/20 selection:text-indigo-900 pb-12 animate-in fade-in duration-300"}>
+      {!embedded && (
+        <>
+          {/* Background patterns matching Index */}
+          <div className="fixed inset-0 bg-[linear-gradient(to_right,#e2e8f080_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f080_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
+
+          {/* Header */}
+          <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs">
+            <div className="mx-auto flex min-w-0 max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+              <button type="button" className="flex min-h-11 min-w-0 items-center gap-2.5 text-left" onClick={() => navigate("/dashboard")} aria-label="Back to dashboard">
+                {/* Dual Logo Placeholders */}
+                <div className="flex items-center -space-x-2 shrink-0">
+                  <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
+                    <img src="/logos/pm-shri.png" alt="PM SHRI" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
+                    <Sparkles className="h-4 w-4 text-amber-500 absolute hidden" />
+                  </div>
+                  <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden shadow-xs z-10" title="KV Logo">
+                    <img src="/logos/kv.png" alt="KV" className="w-full h-full object-contain relative z-10" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden'); }} />
+                    <BookOpen className="h-4 w-4 text-indigo-600 absolute hidden" />
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <h1 className="truncate text-sm font-black leading-tight tracking-tight text-slate-900 sm:text-base">DLMS KV Sulur</h1>
+                  <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Catalog</p>
+                </div>
+              </button>
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <Button
+                  onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11 rounded-xl border-indigo-200 px-3 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:py-1.5"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{viewMode === "grid" ? "Library Map" : "View Books"}</span>
+                </Button>
+                <Button onClick={handleRequestNewBook} variant="outline" size="sm" className="min-h-11 rounded-xl border-indigo-200 px-2.5 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:px-3 sm:py-1.5">
+                  <Plus className="h-3.5 w-3.5 mr-1" /> <span className="hidden sm:inline">Request Book</span><span className="sm:hidden">Request</span>
+                </Button>
+                <BookRequestForm open={showRequestDialog} onOpenChange={setShowRequestDialog} onSuccess={() => setShowRequestDialog(false)} />
+                <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="hidden min-h-11 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 sm:inline-flex sm:h-9">
+                  Dashboard
+                </Button>
               </div>
             </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-sm font-black leading-tight tracking-tight text-slate-900 sm:text-base">DLMS KV Sulur</h1>
-              <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Catalog</p>
-            </div>
-          </button>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Button
-              onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
-              variant="outline"
-              size="sm"
-              className="min-h-11 rounded-xl border-indigo-200 px-3 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:py-1.5"
-            >
-              <Compass className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{viewMode === "grid" ? "Library Map" : "View Books"}</span>
-            </Button>
-            <Button onClick={handleRequestNewBook} variant="outline" size="sm" className="min-h-11 rounded-xl border-indigo-200 px-2.5 text-xs font-bold text-indigo-700 shadow-sm transition-all duration-200 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white sm:h-9 sm:px-3 sm:py-1.5">
-              <Plus className="h-3.5 w-3.5 mr-1" /> <span className="hidden sm:inline">Request Book</span><span className="sm:hidden">Request</span>
-            </Button>
-            <BookRequestForm open={showRequestDialog} onOpenChange={setShowRequestDialog} onSuccess={() => setShowRequestDialog(false)} />
-            <Button onClick={() => navigate("/dashboard")} variant="ghost" size="sm" className="hidden min-h-11 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 sm:inline-flex sm:h-9">
-              Dashboard
-            </Button>
-          </div>
-        </div>
-      </header>
+          </header>
+        </>
+      )}
+      {embedded && (
+        <BookRequestForm open={showRequestDialog} onOpenChange={setShowRequestDialog} onSuccess={() => setShowRequestDialog(false)} />
+      )}
 
       {/* Search and Filters Strip */}
       <div className="bg-white border-b border-slate-200/80 shadow-xs relative z-30 mb-6">

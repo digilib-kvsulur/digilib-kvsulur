@@ -13,6 +13,7 @@ type NavSection = { title: string; items: NavItem[] };
 interface StudentMobileNavProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  origin?: "top" | "bottom";
   activeTab: string;
   sections: NavSection[];
   onSelect: (id: string) => void;
@@ -25,6 +26,7 @@ interface StudentMobileNavProps {
 export default function StudentMobileNav({
   open,
   onOpenChange,
+  origin = "top",
   activeTab,
   sections,
   onSelect,
@@ -40,7 +42,8 @@ export default function StudentMobileNav({
     if (!open) setQuery("");
   }, [open]);
 
-  // Lock the dashboard scroller and wire the hardware/browser back button.
+  // Lock the dashboard scroller while the full-screen drawer is open.
+  // Hardware/browser back button closing is coordinated by StudentDashboard's useBackHandler.
   useEffect(() => {
     if (!open) return;
     const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");
@@ -48,17 +51,11 @@ export default function StudentMobileNav({
     if (scroller) scroller.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
 
-    window.history.pushState({ dlmsMobileNav: true }, "");
-    const onPop = () => onOpenChange(false);
-    window.addEventListener("popstate", onPop);
-
     return () => {
-      window.removeEventListener("popstate", onPop);
       if (scroller) scroller.style.overflow = previousOverflow || "";
       document.body.style.overflow = "";
-      if (window.history.state?.dlmsMobileNav) window.history.back();
     };
-  }, [open, onOpenChange]);
+  }, [open]);
 
   const filteredSections = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -74,22 +71,35 @@ export default function StudentMobileNav({
   const totalResults = filteredSections.reduce((sum, section) => sum + section.items.length, 0);
   const initials = `${user?.first_name?.[0] || ""}${user?.last_name?.[0] || ""}`.trim() || "S";
 
+  const fromBottom = origin === "bottom";
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="top"
-        className="z-[var(--z-drawer)] flex h-[100dvh] w-full max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200 [&>button.absolute]:hidden"
+        side={fromBottom ? "bottom" : "top"}
+        hideCloseButton
+        className="inset-0 z-[var(--z-drawer)] flex h-[100dvh] w-screen max-w-none flex-col gap-0 rounded-none border-0 bg-background p-0 data-[state=open]:duration-300 data-[state=closed]:duration-200"
       >
         <SheetTitle className="sr-only">DLMS menu</SheetTitle>
         <SheetDescription className="sr-only">Open any library app, study area, reward, or profile screen.</SheetDescription>
 
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-card px-3 pt-[env(safe-area-inset-top)]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {!fromBottom && (
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-foreground transition-colors hover:bg-muted active:scale-95"
+                aria-label="Close menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
             <div className="flex shrink-0 items-center -space-x-2">
-              <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-border bg-slate-50 shadow-sm">
+              <div className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-border bg-slate-50 shadow-sm">
                 <img src="/logos/pm-shri.png" alt="" className="h-full w-full object-contain p-1" />
               </div>
-              <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-border bg-slate-50 shadow-sm">
+              <div className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-border bg-slate-50 shadow-sm">
                 <img src="/logos/kv-square.png" alt="" className="h-full w-full object-contain p-1" />
               </div>
             </div>
@@ -98,14 +108,19 @@ export default function StudentMobileNav({
               <p className="truncate text-[11px] text-muted-foreground">{schoolTagline || "Digital Library Management System"}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-border/70 bg-card text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground active:scale-90"
-            aria-label="Close menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {!fromBottom && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-10 shrink-0 rounded-xl px-3 text-xs font-bold"
+              onClick={() => {
+                onOpenChange(false);
+                onLogout();
+              }}
+            >
+              <LogOut className="mr-1.5 h-3.5 w-3.5" /> Log out
+            </Button>
+          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4 [scrollbar-gutter:stable]">
@@ -115,9 +130,9 @@ export default function StudentMobileNav({
               onSelect("profile");
               onOpenChange(false);
             }}
-            className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-r from-indigo-500/10 via-card to-card p-3 text-left transition-all duration-200 hover:border-primary/30 hover:shadow-sm active:scale-[0.99]"
+            className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-border/70 bg-gradient-to-r from-indigo-500/10 via-card to-card p-3.5 text-left transition-all duration-200 hover:border-primary/30 hover:shadow-sm active:scale-[0.99]"
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl gradient-primary text-sm font-black text-white">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl gradient-primary text-sm font-black text-white">
               {user?.avatar_url ? (
                 <img src={getAvatarUrl(user.avatar_url)} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -125,19 +140,19 @@ export default function StudentMobileNav({
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-bold text-foreground">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <span className="text-sm font-bold leading-snug text-foreground break-words">
                   {`${user?.first_name || ""} ${user?.last_name || ""}`.trim() || "Student"}
                 </span>
                 <RotationalWinnerBadge userId={user?.id} size="xs" />
               </span>
-              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+              <span className="mt-0.5 block text-xs text-muted-foreground break-words">
                 {user?.student_class ? `Class ${user.student_class}` : "Student"}
-                {user?.admission_number ? ` · ADM ${user.admission_number}` : ""}
+                {user?.admission_number ? ` · ADM #${user.admission_number}` : ""}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-card px-2.5 py-1 text-[10px] font-bold text-primary shadow-xs">
-              Profile <ArrowRight className="h-3 w-3" />
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-card px-2.5 py-1.5 text-xs font-bold text-primary shadow-xs">
+              Profile <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </button>
 
@@ -185,7 +200,7 @@ export default function StudentMobileNav({
                   <span className="h-px flex-1 bg-border/60" />
                   <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${!query && collapsed[section.title] ? "-rotate-90" : ""}`} />
                 </button>
-                <div className={`grid grid-cols-3 gap-2.5 sm:grid-cols-4 ${!query && collapsed[section.title] ? "hidden" : ""}`}>
+                <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 ${!query && collapsed[section.title] ? "hidden" : ""}`}>
                   {section.items.map((item, itemIndex) => {
                     const active = activeTab === item.id;
                     const Icon = item.icon;
@@ -197,7 +212,7 @@ export default function StudentMobileNav({
                           onSelect(item.id);
                           onOpenChange(false);
                         }}
-                        className={`mobile-nav-tile group flex min-h-[94px] flex-col items-center justify-center gap-2 rounded-2xl border p-2.5 text-center transition-all duration-200 active:scale-95 ${
+                        className={`mobile-nav-tile group flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-center transition-all duration-200 active:scale-95 ${
                           active
                             ? "border-primary/35 bg-gradient-to-b from-primary/12 via-primary/5 to-card text-primary shadow-sm"
                             : "border-border/70 bg-card text-foreground hover:border-primary/25 hover:bg-muted/40 hover:shadow-sm"
@@ -213,7 +228,7 @@ export default function StudentMobileNav({
                         >
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="line-clamp-2 w-full text-[11px] font-semibold leading-tight">
+                        <span className="w-full text-xs font-semibold leading-snug">
                           {item.label}
                         </span>
                       </button>
@@ -232,24 +247,58 @@ export default function StudentMobileNav({
           )}
         </div>
 
-        <footer className="shrink-0 border-t border-border/70 bg-card/95 px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <PWAControls userId={user?.id} showText />
+        {fromBottom ? (
+          <footer className="shrink-0 border-t border-border/70 bg-card pb-[var(--safe-bottom)]">
+            <div className="grid h-[var(--bottom-nav-h)] grid-cols-5 items-center px-2">
+              <div className="col-span-2 min-w-0 pr-1">
+                <PWAControls userId={user?.id} showText />
+              </div>
+              <div className="col-span-2 flex justify-end pr-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-11 w-full max-w-[136px] rounded-xl px-3 text-xs font-bold"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onLogout();
+                  }}
+                >
+                  <LogOut className="mr-1.5 h-4 w-4" /> Log out
+                </Button>
+              </div>
+              <div className="col-span-1 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  className="flex h-12 w-12 flex-col items-center justify-center gap-0.5 rounded-2xl bg-primary/10 text-primary transition-transform hover:bg-primary/15 active:scale-95"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                  <span className="text-[10px] font-bold leading-none">Close</span>
+                </button>
+              </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-11 shrink-0 rounded-xl px-3 text-xs font-bold"
-              onClick={() => {
-                onOpenChange(false);
-                onLogout();
-              }}
-            >
-              <LogOut className="mr-1.5 h-4 w-4" /> Log out
-            </Button>
-          </div>
-        </footer>
+          </footer>
+        ) : (
+          <footer className="shrink-0 border-t border-border/70 bg-card px-4 pb-[max(0.85rem,var(--safe-bottom))] pt-3">
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <PWAControls userId={user?.id} showText />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-11 shrink-0 rounded-xl px-4 text-xs font-bold"
+                onClick={() => {
+                  onOpenChange(false);
+                  onLogout();
+                }}
+              >
+                <LogOut className="mr-1.5 h-4 w-4" /> Log out
+              </Button>
+            </div>
+          </footer>
+        )}
       </SheetContent>
     </Sheet>
   );

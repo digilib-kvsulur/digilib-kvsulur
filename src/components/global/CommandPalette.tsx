@@ -199,7 +199,7 @@ export const CommandPalette: React.FC = () => {
             <Search className="h-4 w-4 text-sky-500" />
             <span>Library Book Catalog</span>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => navigate("/student-portfolio"))} className="gap-2.5 cursor-pointer">
+          <CommandItem onSelect={() => runCommand(() => navigate("/student-dashboard?tab=portfolio"))} className="gap-2.5 cursor-pointer">
             <FileText className="h-4 w-4 text-purple-500" />
             <span>Student Portfolio &amp; Digital Library Card</span>
           </CommandItem>

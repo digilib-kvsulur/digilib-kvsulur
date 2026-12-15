@@ -89,6 +89,7 @@ const StudyHub = lazy(() => import("@/features/learning/StudyHub"));
 const SkillsLab = lazy(() => import("@/features/learning/SkillsLab"));
 const CareerHub = lazy(() => import("@/features/learning/CareerHub"));
 const StudyDoubtSolver = lazy(() => import("@/components/student/StudyDoubtSolver"));
+const Catalog = lazy(() => import("@/pages/Catalog"));
 
 type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
 
@@ -145,6 +146,7 @@ const StudentDashboard = () => {
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [monthlyBooksRead, setMonthlyBooksRead] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileNavOrigin, setMobileNavOrigin] = useState<"top" | "bottom">("top");
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const [showMemoryCapsule, setShowMemoryCapsule] = useState(false);
   const [capsuleMonth, setCapsuleMonth] = useState<string | undefined>(undefined);
@@ -1083,13 +1085,7 @@ const StudentDashboard = () => {
                         key={item.id}
                         title={item.label}
                         aria-label={item.label}
-                        onClick={() => {
-                          if (item.id === "catalog") {
-                            navigate("/catalog");
-                          } else {
-                            setActiveTab(item.id);
-                          }
-                        }}
+                        onClick={() => setActiveTab(item.id)}
                         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                           activeTab === item.id
                             ? 'gradient-primary text-primary-foreground shadow-sm shadow-primary/25 font-bold'
@@ -1134,28 +1130,30 @@ const StudentDashboard = () => {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-nav)] bg-card/95 backdrop-blur-md border-b border-border">
         <div className="flex items-center justify-between gap-2 px-3 h-14">
           <div className="flex min-w-0 items-center gap-2">
-            <button aria-label={mobileNavOpen ? "Close menu" : "Open menu"} onClick={() => setMobileNavOpen(!mobileNavOpen)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted">
+            <button
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              onClick={() => {
+                setMobileNavOrigin("top");
+                setMobileNavOpen(!mobileNavOpen);
+              }}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted"
+            >
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <span className="truncate font-bold text-sm text-foreground">DLMS <span className="hidden xs:inline">KV Sulur</span></span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <NotificationBell />
-            <Button aria-label="Search library catalog" variant="ghost" size="icon" className="h-11 w-11" onClick={() => navigate('/catalog')}><Search className="h-4 w-4" /></Button>
+            <Button aria-label="Search library catalog" variant="ghost" size="icon" className="h-11 w-11" onClick={() => setActiveTab("catalog")}><Search className="h-4 w-4" /></Button>
           </div>
         </div>
         <StudentMobileNav
           open={mobileNavOpen}
           onOpenChange={setMobileNavOpen}
+          origin={mobileNavOrigin}
           activeTab={activeTab}
           sections={navSections}
-          onSelect={(id) => {
-            if (id === "catalog") {
-              navigate("/catalog");
-              return;
-            }
-            setActiveTab(id as Tab);
-          }}
+          onSelect={(id) => setActiveTab(id as Tab)}
           onLogout={handleLogout}
           user={user}
           schoolName={settings.school_name}
@@ -1270,6 +1268,13 @@ const StudentDashboard = () => {
 
           {activeTab === "issued" && user?.id && (
             <IssuedBooksHub userId={user.id} currentBooks={currentBooks} />
+          )}
+
+          {/* Embedded Library Catalog */}
+          {activeTab === "catalog" && (
+            <Suspense fallback={<div className="py-8 text-center text-sm text-muted-foreground">Loading catalog…</div>}>
+              <Catalog embedded />
+            </Suspense>
           )}
 
           {/* Notes */}
@@ -1428,7 +1433,10 @@ const StudentDashboard = () => {
       <MobileBottomNav
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab as Tab)}
-        onOpenMenu={() => setMobileNavOpen(true)}
+        onOpenMenu={() => {
+          setMobileNavOrigin("bottom");
+          setMobileNavOpen(true);
+        }}
         showVacationCenter={Boolean(vacationCampaign && ["active", "paused"].includes(vacationCampaign.status))}
       />
     </div>

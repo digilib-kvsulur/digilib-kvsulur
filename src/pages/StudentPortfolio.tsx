@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect } from "react";
-import { LibraryLoader } from "@/components/global/LibraryLoader";
-import { useParams } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ interface Milestone {
 
 export default function StudentPortfolio({ userId, embedded = true }: PortfolioProps) {
   const { username } = useParams();
+  const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
   const [stats, setStats] = useState({
     booksRead: 0,
@@ -167,15 +168,33 @@ export default function StudentPortfolio({ userId, embedded = true }: PortfolioP
   const barcode = user?.library_card_barcode || defaultStudentBarcode(user?.admission_number);
 
   if (loading) {
-    return <LibraryLoader fullScreen message="Building your reading portfolio..." />;
+    return (
+      <div className={`mx-auto space-y-4 ${embedded ? "max-w-5xl" : "max-w-5xl px-4 sm:px-6 mt-8"}`} role="status" aria-label="Loading reading portfolio">
+        <Skeleton className="h-44 w-full rounded-2xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
+        </div>
+        <Skeleton className="h-48 w-full rounded-2xl" />
+      </div>
+    );
   }
 
   const shareLink = `${window.location.origin}/portfolio/${user?.username || user?.id}`;
 
   return (
-    <div className={`mx-auto space-y-6 text-slate-800 ${embedded ? "max-w-5xl pb-24 lg:pb-8" : "max-w-5xl pb-12 px-4 sm:px-6 mt-8"}`}>
-      {/* Main Container to Export (Force light background for clean printing) */}
-      <div id="portfolio-container" className="space-y-6 p-3 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-sm">
+    <div className={`mx-auto space-y-5 text-foreground ${embedded ? "max-w-5xl pb-8" : "max-w-5xl pb-12 px-4 sm:px-6 mt-6"}`}>
+      {!embedded && (
+        <div className="flex items-center justify-between gap-2">
+          <Button variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => navigate("/student-dashboard?tab=portfolio")}>
+            Back to Dashboard
+          </Button>
+        </div>
+      )}
+      {/* Main Container to Export (theme-friendly on screen; forced clean white in PDF clone) */}
+      <div id="portfolio-container" className="space-y-6 rounded-2xl bg-card/40 p-2 sm:p-5 border border-border/70">
         {/* Print-only Header */}
         <div className="hidden print:block text-center border-b pb-4 mb-4">
           <h2 className="text-2xl font-black text-slate-900">PM SHRI KENDRIYA VIDYALAYA AFS SULUR</h2>
@@ -231,7 +250,7 @@ export default function StudentPortfolio({ userId, embedded = true }: PortfolioP
                     if (navigator.share) {
                       try {
                         await navigator.share({
-                          title: `${profile?.first_name || "Student"} - DLMS Portfolio`,
+                          title: `${user?.first_name || "Student"} - DLMS Portfolio`,
                           text: `Check out my reading achievements and portfolio on KV Sulur DLMS!`,
                           url: shareLink,
                         });
