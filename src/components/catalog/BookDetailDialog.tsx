@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -73,7 +73,7 @@ export default function BookDetailDialog({ book, userId, open, onOpenChange }: {
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{book.title}</DialogTitle>
-          <p className="text-sm text-muted-foreground">by {book.author}</p>
+          <DialogDescription>by {book.author}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap gap-2 text-xs">

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger
 } from "@/components/ui/dialog";
 
 interface Notification {
@@ -101,6 +101,7 @@ const NotificationBell = () => {
                 </Badge>
               )}
             </DialogTitle>
+            <DialogDescription className="sr-only">Recent library alerts and account notifications.</DialogDescription>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"

@@ -164,3 +164,23 @@ export function applyThemePrimaryColor(colorHexOrHsl: string) {
   );
 }
 
+/**
+ * Formats large counts compactly for tight mobile stat tiles (e.g. 14250 -> "14.3K")
+ * while keeping values under 1,000 exact.
+ */
+export function formatCompactNumber(value: number | null | undefined): string {
+  const num = Number(value ?? 0);
+  if (!Number.isFinite(num)) return "0";
+  const abs = Math.abs(num);
+  if (abs < 1000) return num.toLocaleString();
+  if (abs < 1_000_000) {
+    const k = num / 1000;
+    const rounded = Math.abs(k) >= 100 ? Math.round(k) : Math.round(k * 10) / 10;
+    return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}K`;
+  }
+  const m = num / 1_000_000;
+  const rounded = Math.round(m * 10) / 10;
+  return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}M`;
+}
+
+
