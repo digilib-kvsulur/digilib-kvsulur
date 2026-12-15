@@ -613,7 +613,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       <Card className="m-4 rounded-xl"><CardContent className="p-6 text-center"><p role="alert" className="text-sm text-destructive">{loadError}</p><Button className="mt-4 min-h-11 rounded-xl" variant="outline" onClick={() => setReloadKey((k) => k + 1)}>Try again</Button></CardContent></Card>
     ) : selectedChapter && activeChapter && !activeChapterHasMaterials ? (
       <section data-hide-fab="true" aria-label={`${selectedChapter} chapter`} className="min-w-0 pb-6">
-        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-0 lg:mx-0 lg:mt-0 lg:px-0">
+        <header className="sticky top-0 z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0">
           <div className="flex items-center gap-2 py-2.5 sm:gap-3">
             <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
@@ -697,7 +697,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       <section data-hide-fab="true" aria-label={`${selectedChapter} chapter`} className={`min-w-0 ${onOpenDoubt ? "pb-20 lg:pb-6" : "pb-6"}`}>
         <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
           {/* Single opaque sticky chapter header + scrollable tab strip: zero ghosting, zero overlap */}
-          <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-0 lg:mx-0 lg:mt-0 lg:px-0">
+          <div className="sticky top-0 z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0">
             <header className="flex items-center gap-2 py-2 sm:gap-3">
               <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
                 <ArrowLeft className="h-5 w-5" />

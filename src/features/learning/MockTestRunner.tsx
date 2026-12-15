@@ -252,7 +252,7 @@ export default function MockTestRunner({ studentClass, subjectStream }: { studen
     const urgent = remaining <= 300;
     return (
       <div className="mx-auto w-full max-w-3xl space-y-3 pb-20">
-        <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-background/95 p-3 shadow-sm backdrop-blur">
+        <div className="sticky top-0 z-[var(--z-sticky)] -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-background p-3 shadow-sm">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{active.paper.title}</p>
             <p className="text-xs text-muted-foreground">{active.paper.subject} · {answeredCount}/{totalQuestions} answered</p>

@@ -1077,8 +1077,10 @@ const StudentDashboard = () => {
               </div>
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-bold text-foreground truncate">{settings.school_name || "PM SHRI KV SULUR"}</h1>
-              <p className="text-xs text-muted-foreground">{settings.school_tagline || "DLMS Student Portal"}</p>
+              <h1 className="truncate text-sm font-black tracking-tight text-foreground">
+                KV SULUR <span className="text-primary">DLMS</span>
+              </h1>
+              <p className="text-xs text-muted-foreground">{settings.school_tagline || "Digital Library"}</p>
             </div>
           </div>
         </div>
@@ -1146,47 +1148,57 @@ const StudentDashboard = () => {
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-nav)] bg-card/95 backdrop-blur-md border-b border-border">
-        <div className="flex items-center justify-between gap-2 px-3 h-14">
-          <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:ml-64">
+        {/* Mobile Header — in flow above the scroller, fully opaque */}
+        <header className="app-header relative z-[var(--z-nav)] flex items-center justify-between gap-2 px-2.5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-1.5">
             <button
               aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileNavOpen}
               onClick={() => {
                 setMobileNavOrigin("top");
                 setMobileNavOpen(!mobileNavOpen);
               }}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-muted"
             >
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <span className="truncate font-bold text-sm text-foreground">DLMS <span className="hidden xs:inline">KV Sulur</span></span>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white shadow-xs">
+                <img src="/logos/kv-square.png" alt="KV Sulur" className="h-full w-full object-contain p-0.5" />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[13px] font-black tracking-tight text-foreground">
+                  KV SULUR <span className="text-primary">DLMS</span>
+                </p>
+                <p className="truncate text-[10px] font-medium text-muted-foreground">Digital Library</p>
+              </div>
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <NotificationBell />
-            <Button aria-label="Search library catalog" variant="ghost" size="icon" className="h-11 w-11" onClick={() => setActiveTab("catalog")}><Search className="h-4 w-4" /></Button>
+            <Button aria-label="Search library catalog" variant="ghost" size="icon" className="h-11 w-11 rounded-xl" onClick={() => setActiveTab("catalog")}><Search className="h-4 w-4" /></Button>
           </div>
-        </div>
-        <StudentMobileNav
-          open={mobileNavOpen}
-          onOpenChange={setMobileNavOpen}
-          origin={mobileNavOrigin}
-          activeTab={activeTab}
-          sections={navSections}
-          onSelect={(id) => setActiveTab(id as Tab)}
-          onLogout={handleLogout}
-          user={user}
-          schoolName={settings.school_name}
-          schoolTagline={settings.school_tagline}
-        />
-      </div>
+          <StudentMobileNav
+            open={mobileNavOpen}
+            onOpenChange={setMobileNavOpen}
+            origin={mobileNavOrigin}
+            activeTab={activeTab}
+            sections={navSections}
+            onSelect={(id) => setActiveTab(id as Tab)}
+            onLogout={handleLogout}
+            user={user}
+            schoolName={settings.school_name}
+            schoolTagline={settings.school_tagline}
+          />
+        </header>
 
-      {/* Main Content */}
-      <main
-        ref={mainScrollRef}
-        data-dashboard-scroll
-        className="app-main-pad h-dvh min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain lg:ml-64"
-      >
+        {/* Main Content */}
+        <main
+          ref={mainScrollRef}
+          data-dashboard-scroll
+          className="app-main-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain"
+        >
         <div key={activeTab} className="mx-auto w-full min-w-0 max-w-6xl p-4 sm:p-5 lg:p-6 lg:pt-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {levelUpBanner && <LevelUpBanner newLevel={levelUpBanner} onClose={() => setLevelUpBanner(null)} />}
           <EventWinnerReleaseBanner onAvailabilityChange={setHasEventWinnerRelease} onOpen={() => { setActiveTab("event-results"); navigate("?tab=event-results", { replace: true }); }} />
@@ -1421,7 +1433,8 @@ const StudentDashboard = () => {
           {/* Profile Tab */}
           {activeTab === "profile" && <StudentProfile user={user} onProfileUpdate={handleProfileUpdate} />}
         </div>
-      </main>
+        </main>
+      </div>
 
       {!profileSetupComplete && user?.needs_profile_update && (
         <ProfileCompletionDialog

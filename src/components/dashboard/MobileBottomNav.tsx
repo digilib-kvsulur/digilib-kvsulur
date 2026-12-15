@@ -28,13 +28,19 @@ const vacationPrimaryTabs: { id: Tab; label: string; icon: React.ElementType; ce
   { id: "vacation", label: "Vacation", icon: Sun, center: true },
 ];
 
+const tabBase =
+  "group relative mx-0.5 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-semibold leading-none transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
+
 export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, showVacationCenter }: MobileBottomNavProps) {
   const tabs = showVacationCenter ? vacationPrimaryTabs : primaryTabs;
   const isPrimaryActive = tabs.some((t) => t.id === activeTab);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-nav)] border-t border-border/70 bg-card/95 pb-[var(--safe-bottom)] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl lg:hidden">
-      <div className="grid h-[var(--bottom-nav-h)] grid-cols-5">
+    <nav
+      aria-label="Primary"
+      className="fixed inset-x-0 bottom-0 z-[var(--z-nav)] border-t border-border/70 bg-card/95 pb-[var(--safe-bottom)] shadow-[0_-10px_30px_-16px_rgba(15,23,42,0.28)] backdrop-blur-xl lg:hidden"
+    >
+      <div className="mx-auto grid h-[var(--bottom-nav-h)] max-w-lg grid-cols-5 px-1">
         {tabs.map((item) => {
           const active = activeTab === item.id;
           if (item.center) {
@@ -43,23 +49,18 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className="group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95"
+                aria-current={active ? "page" : undefined}
+                className={tabBase}
               >
-                <div className="h-5 w-5" aria-hidden="true" />
-                <div className="pointer-events-none absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center justify-center">
-                  <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-full border-4 border-card shadow-lg transition-all duration-300 group-active:scale-90 ${
-                      active ? "scale-105 bg-amber-600 text-white shadow-amber-500/30" : "bg-amber-500 text-white group-hover:bg-amber-600"
-                    }`}
-                  >
-                    <item.icon className="h-6 w-6" />
-                  </span>
-                </div>
+                <span className="h-8" aria-hidden="true" />
                 <span
-                  className={`max-w-[62px] text-center text-[10.5px] leading-[12px] transition-colors duration-200 ${
-                    active ? "font-bold text-amber-700 dark:text-amber-300" : "text-muted-foreground"
+                  className={`absolute -top-4 left-1/2 grid h-12 w-12 -translate-x-1/2 place-items-center rounded-full border-4 border-card text-white shadow-lg transition-transform duration-200 group-active:scale-90 ${
+                    active ? "scale-105 bg-amber-600 shadow-amber-500/30" : "bg-amber-500 group-hover:bg-amber-600"
                   }`}
                 >
+                  <item.icon className="h-[22px] w-[22px]" strokeWidth={2.2} />
+                </span>
+                <span className={`relative ${active ? "font-bold text-amber-700 dark:text-amber-300" : "text-muted-foreground"}`}>
                   {item.label}
                 </span>
               </button>
@@ -70,56 +71,38 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95 ${
-                active ? "text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              }`}
+              aria-current={active ? "page" : undefined}
+              className={`${tabBase} ${active ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
             >
               <span
-                className={`absolute inset-x-4 top-1 h-8 rounded-full bg-primary/10 transition-all duration-300 ${
-                  active ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 ${
+                  active ? "bg-primary/10" : "bg-transparent group-hover:bg-muted/70"
                 }`}
-                aria-hidden="true"
-              />
-              <item.icon
-                className={`relative h-5 w-5 transition-all duration-300 ${
-                  active ? "-translate-y-0.5 scale-110 text-primary" : "group-hover:-translate-y-0.5"
-                }`}
-              />
-              <span className="relative max-w-[62px] text-center text-[10.5px] leading-[12px]">{item.label}</span>
-              <span
-                className={`absolute bottom-1 h-1 w-1 rounded-full bg-primary transition-all duration-300 ${
-                  active ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                }`}
-                aria-hidden="true"
-              />
+              >
+                <item.icon
+                  className={`h-5 w-5 transition-transform duration-200 ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.4 : 2}
+                />
+              </span>
+              <span className={active ? "font-bold" : undefined}>{item.label}</span>
             </button>
           );
         })}
         <button
           type="button"
           onClick={onOpenMenu}
-          className={`group relative mx-0.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all duration-300 active:scale-95 ${
-            !isPrimaryActive ? "text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-          }`}
+          aria-label="Open all sections"
+          aria-current={!isPrimaryActive ? "page" : undefined}
+          className={`${tabBase} ${!isPrimaryActive ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
         >
           <span
-            className={`absolute inset-x-4 top-1 h-8 rounded-full bg-primary/10 transition-all duration-300 ${
-              !isPrimaryActive ? "scale-100 opacity-100" : "scale-75 opacity-0"
+            className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 ${
+              !isPrimaryActive ? "bg-primary/10" : "bg-transparent group-hover:bg-muted/70"
             }`}
-            aria-hidden="true"
-          />
-          <Menu
-            className={`relative h-5 w-5 transition-all duration-300 ${
-              !isPrimaryActive ? "-translate-y-0.5 scale-110" : "group-hover:-translate-y-0.5"
-            }`}
-          />
-          <span>More</span>
-          <span
-            className={`absolute bottom-1 h-1 w-1 rounded-full bg-primary transition-all duration-300 ${
-              !isPrimaryActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-            }`}
-            aria-hidden="true"
-          />
+          >
+            <Menu className={`h-5 w-5 transition-transform duration-200 ${!isPrimaryActive ? "scale-105" : ""}`} strokeWidth={!isPrimaryActive ? 2.4 : 2} />
+          </span>
+          <span className={!isPrimaryActive ? "font-bold" : undefined}>More</span>
         </button>
       </div>
     </nav>

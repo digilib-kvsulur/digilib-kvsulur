@@ -427,7 +427,7 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
       </Dialog>
 
       {/* Top Bar */}
-      <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] bg-background/95 backdrop-blur-sm border-b border-border/50 -mx-2 px-4 py-3 mb-5">
+      <div className="sticky top-0 z-[var(--z-sticky)] bg-background border-b border-border/50 -mx-2 px-4 py-3 mb-5">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
           <Button variant="ghost" size="sm" onClick={onBack} className="shrink-0 h-8 px-2 rounded-lg">
             <ChevronLeft className="h-4 w-4" />

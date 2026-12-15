@@ -205,13 +205,20 @@
     margin-inline: auto;
     min-width: 0;
   }
-  .app-main-pad {
-    padding-top: var(--header-h);
-    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--space-8));
+  /* App shell: the header is a real flex row above the scroller, so no page
+     content can ever scroll behind it. Sticky bars inside the scroller only
+     need `top: 0`. */
+  .app-header {
+    height: var(--header-h);
+    flex: 0 0 var(--header-h);
+    background: hsl(var(--card));
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .app-main-scroll {
+    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--space-6));
   }
   @media (min-width: 1024px) {
-    .app-main-pad {
-      padding-top: 0;
+    .app-main-scroll {
       padding-bottom: calc(var(--space-6) + var(--safe-bottom));
     }
   }

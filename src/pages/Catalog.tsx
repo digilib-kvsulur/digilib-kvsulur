@@ -577,8 +577,8 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-sm font-black leading-tight tracking-tight text-foreground sm:text-base whitespace-nowrap">DLMS <span className="hidden xs:inline">KV Sulur</span></h1>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-primary leading-none mt-0.5">Catalog</p>
+                  <h1 className="whitespace-nowrap text-sm font-black leading-tight tracking-tight text-foreground sm:text-base">KV SULUR <span className="text-primary">DLMS</span></h1>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-primary">Catalog</p>
                 </div>
               </button>
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -609,7 +609,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
       )}
 
       {/* Sticky Search and Filters Strip */}
-      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-[var(--header-h)] lg:top-0 -mx-4 -mt-4 px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0" : "top-[var(--header-h)]"}`}>
+      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-0 -mx-4 -mt-4 px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0" : "top-[var(--header-h)]"}`}>
         <div className={`${embedded ? "py-3" : "max-w-7xl mx-auto px-3 sm:px-4 py-3"} space-y-2.5`}>
           {/* Row 1: Search gets full row */}
           <div className="max-w-3xl mx-auto">
