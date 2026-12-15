@@ -1,34 +1,37 @@
 export interface PauseConfig {
   enabled: boolean;
-  until: string; // ISO 8601 UTC timestamp
-  displayDate: string; // Human-readable date e.g. "Saturday, 28 November 2026"
-  displayTime: string; // Human-readable time e.g. "8:00 AM IST"
-  title: string;
+  indefinite?: boolean;
+  until: string; // ISO 8601 timestamp for full rollout ("everyone gets in")
+  displayDate: string; // Human-readable date e.g. "Tuesday, 15 December 2026"
+  displayTime: string; // Human-readable time e.g. "12:00 AM IST"
   badge: string;
-  salutation: string;
+  title: string;
+  subtitle: string;
   paragraphs: string[];
-  closing: string;
+  videoSrc: string;
+  videoPoster: string;
   author: string;
   supportEmail: string;
 }
 
 export const PAUSE_CONFIG: PauseConfig = {
-  enabled: false,
-  until: "2026-11-28T02:30:00.000Z", // Saturday, 28 Nov 2026, 8:00 AM IST
-  displayDate: "Saturday, 28 November 2026",
-  displayTime: "8:00 AM IST",
-  title: "DLMS is taking a short break 💙",
-  badge: "School Community & Well-Being Notice",
-  salutation: "Dear students and teachers,",
+  enabled: true,
+  indefinite: false,
+  // Full rollout: everyone has access before 15 December 2026 (IST midnight).
+  until: "2026-12-15T00:00:00+05:30",
+  displayDate: "Tuesday, 15 December 2026",
+  displayTime: "12:00 AM IST",
+  badge: "DLMS 2.0 is live",
+  title: "DLMS 2.0 has launched 🎉",
+  subtitle:
+    "The rebuilt digital library is here. Early access is already open for a first group of students and teachers, and everyone else gets in before 15 December.",
   paragraphs: [
-    "DLMS was built for all of us, to learn, share and grow together. Recently, a comment was posted on the platform that hurt a fellow member of our school family. This goes against the spirit of DLMS.",
-    "Because we care about every one of you, the school has decided to pause DLMS for one week. It will be back in a week, and we'll use this time to make the platform safer.",
-    "A single unkind comment can stay with someone long after it's deleted. Kindness costs nothing, and it is what makes a community strong.",
-    "To everyone who uses DLMS respectfully, thank you. This break isn't a punishment for you. It's a promise that this space will be safe for you.",
-    "If anything on DLMS ever upsets you, please tell a teacher or the school counsellor. Please also keep your passwords private.",
-    "Your daily streak will be preserved and will resume on the reopening day. Don't worry!",
+    "Your account, borrowing history, points and reading progress all carry over — there is nothing to set up again.",
+    "Access has been given to a select group of students and teachers so we can iron out the last rough edges. If you are not in yet, you will be before 15 December.",
+    "Watch the launch video to see what is new in DLMS 2.0.",
   ],
-  closing: "With care,",
+  videoSrc: "/launch-video.mp4",
+  videoPoster: "/og-image.jpg",
   author: "Team DLMS, PM SHRI KV AFS Sulur",
   supportEmail: "dlms@kvsulur.in",
 };
@@ -38,6 +41,7 @@ export const PAUSE_CONFIG: PauseConfig = {
  */
 export function isPauseActive(config: PauseConfig = PAUSE_CONFIG): boolean {
   if (!config.enabled) return false;
+  if (config.indefinite) return true;
   const endMs = new Date(config.until).getTime();
   if (Number.isNaN(endMs)) return false;
   return Date.now() < endMs;
@@ -48,6 +52,7 @@ export function isPauseActive(config: PauseConfig = PAUSE_CONFIG): boolean {
  */
 export function getPauseRemainingMs(config: PauseConfig = PAUSE_CONFIG): number {
   if (!config.enabled) return 0;
+  if (config.indefinite) return Number.POSITIVE_INFINITY;
   const endMs = new Date(config.until).getTime();
   if (Number.isNaN(endMs)) return 0;
   return Math.max(0, endMs - Date.now());
