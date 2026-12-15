@@ -10,6 +10,48 @@ const AUTHOR_ALIASES: Array<[RegExp, string]> = [
   [/^R\.?\s*K\.?\s*Narayan$/i, "R. K. Narayan"],
 ];
 
+const SMALL_TITLE_WORDS = new Set([
+  "a", "an", "and", "as", "at", "but", "by", "for", "from", "in",
+  "into", "nor", "of", "on", "or", "over", "per", "the", "to", "via", "with",
+]);
+
+const UPPERCASE_TOKENS = new Set([
+  "NCERT", "CBSE", "ICSE", "JEE", "NEET", "UPSC", "NDA", "KV", "KVS", "DLMS",
+  "AI", "ML", "SQL", "HTML", "CSS", "PHP", "DNA", "RNA", "USA", "UK", "GK",
+  "EVS", "IT", "CS", "IP", "PCM", "PCB", "PCMB", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII",
+]);
+
+function toSmartWord(word: string, isEdgeWord: boolean): string {
+  if (!word) return word;
+  const upper = word.toUpperCase();
+  if (UPPERCASE_TOKENS.has(upper)) return upper;
+  // Preserve dotted initials like "J.K." or "A.P.J."
+  if (/^([a-zA-Z]\.){2,}$/.test(word)) return upper;
+  const lower = word.toLowerCase();
+  if (!isEdgeWord && SMALL_TITLE_WORDS.has(lower)) return lower;
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+export function normalizeBookTitle(title?: string | null): string {
+  if (!title) return "Untitled Book";
+  const clean = title.replace(/\s+/g, " ").trim();
+  if (!clean) return "Untitled Book";
+  const words = clean.split(" ");
+  return words
+    .map((word, index) => {
+      const prevEndsSubtitle = index > 0 && /[:\-–—]$/.test(words[index - 1]);
+      const isEdge = index === 0 || index === words.length - 1 || prevEndsSubtitle;
+      if (word.includes("-") && !word.startsWith("-")) {
+        return word
+          .split("-")
+          .map((part, partIdx) => toSmartWord(part, isEdge && partIdx === 0))
+          .join("-");
+      }
+      return toSmartWord(word, isEdge);
+    })
+    .join(" ");
+}
+
 export function normalizeAuthorName(author?: string | null) {
   if (!author) return "Unknown author";
   let name = author.replace(/\s+/g, " ").trim();
@@ -22,6 +64,19 @@ export function normalizeAuthorName(author?: string | null) {
     }
   }
   name = name.replace(/\b([A-Z])\s+([A-Z])\s+/g, "$1. $2. ");
+  // Normalize all-lowercase or ALL-CAPS author strings to Title Case
+  const isAllLower = name === name.toLowerCase();
+  const isAllUpper = name === name.toUpperCase() && /[A-Z]/.test(name);
+  if (isAllLower || isAllUpper || /\s[a-z]{2,}/.test(name)) {
+    name = name
+      .split(" ")
+      .map((part) => {
+        if (/^([a-zA-Z]\.)+$/.test(part)) return part.toUpperCase();
+        if (/^(jr|sr|ii|iii|iv)\.?$/i.test(part)) return part.toUpperCase();
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      })
+      .join(" ");
+  }
   return name;
 }
 
@@ -34,7 +89,9 @@ export function normalizeIsbn(isbn?: string | null) {
 
 export function isbnCoverUrl(isbn?: string | null) {
   const clean = normalizeIsbn(isbn);
-  return clean ? `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg?default=false` : "";
+  // Without ?default=false, OpenLibrary returns a 1x1 GIF (HTTP 200) instead of a noisy 404 console error;
+  // BookCoverImage checks naturalWidth > 2 to swap to our title-based cover.
+  return clean ? `https://covers.openlibrary.org/b/isbn/${clean}-M.jpg` : "";
 }
 
 export function catalogWorkKey(book: { isbn?: string | null; title?: string | null; author?: string | null; language?: string | null }) {
