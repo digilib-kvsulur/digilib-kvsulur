@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { getUserLevel } from "@/lib/userLevelCache";
 import { formatCompactNumber } from "@/lib/utils";
 import { Award, TrendingUp, Sparkles, Star } from "lucide-react";
@@ -40,13 +39,13 @@ const LevelProgress = ({ userPoints }: LevelProgressProps) => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs h-full animate-pulse flex flex-col justify-between space-y-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-muted/60" />
-          <div className="h-4 bg-muted/50 rounded w-20" />
+      <div className="flex h-full min-w-0 animate-pulse flex-col gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-xs sm:p-4">
+        <div className="flex items-center justify-between">
+          <div className="h-9 w-9 rounded-xl bg-muted/60" />
+          <div className="h-5 w-20 rounded-full bg-muted/50" />
         </div>
-        <div className="h-1.5 bg-muted/40 rounded-full w-full my-2" />
-        <div className="h-3 bg-muted/40 rounded w-28" />
+        <div className="h-7 w-24 rounded bg-muted/50" />
+        <div className="mt-auto h-10 rounded-xl bg-muted/40" />
       </div>
     );
   }
@@ -57,75 +56,63 @@ const LevelProgress = ({ userPoints }: LevelProgressProps) => {
   const levelColor = levelInfo.color || "#6366f1";
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-indigo-500/20 bg-gradient-to-b from-indigo-500/[0.04] via-card to-card p-3.5 sm:p-5 shadow-sm hover:border-indigo-500/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full space-y-3">
-      {/* Top Header: Level Icon + Rank Badge */}
-      <div className="flex items-start justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-2 min-w-0 shrink-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-            {IconComponent ? (
-              <IconComponent className="h-4 w-4 sm:h-5 sm:w-5" style={{ color: levelColor }} />
-            ) : (
-              <Award className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
-            )}
-          </div>
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider hidden xl:inline whitespace-nowrap">
-            Level Rank
-          </span>
-        </div>
+    <div className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-xs transition-colors duration-200 hover:border-indigo-500/30 sm:p-4">
+      {/* Header: level icon tile + tier name */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-500/10">
+          {IconComponent ? (
+            <IconComponent className="h-[18px] w-[18px]" style={{ color: levelColor }} />
+          ) : (
+            <Award className="h-[18px] w-[18px] text-indigo-600" />
+          )}
+        </span>
 
-        <Badge
-          variant="outline"
-          className="text-[11px] font-bold px-2 py-0.5 rounded-full border-indigo-500/30 text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 text-right leading-tight whitespace-normal"
+        <span
+          className="max-w-[62%] truncate rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
           title={levelInfo.name}
         >
           {levelInfo.name}
-        </Badge>
+        </span>
       </div>
 
-      {/* Main Metric Row: Level number & total XP */}
-      <div>
-        <div className="flex items-baseline gap-1.5 flex-wrap">
-          <span className="text-2xl sm:text-3xl font-black text-foreground tracking-tight leading-none tabular-nums">
+      {/* Level number + total XP */}
+      <div className="min-w-0">
+        <p className="flex items-baseline gap-1.5 leading-none">
+          <span className="text-2xl font-black tracking-tight text-foreground tabular-nums sm:text-[28px]">
             Lv.{levelInfo.level_number}
           </span>
-          <span className="text-xs sm:text-sm font-bold text-muted-foreground">
-            Tier
+          <span className="text-xs font-semibold text-muted-foreground">Tier</span>
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-1 border-t border-border/50 pt-2 text-[11px] text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1" title={`${(userPoints || 0).toLocaleString()} XP`}>
+            <Star className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+            <strong className="font-bold text-foreground tabular-nums">{formatCompactNumber(userPoints || 0)}</strong>
+            <span>XP</span>
           </span>
-        </div>
-        <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-muted-foreground mt-2 pt-1.5 border-t border-border/40">
-          <span className="flex items-center gap-1 min-w-0" title={`${(userPoints || 0).toLocaleString()} XP`}>
-            <Star className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-            <strong className="text-foreground font-bold tabular-nums">{formatCompactNumber(userPoints || 0)}</strong> XP
-          </span>
-          <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold shrink-0 tabular-nums">
+          <span className="shrink-0 font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
             {Math.round(levelInfo.progress_to_next)}%
           </span>
         </div>
       </div>
 
-      {/* Progress to next level bar */}
-      <div className="pt-0.5">
-        <div className="min-h-[44px] py-2 rounded-xl bg-indigo-500/5 dark:bg-indigo-950/20 border border-indigo-500/20 px-2.5 sm:px-3 flex flex-col justify-center space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground gap-1.5 min-w-0">
-            <span className="flex items-center gap-1 whitespace-nowrap">
-              <TrendingUp className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-              <span>Lv.{levelInfo.level_number + 1}</span>
+      {/* Progress to next level */}
+      <div className="mt-auto flex min-h-10 flex-col justify-center gap-1.5 rounded-xl bg-muted/60 px-2.5 py-1.5">
+        <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px] font-semibold">
+          <span className="flex items-center gap-1 whitespace-nowrap text-muted-foreground">
+            <TrendingUp className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+            <span>Lv.{levelInfo.level_number + 1}</span>
+          </span>
+          {levelInfo.points_to_next > 0 ? (
+            <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-foreground" title={`+${levelInfo.points_to_next.toLocaleString()} XP`}>
+              +{formatCompactNumber(levelInfo.points_to_next)} XP
             </span>
-            {levelInfo.points_to_next > 0 ? (
-              <span className="text-foreground font-bold font-mono text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 tabular-nums" title={`+${levelInfo.points_to_next.toLocaleString()} XP`}>
-                +{formatCompactNumber(levelInfo.points_to_next)} XP
-              </span>
-            ) : (
-              <span className="text-emerald-500 font-bold text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
-                <Sparkles className="h-3 w-3" /> Max
-              </span>
-            )}
-          </div>
-          <Progress
-            value={levelInfo.progress_to_next}
-            className="h-1.5 bg-muted rounded-full"
-          />
+          ) : (
+            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap font-bold text-emerald-500">
+              <Sparkles className="h-3 w-3" /> Max
+            </span>
+          )}
         </div>
+        <Progress value={levelInfo.progress_to_next} className="h-1.5 rounded-full bg-muted" />
       </div>
     </div>
   );

@@ -104,8 +104,10 @@ export default function StudentMobileNav({
               </div>
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-black tracking-tight text-foreground">{schoolName || "DLMS KV Sulur"}</h2>
-              <p className="truncate text-[11px] text-muted-foreground">{schoolTagline || "Digital Library Management System"}</p>
+              <h2 className="truncate text-sm font-black tracking-tight text-foreground">{schoolName || "KV SULUR DLMS"}</h2>
+              {schoolTagline ? (
+                <p className="truncate text-[11px] text-muted-foreground">{schoolTagline}</p>
+              ) : null}
             </div>
           </div>
         </header>

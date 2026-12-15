@@ -1080,7 +1080,6 @@ const StudentDashboard = () => {
               <h1 className="truncate text-sm font-black tracking-tight text-foreground">
                 KV SULUR <span className="text-primary">DLMS</span>
               </h1>
-              <p className="text-xs text-muted-foreground">{settings.school_tagline || "Digital Library"}</p>
             </div>
           </div>
         </div>
@@ -1167,12 +1166,11 @@ const StudentDashboard = () => {
               <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white shadow-xs">
                 <img src="/logos/kv-square.png" alt="KV Sulur" className="h-full w-full object-contain p-0.5" />
               </span>
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-[13px] font-black tracking-tight text-foreground">
-                  KV SULUR <span className="text-primary">DLMS</span>
-                </p>
-                <p className="truncate text-[10px] font-medium text-muted-foreground">Digital Library</p>
-              </div>
+            <div className="min-w-0 leading-none">
+              <p className="truncate text-sm font-black tracking-tight text-foreground">
+                KV SULUR <span className="text-primary">DLMS</span>
+              </p>
+            </div>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">

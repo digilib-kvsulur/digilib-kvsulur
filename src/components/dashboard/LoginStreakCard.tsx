@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Flame, Trophy, Sparkles, Zap, Check, Calendar } from "lucide-react";
+import { Flame, Sparkles, Zap, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -84,75 +84,74 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
   };
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-amber-500/20 bg-gradient-to-b from-amber-500/[0.04] via-card to-card p-3.5 sm:p-5 shadow-sm hover:border-amber-500/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full space-y-3">
-      {/* Top Header: Flame Badge + Multiplier Pill */}
+    <div className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-xs transition-colors duration-200 hover:border-amber-500/30 sm:p-4">
+      {/* Header: flame tile + multiplier pill */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-            <Flame className="h-5 w-5 fill-amber-500" />
-          </div>
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider hidden sm:inline">
-            Daily Streak
-          </span>
-        </div>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
+          <Flame className="h-[18px] w-[18px] fill-amber-500" />
+        </span>
 
         {multiplier > 1 ? (
-          <span className="text-[11px] sm:text-xs font-black tracking-tight px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1 shrink-0">
-            <Zap className="h-3 w-3 fill-amber-500 text-amber-500" />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+            <Zap className="h-3 w-3 fill-current" />
             <span>{multiplierLabel} Boost</span>
           </span>
         ) : (
-          <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground px-2 py-0.5 rounded-full bg-muted/60 shrink-0">
+          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
             Active
           </span>
         )}
       </div>
 
-      {/* Main Metric Row: Streak number & stats */}
-      <div>
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-2xl sm:text-3xl font-black text-foreground tracking-tight leading-none">
+      {/* Streak number + best/total */}
+      <div className="min-w-0">
+        <p className="flex items-baseline gap-1.5 leading-none">
+          <span className="text-2xl font-black tracking-tight text-foreground tabular-nums sm:text-[28px]">
             {currentStreak}
           </span>
-          <span className="text-xs sm:text-sm font-bold text-muted-foreground">
+          <span className="text-xs font-semibold text-muted-foreground">
             {currentStreak === 1 ? "day streak" : "days streak"}
           </span>
-        </div>
-        <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground mt-2 pt-1.5 border-t border-border/40">
-          <span>Best: <strong className="text-foreground font-bold">{longestStreak}d</strong></span>
-          <span>Total: <strong className="text-foreground font-bold">{totalLoginDays}d</strong></span>
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-1 border-t border-border/50 pt-2 text-[11px] text-muted-foreground">
+          <span>
+            Best <strong className="font-bold text-foreground tabular-nums">{longestStreak}d</strong>
+          </span>
+          <span>
+            Total <strong className="font-bold text-foreground tabular-nums">{totalLoginDays}d</strong>
+          </span>
         </div>
       </div>
 
-      {/* Action / Claim Button */}
-      <div className="pt-0.5">
+      {/* Action / Claim */}
+      <div className="mt-auto">
         {currentStreak > 0 ? (
           <Button
             onClick={handleClaim}
             disabled={claimedToday || claiming}
-            className={`w-full h-10.5 sm:h-11 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs ${
+            className={`h-10 w-full rounded-xl text-xs font-bold transition-all sm:text-[13px] ${
               claimedToday
-                ? "bg-muted text-muted-foreground hover:bg-muted cursor-default border border-border/60"
-                : "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-amber-500/20 active:scale-[0.98]"
+                ? "cursor-default bg-muted text-muted-foreground hover:bg-muted"
+                : "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/20 hover:from-amber-600 hover:to-orange-600 active:scale-[0.98]"
             }`}
           >
             {claimedToday ? (
               <>
-                <Check className="h-4 w-4 mr-1 text-emerald-500 shrink-0" />
+                <Check className="mr-1 h-4 w-4 shrink-0 text-emerald-500" />
                 <span>Claimed today</span>
               </>
             ) : claiming ? (
               <span>Claiming XP…</span>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-1.5 animate-pulse text-amber-200 shrink-0" />
+                <Sparkles className="mr-1.5 h-4 w-4 shrink-0 animate-pulse text-amber-200" />
                 <span>Claim +{effectivePoints} XP</span>
               </>
             )}
           </Button>
         ) : (
-          <div className="h-10.5 sm:h-11 rounded-xl bg-muted/50 border border-border/50 flex items-center justify-center text-[11px] sm:text-xs text-muted-foreground font-medium">
-            Come back tomorrow to ignite streak 🔥
+          <div className="flex h-10 items-center justify-center gap-1 rounded-xl bg-muted/60 px-2 text-center text-[11px] font-medium text-muted-foreground">
+            Log in tomorrow to start your streak 🔥
           </div>
         )}
       </div>

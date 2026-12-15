@@ -114,12 +114,6 @@ const BookCoverImage = ({
 
 const allFilterLabel = (label: string) => label === "Class" ? "All Classes" : `All ${label}s`;
 
-const featuredReason = (book: { issue_count?: number | null; available_copies?: number | null }) => {
-  if ((book.issue_count || 0) >= 10) return "Popular with readers";
-  if ((book.available_copies || 0) > 0) return "Available to borrow";
-  return "Library pick";
-};
-
 const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
@@ -137,7 +131,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
   const [sortBy, setSortBy] = useState<"newest" | "most_borrowed" | "most_recommended" | "title_az">("newest");
 
   const [books, setBooks] = useState<any[]>([]);
-  const [featuredBooks, setFeaturedBooks] = useState<any[]>([]);
   const [ratings, setRatings] = useState<Record<string, { avg: number; count: number }>>({});
   const [borrowCounts, setBorrowCounts] = useState<Record<string, number>>({});
   const [recommendCounts, setRecommendCounts] = useState<Record<string, number>>({});
@@ -192,20 +185,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
     } else {
       setUser(null);
     }
-    // Load featured popular books that actually have book covers
-    void supabase
-      .from("books")
-      .select("id,title,author,category,subject,class_level,language,cover_url,isbn,total_copies,available_copies,issue_count")
-      .gt("total_copies", 0)
-      .not("cover_url", "is", null)
-      .neq("cover_url", "")
-      .order("issue_count", { ascending: false, nullsFirst: false })
-      .limit(10)
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          setFeaturedBooks(data.map((b: any) => ({ ...b, isbn: normalizeIsbn(b.isbn) || b.isbn || null })));
-        }
-      });
     await loadFilterOptions();
     if (user) {
       const [{ data: wl }, { data: rs }] = await Promise.all([
@@ -418,15 +397,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
     a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }),
   );
 
-  const showFeatured = !debouncedSearch && selectedGenre === "all" && selectedSubject === "all" && selectedClass === "all" && currentPage === 1 && (featuredBooks.length > 0 || books.length > 0);
-  const withCovers = useMemo(() => {
-    const source = featuredBooks.length > 0 ? featuredBooks : books;
-    const valid = source.filter((b) => (b.cover_url && b.cover_url.trim().length > 5) || isbnCoverUrl(b.isbn));
-    return [...valid].sort((a, b) => (b.issue_count || 0) - (a.issue_count || 0));
-  }, [featuredBooks, books]);
-  const featuredList = useMemo(() => (withCovers.length >= 4 ? withCovers : books).slice(0, 8), [withCovers, books]);
-  const featuredIdSet = useMemo(() => new Set(featuredList.map(b => b.id)), [featuredList]);
-
   // Group duplicate titles/editions. Prefer ISBN when valid; otherwise group by
   // normalized title+author+language as a conservative work key.
   const deduplicatedBooks = useMemo(() => {
@@ -450,15 +420,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
     }
     return Array.from(map.values());
   }, [displayedBooks]);
-
-  // Exclude featured books from the catalog grid on page 1 so the exact same books aren't repeated right below
-  const catalogGridBooks = useMemo(() => {
-    if (showFeatured && featuredList.length > 0) {
-      const filtered = deduplicatedBooks.filter(b => !featuredIdSet.has(b.id));
-      return filtered.length > 0 ? filtered : deduplicatedBooks;
-    }
-    return deduplicatedBooks;
-  }, [showFeatured, deduplicatedBooks, featuredIdSet, featuredList.length]);
 
   const requireAuth = () => { if (!user) { toast({ title: "Sign in required", variant: "destructive" }); navigate("/login"); return false; } return true; };
 
@@ -861,58 +822,6 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
           </div>
         ) : (
           <>
-            {/* Featured & Popular Books Section (flat section, no outer card-in-card) */}
-            {showFeatured && featuredList.length > 0 && (
-              <section aria-label="Featured and popular books" className="mb-6">
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="min-w-0">
-                    <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-primary shrink-0" />
-                      <span className="truncate">Featured &amp; Popular</span>
-                    </h3>
-                  </div>
-                  <Badge variant="secondary" className="shrink-0 whitespace-nowrap text-[11px] font-semibold">
-                    Popular Picks
-                  </Badge>
-                </div>
-
-                <div className="scroll-fade-x flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 sm:gap-4">
-                  {featuredList.map((b) => (
-                    <div
-                      key={b.id}
-                      onClick={() => navigate(`/book/${b.id}`)}
-                      role="link"
-                      tabIndex={0}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          navigate(`/book/${b.id}`);
-                        }
-                      }}
-                      className="group w-32 sm:w-40 shrink-0 snap-start cursor-pointer bg-card hover:bg-muted/30 rounded-2xl p-2.5 border border-border/80 hover:border-primary/40 transition-all duration-200 hover:shadow-md flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <div className="aspect-[3/4] w-full rounded-xl overflow-hidden mb-2 relative shadow-xs">
-                        <BookCoverImage
-                          book={b}
-                          failed={failedImages.has(`feat-${b.id}`)}
-                          onFail={() => setFailedImages((prev) => new Set(prev).add(`feat-${b.id}`))}
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-foreground line-clamp-2 min-h-[2rem] group-hover:text-primary transition-colors">
-                          {normalizeBookTitle(b.title)}
-                        </h4>
-                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                          {normalizeAuthorName(b.author)}
-                        </p>
-                        <p className="mt-1 text-[11px] font-semibold text-primary truncate">{featuredReason(b)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
             <div className="flex items-center justify-between gap-2 mb-3.5">
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">Library Catalog</h2>
               <Badge variant="outline" className="bg-card text-muted-foreground border-border font-semibold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap">
@@ -927,10 +836,10 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                   Try again
                 </Button>
               </div>
-            ) : catalogGridBooks.length > 0 ? (
+            ) : deduplicatedBooks.length > 0 ? (
               <div className="space-y-6">
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
-                  {catalogGridBooks.map(book => {
+                  {deduplicatedBooks.map(book => {
                     const issueCount = borrowCounts[book.id] ?? book.issue_count ?? 0;
                     const cleanTitle = normalizeBookTitle(book.title);
                     const cleanAuthor = normalizeAuthorName(book.author);
