@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { FEATURE_FLAGS } from "@/config/featureFlags";
 import { getAvatarUrl, formatCompactNumber } from "@/lib/utils";
+import { fetchCatalogTitleCount } from "@/lib/libraryStats";
 import LevelProgress from "./LevelProgress";
 import LoginStreakCard from "./LoginStreakCard";
 import Recommendations from "./Recommendations";
@@ -84,6 +85,15 @@ export default function Overview({
   const navigate = useNavigate();
   const { toast } = useToast();
   const [copiedLink, setCopiedLink] = useState(false);
+  const [catalogTitleCount, setCatalogTitleCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetchCatalogTitleCount()
+      .then((count) => {
+        if (count) setCatalogTitleCount(count);
+      })
+      .catch(() => {});
+  }, []);
 
   // Time-aware greeting & contextual icon
   const { greeting, timeIcon: TimeIcon } = useMemo(() => {
@@ -332,7 +342,7 @@ export default function Overview({
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-full pb-10">
+    <div className="space-y-4 sm:space-y-5 w-full max-w-full pb-6">
       {/* 1. URGENT NOTIFICATIONS BAR (Fines) */}
       {pendingFines > 0 && (
         <div
@@ -646,25 +656,25 @@ export default function Overview({
         {/* Metric 2: Monthly Reading Goal */}
         <div
           onClick={() => setActiveTab("portfolio")}
-          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-emerald-500/20 bg-gradient-to-b from-emerald-500/[0.05] via-card to-card hover:border-emerald-500/40 hover:shadow-md p-4 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-emerald-500/20 bg-gradient-to-b from-emerald-500/[0.05] via-card to-card hover:border-emerald-500/40 hover:shadow-md p-3.5 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <Target className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-1.5 mb-2.5">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <Target className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </div>
-            <span className="text-[10px] sm:text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 sm:px-2.5 py-0.5 rounded-full">
-              {goalPercentage}% Done
+            <span className="text-[10px] sm:text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full whitespace-nowrap">
+              {goalPercentage}%
             </span>
           </div>
           <div>
-            <div className="flex items-baseline gap-1.5">
+            <div className="flex items-baseline gap-1">
               <span className="text-2xl sm:text-3xl font-black text-foreground tracking-tight tabular-nums">{monthlyBooksRead}</span>
               <span className="text-xs font-semibold text-muted-foreground tabular-nums">/ {schoolReadingGoal} days</span>
             </div>
-            <p className="text-xs text-muted-foreground font-medium mt-1 truncate">
-              Weekly reading goal: {monthlyBooksRead} of {schoolReadingGoal} days
+            <p className="text-xs text-muted-foreground font-medium mt-1 leading-snug">
+              Reading goal
             </p>
-            <div className="mt-2.5">
+            <div className="mt-2">
               <Progress value={goalPercentage} className="h-1.5 bg-muted rounded-full" />
             </div>
           </div>
@@ -673,20 +683,20 @@ export default function Overview({
         {/* Metric 3: Quizzes Completed */}
         <div
           onClick={() => setActiveTab("quizzes")}
-          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-purple-500/20 bg-gradient-to-b from-purple-500/[0.05] via-card to-card hover:border-purple-500/40 hover:shadow-md p-4 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-purple-500/20 bg-gradient-to-b from-purple-500/[0.05] via-card to-card hover:border-purple-500/40 hover:shadow-md p-3.5 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl sm:rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <Brain className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-1.5 mb-2.5">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <Brain className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </div>
-            <span className="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 sm:px-2.5 py-0.5 rounded-full flex items-center gap-1">
+            <span className="text-[10px] sm:text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 whitespace-nowrap">
               <span>Quizzes</span>
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className="h-3 w-3 shrink-0" />
             </span>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">{quizResultsCount}</p>
-            <p className="text-xs text-muted-foreground font-medium mt-1 truncate">
+            <p className="text-2xl sm:text-3xl font-black text-foreground tracking-tight tabular-nums">{quizResultsCount}</p>
+            <p className="text-xs text-muted-foreground font-medium mt-1 leading-snug">
               Completed quizzes
             </p>
           </div>
@@ -695,20 +705,20 @@ export default function Overview({
         {/* Metric 4: Badges Unlocked */}
         <div
           onClick={() => setActiveTab("badges")}
-          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-500/20 bg-gradient-to-b from-amber-500/[0.05] via-card to-card hover:border-amber-500/40 hover:shadow-md p-4 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-500/20 bg-gradient-to-b from-amber-500/[0.05] via-card to-card hover:border-amber-500/40 hover:shadow-md p-3.5 sm:p-5 transition-all duration-200 cursor-pointer group active:scale-[0.98] shadow-sm flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <Award className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-1.5 mb-2.5">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Award className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </div>
-            <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 sm:px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <span>Badge Vault</span>
-              <ChevronRight className="h-3 w-3" />
+            <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 whitespace-nowrap">
+              <span>Badges</span>
+              <ChevronRight className="h-3 w-3 shrink-0" />
             </span>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">{badgesEarnedCount}</p>
-            <p className="text-xs text-muted-foreground font-medium mt-1 truncate">
+            <p className="text-2xl sm:text-3xl font-black text-foreground tracking-tight tabular-nums">{badgesEarnedCount}</p>
+            <p className="text-xs text-muted-foreground font-medium mt-1 leading-snug">
               Unlocked honors
             </p>
           </div>
@@ -741,7 +751,7 @@ export default function Overview({
                   {
                     id: "catalog",
                     label: "Books Catalog",
-                    description: "5,000+ books & e-books",
+                    description: catalogTitleCount ? `${catalogTitleCount.toLocaleString()} books & e-books` : "Browse library books & e-books",
                     icon: Compass,
                     color: "text-indigo-600 dark:text-indigo-400",
                     bg: "bg-indigo-500/10 hover:bg-indigo-500/15",

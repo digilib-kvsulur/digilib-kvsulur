@@ -828,11 +828,31 @@ const StudentDashboard = () => {
       supabase.from('game_plays').select('game_key, played_at, points_earned, is_win').eq('user_id', user.id).order('played_at', { ascending: false }).limit(5)
     ]);
 
-    bookIssues?.forEach(i => activities.push({ type: 'book', title: `Started reading '${(i.books as any)?.title || 'Unknown'}'`, time: i.created_at }));
-    qr?.forEach(r => activities.push({ type: 'quiz', title: `Completed quiz: ${(r.quizzes as any)?.title || 'Quiz'}`, time: r.completed_at, score: r.score, points: r.points_earned }));
-    rh?.forEach(e => activities.push({ type: 'reading', title: `Finished reading '${e.book_title}'`, time: e.completed_date, points: e.points_earned }));
-    reqs?.forEach(r => activities.push({ type: 'request', title: `Requested book '${(r.books as any)?.title || 'Unknown'}'`, time: r.created_at, status: r.status }));
-    ss?.forEach(s => activities.push({ type: 'study', title: `Study session: ${s.material_title || 'General study'}`, time: s.ended_at, points: s.points_earned }));
+    const isJunkEntry = (title: string) => {
+      const cleaned = title.replace(/['"]/g, "").trim().toLowerCase();
+      if (!cleaned) return true;
+      return /\b(test\s*book|dummy|ojlk|asdf|qwerty|sample\s*book)\b/i.test(cleaned);
+    };
+
+    bookIssues?.forEach(i => {
+      const bookTitle = (i.books as any)?.title || "";
+      if (!isJunkEntry(bookTitle)) activities.push({ type: 'book', title: `Started reading '${bookTitle}'`, time: i.created_at });
+    });
+    qr?.forEach(r => {
+      const qTitle = (r.quizzes as any)?.title || "Quiz";
+      if (!isJunkEntry(qTitle)) activities.push({ type: 'quiz', title: `Completed quiz: ${qTitle}`, time: r.completed_at, score: r.score, points: r.points_earned });
+    });
+    rh?.forEach(e => {
+      if (!isJunkEntry(e.book_title || "")) activities.push({ type: 'reading', title: `Finished reading '${e.book_title}'`, time: e.completed_date, points: e.points_earned });
+    });
+    reqs?.forEach(r => {
+      const reqTitle = (r.books as any)?.title || "";
+      if (!isJunkEntry(reqTitle)) activities.push({ type: 'request', title: `Requested book '${reqTitle}'`, time: r.created_at, status: r.status });
+    });
+    ss?.forEach(s => {
+      const matTitle = s.material_title || "General study";
+      if (!isJunkEntry(matTitle)) activities.push({ type: 'study', title: `Study session: ${matTitle}`, time: s.ended_at, points: s.points_earned });
+    });
     gp?.forEach(g => { const name = g.game_key.replace(/-/g,' ').replace(/\b\w/g,(c:string)=>c.toUpperCase()); activities.push({ type: 'game', title: `Played: ${name}`, time: g.played_at, points: g.points_earned }); });
 
     // Date-only strings (e.g. "2026-08-08" from reading_history.completed_date) parse to

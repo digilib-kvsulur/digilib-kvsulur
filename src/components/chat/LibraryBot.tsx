@@ -97,6 +97,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
   const [isEnabled, setIsEnabled] = useState(true);
   const [isScrollVisible, setIsScrollVisible] = useState(true);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [isSuppressed, setIsSuppressed] = useState(false);
   const [botName, setBotName] = useState("Avenyx");
   const [customBotMessages, setCustomBotMessages] = useState<any[] | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -142,6 +143,17 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
     document.addEventListener("scroll", handleScroll, true);
     return () => document.removeEventListener("scroll", handleScroll, true);
   }, [isOpen]);
+
+  // Hide FAB when a screen mounts a sticky bottom action bar ([data-hide-fab="true"])
+  useEffect(() => {
+    const syncSuppressed = () => {
+      setIsSuppressed(Boolean(document.querySelector('[data-hide-fab="true"]')));
+    };
+    syncSuppressed();
+    const observer = new MutationObserver(syncSuppressed);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-hide-fab"] });
+    return () => observer.disconnect();
+  }, []);
 
   // Hide floating chat button while mobile virtual keyboard is open so inputs & submit actions stay clear
   useEffect(() => {
@@ -976,7 +988,7 @@ export const LibraryBot = ({ suggestedPrompts, context = "library" }: { suggeste
   if (!isEnabled || isAuthOrQuizRoute) return null;
 
   return (
-    <div className={`fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+10px)] right-3 z-[var(--z-fab)] transition-all duration-150 md:bottom-5 md:right-5 ${(!isScrollVisible || isKeyboardOpen) && !isOpen ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"}`}>
+    <div className={`fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+10px)] right-3 z-[var(--z-fab)] transition-all duration-150 md:bottom-5 md:right-5 ${(!isScrollVisible || isKeyboardOpen || isSuppressed) && !isOpen ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"}`}>
       {isOpen ? (
         <div className="bg-background border shadow-2xl rounded-2xl w-[360px] sm:w-[400px] max-w-[calc(100vw-1.5rem)] h-[min(520px,calc(100dvh-var(--bottom-nav-h)-var(--safe-bottom)-24px))] md:h-[min(520px,calc(100dvh-40px))] flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 border-border/60">
 

@@ -206,12 +206,12 @@
     min-width: 0;
   }
   .app-main-pad {
-    padding-top: calc(var(--header-h) + var(--space-1));
+    padding-top: var(--header-h);
     padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--space-8));
   }
   @media (min-width: 1024px) {
     .app-main-pad {
-      padding-top: var(--space-1);
+      padding-top: 0;
       padding-bottom: calc(var(--space-6) + var(--safe-bottom));
     }
   }
@@ -228,9 +228,26 @@
     font-size: 12px;
     line-height: 1.35;
   }
-  .scroll-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+.scroll-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+  }
+
+  /* Standard aligned dismissible Sonner toast close button */
+  [data-sonner-toast] {
+    padding-right: 40px !important;
+  }
+  [data-sonner-toast] [data-close-button] {
+    left: auto !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    border-color: hsl(var(--border)) !important;
+    background: hsl(var(--card)) !important;
+    color: hsl(var(--muted-foreground)) !important;
   }
 }
 

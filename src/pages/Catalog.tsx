@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, BookOpen, Plus, Bookmark, BookmarkCheck, Star, Clock, Library, Compass, Edit, Sparkles, SlidersHorizontal, X } from "lucide-react";
+import { Search, BookOpen, Plus, Bookmark, BookmarkCheck, Star, Clock, Library, Compass, Edit, Sparkles, SlidersHorizontal, X, ChevronRight } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -35,8 +35,7 @@ const BookCoverPlaceholder = ({
     : gLower.includes("fiction") || gLower.includes("fantasy") ? 268
     : gLower.includes("computer") ? 248
     : 222 + (hash % 48);
-  const cleanTitle = normalizeBookTitle(title);
-  const cleanAuthor = normalizeAuthorName(author);
+  const accentLabel = subject?.trim() && subject.trim().toLowerCase() !== genre.toLowerCase() ? subject.trim() : "";
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden p-3 text-left text-white select-none"
@@ -44,20 +43,23 @@ const BookCoverPlaceholder = ({
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-black/20" />
       <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full border border-white/15" />
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-6 h-24 w-24 rounded-full border border-white/10" />
       <div className="relative z-10 pl-1">
-        <span className="inline-block max-w-full truncate rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90">
+        <span className="inline-block max-w-full truncate rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/95">
           {genre}
         </span>
       </div>
-      <div className="relative z-10 pl-1 space-y-1 my-auto py-1">
-        <p className="line-clamp-3 text-xs font-extrabold leading-snug text-white drop-shadow-xs break-words">
-          {cleanTitle}
-        </p>
+      <div className="relative z-10 flex flex-1 items-center justify-center pl-1">
+        <div className="grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-inner">
+          <BookOpen className="h-6 w-6 text-white/90" />
+        </div>
       </div>
-      <div className="relative z-10 pl-1 border-t border-white/15 pt-1.5">
-        <p className="truncate text-[10px] font-medium text-white/80">
-          {cleanAuthor}
-        </p>
+      <div className="relative z-10 pl-1 h-4">
+        {accentLabel && (
+          <p className="truncate text-[10px] font-semibold text-white/80">
+            {accentLabel}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -607,17 +609,18 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
       )}
 
       {/* Sticky Search and Filters Strip */}
-      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-[var(--header-h)] lg:top-0 -mx-4 -mt-4 px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0" : "top-[57px]"}`}>
+      <div className={`sticky z-[var(--z-sticky)] border-b border-border bg-background mb-4 ${embedded ? "top-[var(--header-h)] lg:top-0 -mx-4 -mt-4 px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:mx-0 lg:mt-0 lg:px-0" : "top-[var(--header-h)]"}`}>
         <div className={`${embedded ? "py-3" : "max-w-7xl mx-auto px-3 sm:px-4 py-3"} space-y-2.5`}>
-          <div className="flex gap-2 max-w-3xl mx-auto">
-            <div className="relative flex-1 min-w-0">
+          {/* Row 1: Search gets full row */}
+          <div className="max-w-3xl mx-auto">
+            <div className="relative w-full min-w-0">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search title, author, ISBN…"
                 aria-label="Search library catalog"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="pl-10 pr-9 h-11 rounded-xl border-border bg-card text-sm focus-visible:ring-primary"
+                className="w-full pl-10 pr-10 h-11 rounded-xl border-border bg-card text-sm focus-visible:ring-primary"
               />
               {searchTerm && (
                 <button
@@ -630,16 +633,42 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                 </button>
               )}
             </div>
+          </div>
 
-            {/* Mobile filters button */}
+          {/* Row 2 (mobile/embedded): Action controls cleanly aligned without squeezing search */}
+          <div className="flex items-center justify-between gap-2 max-w-3xl mx-auto lg:hidden">
             <Button
               variant="outline"
               onClick={() => setShowMobileFilters(true)}
               aria-label="Open catalog filters"
-              className="lg:hidden rounded-xl px-3 h-11 shrink-0"
+              className="rounded-xl px-3 h-10 flex-1 font-semibold text-xs"
             >
-              <SlidersHorizontal className="h-4 w-4" /><span className="ml-1.5 text-xs font-semibold">Filters</span>
+              <SlidersHorizontal className="h-4 w-4 mr-1.5" />Filters &amp; Sort
             </Button>
+            {embedded && (
+              <>
+                <Button
+                  type="button"
+                  variant={viewMode === "map" ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
+                  aria-label={viewMode === "grid" ? "Open library map" : "View book catalog"}
+                  className="h-10 w-10 shrink-0 rounded-xl"
+                >
+                  <Compass className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={handleRequestNewBook}
+                  aria-label="Request a new book"
+                  className="h-10 w-10 shrink-0 rounded-xl"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Desktop Filters (Hidden on Mobile) */}
@@ -671,46 +700,59 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => setShowMobileFilters(true)} className="h-9 rounded-xl text-xs"><SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />More filters</Button>
+            {embedded && (
+              <>
+                <Button type="button" variant={viewMode === "map" ? "default" : "outline"} onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")} className="h-9 rounded-xl text-xs">
+                  <Compass className="mr-1.5 h-3.5 w-3.5" />{viewMode === "grid" ? "Library Map" : "View Books"}
+                </Button>
+                <Button type="button" variant="outline" onClick={handleRequestNewBook} className="h-9 rounded-xl text-xs">
+                  <Plus className="mr-1.5 h-3.5 w-3.5" />Request Book
+                </Button>
+              </>
+            )}
           </div>
 
-          {/* Single-row horizontally scrollable quick filter chips */}
-          <div className="scroll-fade-x flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:justify-center">
-            {[
-              {
-                label: "Popular",
-                active: sortBy === "most_borrowed",
-                action: () => setSortBy((s) => (s === "most_borrowed" ? "newest" : "most_borrowed")),
-              },
-              {
-                label: "Reference",
-                active: selectedGenre === "Reference Material",
-                action: () => setSelectedGenre((g) => (g === "Reference Material" ? "all" : "Reference Material")),
-              },
-              {
-                label: "Available Now",
-                active: availability === "available",
-                action: () => setAvailability((a) => (a === "available" ? "all" : "available")),
-              },
-              {
-                label: "New Arrivals",
-                active: availability === "new",
-                action: () => setAvailability((a) => (a === "new" ? "all" : "new")),
-              },
-            ].map((chip) => (
-              <button
-                key={chip.label}
-                type="button"
-                aria-pressed={chip.active}
-                onClick={chip.action}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 min-h-9 text-xs font-semibold transition-colors ${
-                  chip.active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
-                }`}
-              >
-                {chip.label}
-              </button>
-            ))}
+          {/* Single-row horizontally scrollable quick filter chips with right fade + scroll hint */}
+          <div className="relative flex items-center gap-1 max-w-3xl mx-auto">
+            <div className="scroll-fade-x flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pr-4 lg:justify-center">
+              {[
+                {
+                  label: "Popular",
+                  active: sortBy === "most_borrowed",
+                  action: () => setSortBy((s) => (s === "most_borrowed" ? "newest" : "most_borrowed")),
+                },
+                {
+                  label: "Reference",
+                  active: selectedGenre === "Reference Material",
+                  action: () => setSelectedGenre((g) => (g === "Reference Material" ? "all" : "Reference Material")),
+                },
+                {
+                  label: "Available Now",
+                  active: availability === "available",
+                  action: () => setAvailability((a) => (a === "available" ? "all" : "available")),
+                },
+                {
+                  label: "New Arrivals",
+                  active: availability === "new",
+                  action: () => setAvailability((a) => (a === "new" ? "all" : "new")),
+                },
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  aria-pressed={chip.active}
+                  onClick={chip.action}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 min-h-9 text-xs font-semibold transition-colors ${
+                    chip.active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-muted/40 text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70 lg:hidden" aria-hidden="true" />
           </div>
 
           {(selectedGenre !== "all" || selectedClass !== "all" || availability !== "all" || selectedSubject !== "all" || selectedLang !== "all" || selectedAuthor !== "all" || debouncedSearch.trim()) && (
@@ -872,22 +914,10 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
             )}
 
             <div className="flex items-center justify-between gap-2 mb-3.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">Library Catalog</h2>
-                <Badge variant="outline" className="bg-card text-muted-foreground border-border font-semibold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap">
-                  {loading ? "Loading…" : `${totalCount.toLocaleString()} book${totalCount !== 1 ? "s" : ""}`}
-                </Badge>
-              </div>
-              {embedded && (
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-xl px-2.5 text-xs font-semibold" onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}>
-                    <Compass className="h-3.5 w-3.5 mr-1" /> Map
-                  </Button>
-                  <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-xl px-2.5 text-xs font-semibold" onClick={handleRequestNewBook}>
-                    <Plus className="h-3.5 w-3.5 mr-1" /> Request
-                  </Button>
-                </div>
-              )}
+              <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">Library Catalog</h2>
+              <Badge variant="outline" className="bg-card text-muted-foreground border-border font-semibold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap">
+                {loading ? "Loading…" : `${totalCount.toLocaleString()} book${totalCount !== 1 ? "s" : ""}`}
+              </Badge>
             </div>
 
             {loading ? skeletonGrid : loadError ? (

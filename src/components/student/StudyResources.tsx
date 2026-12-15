@@ -612,18 +612,18 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     ) : loadError ? (
       <Card className="m-4 rounded-xl"><CardContent className="p-6 text-center"><p role="alert" className="text-sm text-destructive">{loadError}</p><Button className="mt-4 min-h-11 rounded-xl" variant="outline" onClick={() => setReloadKey((k) => k + 1)}>Try again</Button></CardContent></Card>
     ) : selectedChapter && activeChapter && !activeChapterHasMaterials ? (
-      <section aria-label={`${selectedChapter} chapter`} className="min-w-0 pb-6">
-        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 border-b border-border bg-background px-4 sm:-mx-5 sm:px-5 lg:top-0 lg:mx-0 lg:px-0">
-          <div className="flex items-center gap-2 py-2 sm:gap-3">
+      <section data-hide-fab="true" aria-label={`${selectedChapter} chapter`} className="min-w-0 pb-6">
+        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-0 lg:mx-0 lg:mt-0 lg:px-0">
+          <div className="flex items-center gap-2 py-2.5 sm:gap-3">
             <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="min-w-0 flex-1">
-              <div className="mb-0.5 flex items-center gap-1.5 min-w-0">
+              <div className="mb-0.5 flex flex-wrap items-center gap-1.5 min-w-0">
                 <span className="inline-flex shrink-0 items-center rounded-full border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Class {classFilter}</span>
-                <span className="truncate inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
+                <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
               </div>
-              <h1 className="truncate text-sm font-bold text-foreground sm:text-base">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
+              <h1 className="line-clamp-2 text-sm font-bold leading-snug text-foreground sm:text-base">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
             </div>
             <div className="shrink-0">{progressMenu}</div>
           </div>
@@ -694,20 +694,20 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
         </div>
       </section>
     ) : selectedChapter ? (
-      <section aria-label={`${selectedChapter} chapter`} className={`min-w-0 ${onOpenDoubt ? "pb-20 lg:pb-6" : "pb-6"}`}>
+      <section data-hide-fab="true" aria-label={`${selectedChapter} chapter`} className={`min-w-0 ${onOpenDoubt ? "pb-20 lg:pb-6" : "pb-6"}`}>
         <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
           {/* Single opaque sticky chapter header + scrollable tab strip: zero ghosting, zero overlap */}
-          <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 border-b border-border bg-background px-4 sm:-mx-5 sm:px-5 lg:top-0 lg:mx-0 lg:px-0">
+          <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 -mt-4 border-b border-border bg-background px-4 sm:-mx-5 sm:-mt-5 sm:px-5 lg:top-0 lg:mx-0 lg:mt-0 lg:px-0">
             <header className="flex items-center gap-2 py-2 sm:gap-3">
               <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 mb-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 mb-0.5 min-w-0">
                   <span className="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground bg-muted/40">Class {classFilter}</span>
-                  <span className="truncate inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
+                  <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
                 </div>
-                <h1 className="text-sm sm:text-base font-bold truncate text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
+                <h1 className="text-sm sm:text-base font-bold line-clamp-2 leading-snug text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
               </div>
               <div className="shrink-0 flex items-center gap-2">
                 <Tooltip><TooltipTrigger asChild><span>{progressMenu}</span></TooltipTrigger><TooltipContent className="max-w-[220px] text-xs">Opening a chapter does not mark it complete.</TooltipContent></Tooltip>

@@ -368,7 +368,7 @@ const App = () => {
       <TenantProvider>
         <TooltipProvider>
           <DeveloperMessagePopup />
-          <Sonner position="top-right" richColors closeButton />
+          <Sonner position="top-right" closeButton />
           <Analytics />
           <AppRouter>
             <ErrorBoundary>

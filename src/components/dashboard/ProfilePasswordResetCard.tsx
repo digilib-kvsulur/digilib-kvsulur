@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,8 +35,26 @@ export default function ProfilePasswordResetCard({ userEmail, googleEmail }: Pro
   const [updating, setUpdating] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
+  const [linkedGoogleIdentity, setLinkedGoogleIdentity] = useState<string | null>(googleEmail || null);
+  const manualLinkingEnabled = import.meta.env.VITE_ENABLE_MANUAL_GOOGLE_LINK === "true";
+
+  useEffect(() => {
+    let mounted = true;
+    if (googleEmail) {
+      setLinkedGoogleIdentity(googleEmail);
+      return;
+    }
+    supabase.auth.getUser().then(({ data }) => {
+      if (!mounted) return;
+      const gId = data?.user?.identities?.find((id) => id.provider === "google");
+      const gMail = (gId?.identity_data as any)?.email || null;
+      if (gId) setLinkedGoogleIdentity(gMail || "Connected");
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, [googleEmail]);
 
   const handleLinkGoogle = async () => {
+    if (!manualLinkingEnabled) return;
     setLinkingGoogle(true);
     try {
       const { error } = await supabase.auth.linkIdentity({
@@ -48,8 +66,8 @@ export default function ProfilePasswordResetCard({ userEmail, googleEmail }: Pro
       if (error) throw error;
     } catch (err: any) {
       toast({
-        title: "Google Linking Failed",
-        description: err.message || "Failed to link Google account.",
+        title: "Google Linking Unavailable",
+        description: err.message || "Manual Google account linking is disabled.",
         variant: "destructive",
       });
       setLinkingGoogle(false);
@@ -189,33 +207,37 @@ export default function ProfilePasswordResetCard({ userEmail, googleEmail }: Pro
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                 </svg>
               </div>
-              <div className="overflow-hidden">
-                <div className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-foreground flex flex-wrap items-center gap-2">
                   Google Account
-                  {googleEmail ? (
+                  {linkedGoogleIdentity ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 className="h-3 w-3" /> Linked
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                      Not Linked
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      {manualLinkingEnabled ? "Not Linked" : "Linking disabled"}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground truncate">
-                  {googleEmail ? googleEmail : "Link your Google account for easy 1-click sign-in"}
+                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                  {linkedGoogleIdentity
+                    ? linkedGoogleIdentity
+                    : manualLinkingEnabled
+                      ? "Link your Google account for easy 1-click sign-in."
+                      : "Manual account linking is disabled. Use Continue with Google on the sign-in screen if your Gmail matches your profile."}
                 </p>
               </div>
             </div>
 
-            {!googleEmail && (
+            {!linkedGoogleIdentity && manualLinkingEnabled && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleLinkGoogle}
                 disabled={linkingGoogle}
-                className="rounded-lg text-xs font-semibold shrink-0 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+                className="min-h-10 rounded-lg text-xs font-semibold shrink-0"
               >
                 {linkingGoogle ? "Connecting..." : "Link Google Account"}
               </Button>
