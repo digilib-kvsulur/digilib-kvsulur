@@ -86,20 +86,23 @@ export default function StudyResumeCard({
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
             <BookOpen className="h-5 w-5" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-bold text-foreground text-sm sm:text-base">Continue studying</h2>
-              <Badge variant={chapter.status === "needs_revision" ? "outline" : "secondary"} className="text-[10px] font-semibold">
+              <Badge variant={chapter.status === "needs_revision" ? "outline" : "secondary"} className="text-[11px] font-semibold">
                 {chapter.status === "needs_revision" ? "Needs revision" : chapter.status === "in_progress" ? "In progress" : "Recently opened"}
               </Badge>
             </div>
-            <p className="mt-1 truncate text-xs sm:text-sm text-muted-foreground">
-              Class {chapter.classNumber} · {chapter.subject} · {displayChapterTitle(chapter.chapterTitle)}
+            <p className="mt-1 text-xs sm:text-sm font-medium text-foreground/85 line-clamp-2 leading-snug">
+              {displayChapterTitle(chapter.chapterTitle)}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Class {chapter.classNumber} · {chapter.subject}
             </p>
           </div>
         </div>
         <Button 
-          className="min-h-11 shrink-0 gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs" 
+          className="min-h-11 w-full sm:w-auto shrink-0 gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs" 
           onClick={() => onResume(chapter)}
         >
           Resume chapter <ArrowRight className="h-4 w-4" />

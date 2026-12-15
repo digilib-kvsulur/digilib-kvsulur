@@ -1,7 +1,7 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Trophy, Clock, Award, TrendingUp, Star, Play, Sparkles, HelpCircle, Calendar, CheckCircle2, Check, X, Eye, RotateCcw } from "lucide-react";
 import { Quiz, QuizResult } from "@/types/quiz";
@@ -13,9 +13,10 @@ interface QuizPageProps {
   quizzes: Quiz[];
   results: QuizResult[];
   onSelectQuiz: (quiz: Quiz) => void;
+  loading?: boolean;
 }
 
-const QuizPage = ({ quizzes, results, onSelectQuiz }: QuizPageProps) => {
+const QuizPage = ({ quizzes, results, onSelectQuiz, loading = false }: QuizPageProps) => {
   const { toast } = useToast();
   const [selectedReview, setSelectedReview] = useState<any | null>(null);
   const [reviewLoadingId, setReviewLoadingId] = useState<string | null>(null);
@@ -80,211 +81,209 @@ const QuizPage = ({ quizzes, results, onSelectQuiz }: QuizPageProps) => {
       </div>
 
       <Tabs defaultValue="available" className="w-full space-y-4">
-        <TabsList className="bg-slate-100 p-1 rounded-xl">
-          <TabsTrigger value="available">Available Quizzes</TabsTrigger>
-          <TabsTrigger value="results">My Results</TabsTrigger>
+        <TabsList className="bg-muted p-1 rounded-xl w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
+          <TabsTrigger value="available" className="min-h-9 rounded-lg">Available Quizzes</TabsTrigger>
+          <TabsTrigger value="results" className="min-h-9 rounded-lg">My Results</TabsTrigger>
         </TabsList>
 
-        {/* Available Quizzes Content */}
+        {/* Available Quizzes Content (flat cards, no card-inside-card) */}
         <TabsContent value="available" className="mt-0 space-y-4">
-          <Card className="border-border/50 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500" />
-            <CardHeader className="pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-600">
-                  <Play className="h-5 w-5" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg font-black text-foreground">Active Quizzes</CardTitle>
-                  <CardDescription className="text-xs">Select any quiz to test your comprehension</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {quizzes.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-                  <HelpCircle className="h-10 w-10 text-muted-foreground/45 mx-auto mb-2" />
-                  <p className="text-sm font-semibold">No quizzes available</p>
-                  <p className="text-xs">Check back later for new reading challenges!</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {quizzes.map((quiz) => {
-                    const attempt = results.find(r => r.quizId === quiz.id || (r as any).quiz_id === quiz.id);
-                    return (
-                      <div 
-                        key={quiz.id} 
-                        className={`group flex flex-col justify-between border rounded-2xl p-5 bg-card hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 ${
-                          attempt 
-                            ? "border-emerald-500/30 bg-emerald-500/[0.02] hover:border-emerald-500/50" 
-                            : "border-border/50 hover:bg-slate-50/30 hover:border-indigo-500/25"
-                        }`}
-                      >
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-extrabold text-foreground group-hover:text-indigo-600 transition-colors text-base line-clamp-2 leading-snug flex-1">
-                              {quiz.title}
-                            </h4>
-                            <Badge variant="outline" className={`capitalize text-[10px] font-bold px-2 py-0.5 border shrink-0 ${getDifficultyStyles(quiz.difficulty)}`}>
-                              {quiz.difficulty}
-                            </Badge>
-                          </div>
-                          
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                            {quiz.description || "Test your reading retention of this book."}
-                          </p>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Play className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-foreground">Active Quizzes</h3>
+              <p className="text-xs text-muted-foreground">Select any quiz to test your comprehension</p>
+            </div>
+          </div>
 
-                          {attempt && (
-                            <div className="flex items-center gap-1">
-                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold px-2 py-0.5 shadow-none flex items-center gap-1">
-                                <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                                Attempted · {attempt.score}%
-                              </Badge>
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-2.5 flex-wrap pt-1 text-[11px] text-muted-foreground font-semibold">
-                            <span className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1">
-                              <Clock className="h-3.5 w-3.5 text-indigo-500" />
-                              {quiz.timeLimit}m
-                            </span>
-                            <span className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 rounded-lg px-2.5 py-1 text-amber-700 dark:text-amber-400">
-                              <Award className="h-3.5 w-3.5 text-amber-500" />
-                              {quiz.pointsReward} XP
-                            </span>
-                            <span className="flex items-center gap-1 bg-violet-50 dark:bg-violet-950/40 rounded-lg px-2.5 py-1 text-violet-700 dark:text-violet-400">
-                              <Sparkles className="h-3.5 w-3.5 text-violet-500" />
-                              +{quiz.completionBonus ?? 10} Bonus
-                            </span>
-                            <span className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1">
-                              <HelpCircle className="h-3.5 w-3.5 text-sky-500" />
-                              {quiz.questions.length} Qs
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="pt-5 mt-auto flex items-center gap-2">
-                          <Button 
-                            onClick={() => handleStartQuiz(quiz)}
-                            variant={attempt ? "outline" : "default"}
-                            className={attempt
-                              ? "flex-1 border-primary/30 text-primary hover:bg-primary/5 font-bold rounded-xl min-h-11 text-xs transition-all"
-                              : "w-full gradient-primary border-0 text-white font-bold rounded-xl min-h-11 text-xs shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all"
-                            }
-                          >
-                            {attempt ? (
-                              <>
-                                <RotateCcw className="h-3.5 w-3.5 mr-1.5" /> Retake Quiz
-                              </>
-                            ) : (
-                              <>
-                                <Play className="h-3.5 w-3.5 mr-1.5" /> Start Quiz
-                              </>
-                            )}
-                          </Button>
-                          {attempt && (
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => setSelectedReview(attempt)}
-                              className="min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0"
-                            >
-                              <Eye className="h-3.5 w-3.5 mr-1" /> Review
-                            </Button>
-                          )}
-                        </div>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="status" aria-label="Loading quizzes">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+                  <Skeleton className="h-5 w-3/4 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-6 w-2/3 rounded-md" />
+                  <Skeleton className="h-11 w-full rounded-xl" />
+                </div>
+              ))}
+            </div>
+          ) : quizzes.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground bg-muted/30 rounded-2xl border border-dashed border-border">
+              <HelpCircle className="h-10 w-10 text-muted-foreground/45 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-foreground">No quizzes available</p>
+              <p className="text-xs mt-1">Check back later for new reading challenges!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+              {quizzes.map((quiz) => {
+                const attempt = results.find(r => r.quizId === quiz.id || (r as any).quiz_id === quiz.id);
+                return (
+                  <div
+                    key={quiz.id}
+                    className={`group flex flex-col justify-between border rounded-2xl p-4 sm:p-5 bg-card hover:shadow-md transition-all duration-200 ${
+                      attempt
+                        ? "border-emerald-500/35 bg-emerald-500/[0.03]"
+                        : "border-border/80 hover:border-primary/35"
+                    }`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="outline" className={`capitalize text-[11px] font-bold px-2.5 py-0.5 border shrink-0 ${getDifficultyStyles(quiz.difficulty)}`}>
+                          {quiz.difficulty || "Standard"}
+                        </Badge>
+                        {attempt && (
+                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold px-2.5 py-0.5 shadow-none flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Attempted · {attempt.score}%
+                          </Badge>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+
+                      <h4 className="font-extrabold text-foreground group-hover:text-primary transition-colors text-base line-clamp-2 leading-snug">
+                        {quiz.title}
+                      </h4>
+
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {quiz.description || "Test your reading retention of this book."}
+                      </p>
+
+                      {/* Single clean metadata row */}
+                      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 pt-0.5 text-xs text-muted-foreground font-medium">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                          <Clock className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                          {quiz.timeLimit}m
+                        </span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-amber-700 dark:text-amber-400 font-semibold">
+                          <Award className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                          {quiz.pointsReward} XP
+                        </span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-violet-700 dark:text-violet-400 font-semibold">
+                          <Sparkles className="h-3.5 w-3.5 text-violet-500 shrink-0" />
+                          +{quiz.completionBonus ?? 10} Bonus
+                        </span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                          <HelpCircle className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                          {quiz.questions.length} Qs
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 mt-auto flex items-center gap-2">
+                      <Button
+                        onClick={() => handleStartQuiz(quiz)}
+                        variant={attempt ? "outline" : "default"}
+                        className={attempt
+                          ? "flex-1 border-primary/30 text-primary hover:bg-primary/5 font-bold rounded-xl min-h-11 text-xs sm:text-sm transition-all"
+                          : "w-full gradient-primary border-0 text-white font-bold rounded-xl min-h-11 text-xs sm:text-sm shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
+                        }
+                      >
+                        {attempt ? (
+                          <>
+                            <RotateCcw className="h-4 w-4 mr-1.5" /> Retake Quiz
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-4 w-4 mr-1.5" /> Start Quiz
+                          </>
+                        )}
+                      </Button>
+                      {attempt && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void openAnalysis(attempt)}
+                          className="min-h-11 px-3.5 rounded-xl text-xs font-semibold shrink-0"
+                        >
+                          <Eye className="h-4 w-4 mr-1" /> Review
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </TabsContent>
 
         {/* Quiz Results Content */}
         <TabsContent value="results" className="mt-0 space-y-4">
-          <Card className="border-border/50 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
-            <CardHeader className="pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                  <TrendingUp className="h-5 w-5" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg font-black text-foreground">Quiz Results History</CardTitle>
-                  <CardDescription className="text-xs">Your personal performance logs</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {results.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-                  <Trophy className="h-10 w-10 text-muted-foreground/45 mx-auto mb-2" />
-                  <p className="text-sm font-semibold">No quizzes taken yet</p>
-                  <p className="text-xs">Test your learning by taking your first quiz!</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {results.slice(-15).reverse().map((result, index) => {
-                    const quizTitle = result.quizTitle || (result as any).quizzes?.title || "Quiz";
-                    const score = result.score || 0;
-                    const completedAt = result.completedAt || (result as any).completed_at;
-                    const pointsEarned = result.pointsEarned || (result as any).points_earned || 0;
-                    const answerList = Array.isArray(result.answers) ? result.answers : [];
-                    const totalQuestions = result.totalQuestions || answerList.length || 0;
-                    const correctAnswers = result.correctAnswers !== undefined ? result.correctAnswers : Math.round((score / 100) * totalQuestions);
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-foreground">Quiz Results History</h3>
+              <p className="text-xs text-muted-foreground">Your personal performance logs</p>
+            </div>
+          </div>
 
-                    return (
-                      <div 
-                        key={index} 
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border/60 hover:bg-slate-50/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${score >= 75 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-                            <CheckCircle2 className="h-5 w-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="font-extrabold text-sm text-foreground truncate">{quizTitle}</h4>
-                            <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
-                              <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{completedAt ? new Date(completedAt).toLocaleDateString("en-IN") : "Unknown"}</span>
-                              <span>•</span>
-                              <span>{correctAnswers}/{totalQuestions} correct answers</span>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-3.5 self-end sm:self-center">
-                          {answerList.length > 0 && result.quizId && (
-                            <Button 
-                              size="sm" 
-                              variant="outline" 
-                              className="text-xs h-8 text-indigo-600 hover:text-indigo-700"
-                              disabled={reviewLoadingId === (result.id || result.quizId)}
-                              onClick={() => void openAnalysis(result)}
-                            >
-                              <Eye className="h-3.5 w-3.5 mr-1" /> {reviewLoadingId === (result.id || result.quizId) ? "Loading…" : "Analysis"}
-                            </Button>
-                          )}
-                          <div className="text-right">
-                            <span className="text-xs text-muted-foreground block">Score</span>
-                            <span className={`font-black text-sm ${score >= 75 ? 'text-green-600' : score >= 50 ? 'text-amber-600' : 'text-rose-600'}`}>
-                              {score}%
-                            </span>
-                          </div>
-                          <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 font-bold border border-amber-500/20 py-1 text-xs">
-                            <Star className="h-3.5 w-3.5 mr-1 fill-amber-500 text-amber-500 shrink-0" />
-                            +{pointsEarned} XP
-                          </Badge>
+          {results.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground bg-muted/30 rounded-2xl border border-dashed border-border">
+              <Trophy className="h-10 w-10 text-muted-foreground/45 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-foreground">No quizzes taken yet</p>
+              <p className="text-xs mt-1">Test your learning by taking your first quiz!</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {results.slice(-15).reverse().map((result, index) => {
+                const quizTitle = result.quizTitle || (result as any).quizzes?.title || "Quiz";
+                const score = result.score || 0;
+                const completedAt = result.completedAt || (result as any).completed_at;
+                const pointsEarned = result.pointsEarned || (result as any).points_earned || 0;
+                const answerList = Array.isArray(result.answers) ? result.answers : [];
+                const totalQuestions = result.totalQuestions || answerList.length || 0;
+                const correctAnswers = result.correctAnswers !== undefined ? result.correctAnswers : Math.round((score / 100) * totalQuestions);
+
+                return (
+                  <div
+                    key={index}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-border/80 bg-card hover:bg-muted/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${score >= 75 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
+                        <CheckCircle2 className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-sm text-foreground line-clamp-2">{quizTitle}</h4>
+                        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-0.5 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{completedAt ? new Date(completedAt).toLocaleDateString("en-IN") : "Unknown"}</span>
+                          <span>•</span>
+                          <span>{correctAnswers}/{totalQuestions} correct</span>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    </div>
+
+                    <div className="flex items-center gap-3 self-end sm:self-center">
+                      {answerList.length > 0 && result.quizId && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-xs min-h-10 text-primary"
+                          disabled={reviewLoadingId === (result.id || result.quizId)}
+                          onClick={() => void openAnalysis(result)}
+                        >
+                          <Eye className="h-3.5 w-3.5 mr-1" /> {reviewLoadingId === (result.id || result.quizId) ? "Loading…" : "Analysis"}
+                        </Button>
+                      )}
+                      <div className="text-right">
+                        <span className="text-[11px] text-muted-foreground block">Score</span>
+                        <span className={`font-black text-sm ${score >= 75 ? 'text-emerald-600 dark:text-emerald-400' : score >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                          {score}%
+                        </span>
+                      </div>
+                      <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/20 py-1 text-xs">
+                        <Star className="h-3.5 w-3.5 mr-1 fill-amber-500 text-amber-500 shrink-0" />
+                        +{pointsEarned} XP
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 

@@ -1325,7 +1325,7 @@ const StudentDashboard = () => {
                 userClass={user?.student_class}
                 onJoinLeague={handleJoinQuizLeague}
               />
-              <QuizPage quizzes={availableQuizzes} results={quizResults} onSelectQuiz={setSelectedQuiz} />
+              <QuizPage quizzes={availableQuizzes} results={quizResults} onSelectQuiz={setSelectedQuiz} loading={!availableQuizzesLoaded} />
             </div>
           )}
 

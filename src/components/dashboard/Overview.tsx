@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { FEATURE_FLAGS } from "@/config/featureFlags";
-import { getAvatarUrl } from "@/lib/utils";
+import { getAvatarUrl, formatCompactNumber } from "@/lib/utils";
 import LevelProgress from "./LevelProgress";
 import LoginStreakCard from "./LoginStreakCard";
 import Recommendations from "./Recommendations";
@@ -433,18 +433,20 @@ export default function Overview({
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch sm:flex sm:items-center">
               {/* Total XP Button */}
               <button
+                type="button"
                 onClick={() => navigate("/points-history")}
-                className="h-[58px] sm:h-[60px] flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group"
-                title="View Points Ledger"
+                className="min-h-[58px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
+                title={`${(user?.points || 0).toLocaleString()} Total XP — View Points Ledger`}
+                aria-label={`${(user?.points || 0).toLocaleString()} Total XP`}
               >
-                <div className="w-8 h-8 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0 group-hover:scale-110 transition-transform">
                   <Zap className="h-4 w-4 fill-amber-300" />
                 </div>
                 <div className="text-left min-w-0">
-                  <p className="text-base sm:text-lg font-black leading-tight text-white truncate">
-                    {(user?.points || 0).toLocaleString()}
+                  <p className="text-base sm:text-lg font-black leading-tight text-white tabular-nums">
+                    {formatCompactNumber(user?.points || 0)}
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/70 whitespace-nowrap">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-white/75 whitespace-nowrap">
                     Total XP
                   </p>
                 </div>
@@ -452,18 +454,20 @@ export default function Overview({
 
               {/* Class Rank Button */}
               <button
+                type="button"
                 onClick={() => setActiveTab("rankings")}
-                className="h-[58px] sm:h-[60px] flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group"
+                className="min-h-[58px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
                 title="View Class Leaderboard"
+                aria-label={`Class Rank #${classRank}`}
               >
-                <div className="w-8 h-8 rounded-xl bg-indigo-400/20 flex items-center justify-center text-indigo-300 shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-400/20 flex items-center justify-center text-indigo-300 shrink-0 group-hover:scale-110 transition-transform">
                   <Trophy className="h-4 w-4" />
                 </div>
                 <div className="text-left min-w-0">
-                  <p className="text-base sm:text-lg font-black leading-tight text-indigo-200 truncate">
+                  <p className="text-base sm:text-lg font-black leading-tight text-indigo-200 tabular-nums">
                     #{classRank}
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/70 whitespace-nowrap">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-white/75 whitespace-nowrap">
                     Class Rank
                   </p>
                 </div>
