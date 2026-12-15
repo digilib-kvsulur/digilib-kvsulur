@@ -563,8 +563,8 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
       {!embedded && (
         <>
           {/* Header */}
-          <header className="sticky top-0 z-[var(--z-nav)] border-b border-border bg-background">
-            <div className="mx-auto flex h-14 min-w-0 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
+          <header className="sticky top-0 z-[var(--z-nav)] h-[var(--header-h)] border-b border-border bg-background">
+            <div className="mx-auto flex h-full min-w-0 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
               <button type="button" className="flex min-h-11 min-w-0 items-center gap-2 text-left" onClick={() => navigate("/dashboard")} aria-label="Back to dashboard">
                 <div className="flex items-center -space-x-2 shrink-0">
                   <div className="relative w-8 h-8 rounded-full bg-slate-50 border border-border flex items-center justify-center overflow-hidden shadow-xs" title="PM SHRI Logo">
