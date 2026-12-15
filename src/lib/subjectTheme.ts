@@ -4,18 +4,18 @@ import {
 } from "lucide-react";
 
 export const SUBJECT_SHORT_NAMES: Record<string, string> = {
-  "Computer Science": "Comp. Sci.",
-  "Informatics Practices": "IP",
-  "Business Studies": "B. Studies",
-  "Political Science": "Pol. Sci.",
-  "Social Science": "Social",
-  "Environmental Studies": "EVS",
-  "Environmental Science": "EVS",
-  "Accountancy": "Accounts",
+  "Computer Science": "Computer Science",
+  "Informatics Practices": "Informatics Practices",
+  "Business Studies": "Business Studies",
+  "Political Science": "Political Science",
+  "Social Science": "Social Science",
+  "Environmental Studies": "Environmental Studies",
+  "Environmental Science": "Environmental Science",
+  Accountancy: "Accountancy",
   "English Language & Literature": "English",
-  "Mathematics Standard": "Maths",
-  "Biotechnology": "Biotech",
-  "Entrepreneurship": "Entrepren.",
+  "Mathematics Standard": "Mathematics",
+  Biotechnology: "Biotechnology",
+  Entrepreneurship: "Entrepreneurship",
 };
 
 export function shortSubjectName(subject: string) {

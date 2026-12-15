@@ -121,6 +121,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   });
   const [readerItem, setReaderItem] = useState<InAppReaderItem | null>(null);
   const activeSubjectRef = useRef<HTMLButtonElement>(null);
+  const activeTabRef = useRef<HTMLButtonElement>(null);
   const { speak, stop, speaking, supported } = useSpeech();
 
   const scrollStudyToTop = (behavior: ScrollBehavior = "smooth") => {
@@ -129,6 +130,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   };
 
   useEffect(() => { activeSubjectRef.current?.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" }); }, [selectedSubject, classFilter]);
+  useEffect(() => { activeTabRef.current?.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" }); }, [tab, selectedChapter]);
   useEffect(() => { setClassFilter(ownClass); }, [ownClass]);
   useEffect(() => {
     let alive = true;
@@ -478,15 +480,21 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     if (!notes.length) return <StudyEmptyState onOpenNcert={openNcert} onAskDoubt={onOpenDoubt ? askDoubt : undefined} onRequestNotes={userId ? requestNotes : undefined} requesting={requestingNotes} />;
     return <div className="space-y-3">{notes.map((r) => {
       const read = readNotes.has(r.id);
-      return <Card key={r.id} className="rounded-xl border-border/70 shadow-none">
+      return <Card key={r.id} className="rounded-2xl border-border/80 shadow-xs">
         <CardContent className="p-4 sm:p-5 space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                <Badge variant="secondary" className="rounded-full">{KIND[r.resource_type] || "Resource"}</Badge>
-                {r.source_label && <Badge variant="outline" className="rounded-full">{r.source_label}</Badge>}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 mb-1.5 min-w-0">
+                <Badge variant="secondary" className="rounded-full shrink-0 whitespace-nowrap text-[11px] font-semibold">
+                  {KIND[r.resource_type] || "Resource"}
+                </Badge>
+                {r.source_label && (
+                  <span className="truncate text-[11px] font-medium text-muted-foreground">
+                    {r.source_label}
+                  </span>
+                )}
               </div>
-              <h3 className="text-base font-semibold leading-6">{fixMojibake(r.title)}</h3>
+              <h3 className="text-base font-semibold leading-6 text-foreground">{fixMojibake(r.title)}</h3>
               {r.description && <p className="text-sm text-muted-foreground mt-1 leading-6">{fixMojibake(r.description)}</p>}
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -498,14 +506,17 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
               <Button type="button" variant="ghost" size="icon" className="h-11 w-11 rounded-xl" aria-label={bookmarks.has(r.id) ? "Remove bookmark" : "Bookmark"} onClick={() => toggleBookmark(r.id)}>{bookmarks.has(r.id) ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}</Button>
             </div>
           </div>
-          {r.markdown_content ? <details className="rounded-lg border bg-muted/20 p-3 group">
-            <summary className="cursor-pointer text-sm font-medium min-h-11 flex items-center">Read notes</summary>
-            <div className="prose prose-sm mt-3 max-w-none overflow-x-auto dark:prose-invert reading-content"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeStudyMarkdown(r.markdown_content)}</ReactMarkdown></div>
+          {r.markdown_content ? <details className="border-t border-border/60 pt-2 group">
+            <summary className="cursor-pointer text-sm font-semibold text-primary min-h-11 flex items-center justify-between gap-2 select-none">
+              <span>Read notes</span>
+              <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="prose prose-sm mt-2 max-w-none overflow-x-auto dark:prose-invert reading-content"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeStudyMarkdown(r.markdown_content)}</ReactMarkdown></div>
           </details> : null}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40">
             <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg px-1 text-sm">
               <input type="checkbox" className="h-5 w-5 accent-primary" checked={read} onChange={() => markRead(r.id)} />
-              <span className={read ? "text-muted-foreground line-through" : ""}>Mark as read</span>
+              <span className={read ? "text-muted-foreground line-through" : "font-medium"}>{read ? "Read" : "Mark as read"}</span>
             </label>
             {r.file_url && <Button size="sm" variant="outline" className="min-h-11 rounded-xl ml-auto" onClick={() => openResourceFile(r.file_url, r.title)}>Open resource <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></Button>}
           </div>
@@ -590,7 +601,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     </div>
   );
 
-  return <TooltipProvider delayDuration={200}><div className="study-v2 mx-auto w-full max-w-[1200px] pb-24">
+  return <TooltipProvider delayDuration={200}><div className="study-v2 mx-auto w-full max-w-[1200px] pb-8">
     {loading ? (
       <div className="p-4 space-y-4" aria-label="Loading chapter" role="status">
         <Skeleton className="h-14 w-full rounded-xl" />
@@ -601,17 +612,16 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     ) : loadError ? (
       <Card className="m-4 rounded-xl"><CardContent className="p-6 text-center"><p role="alert" className="text-sm text-destructive">{loadError}</p><Button className="mt-4 min-h-11 rounded-xl" variant="outline" onClick={() => setReloadKey((k) => k + 1)}>Try again</Button></CardContent></Card>
     ) : selectedChapter && activeChapter && !activeChapterHasMaterials ? (
-      <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
-        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
-          <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-0">
-            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
+      <section aria-label={`${selectedChapter} chapter`} className="min-w-0 pb-6">
+        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 border-b border-border bg-background px-4 sm:-mx-5 sm:px-5 lg:top-0 lg:mx-0 lg:px-0">
+          <div className="flex items-center gap-2 py-2 sm:gap-3">
+            <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="min-w-0 flex-1">
-              <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-full border bg-muted/30 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Class {classFilter}</span>
-                <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/70 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-700/60 dark:text-amber-300"><Clock3 className="h-3 w-3" /> Being prepared</span>
+              <div className="mb-0.5 flex items-center gap-1.5 min-w-0">
+                <span className="inline-flex shrink-0 items-center rounded-full border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Class {classFilter}</span>
+                <span className="truncate inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
               </div>
               <h1 className="truncate text-sm font-bold text-foreground sm:text-base">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
             </div>
@@ -684,73 +694,81 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
         </div>
       </section>
     ) : selectedChapter ? (
-      <section aria-label={`${selectedChapter} chapter`} className="min-w-0 animate-in fade-in slide-in-from-right-2 duration-200">
-        <header className="sticky top-[var(--header-h)] z-[var(--z-sticky)] border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:top-0">
-          <div className="px-3 sm:px-0 py-2.5 flex items-center gap-2 sm:gap-3">
-            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium text-muted-foreground bg-muted/30">Class {classFilter}</span>
-                <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
+      <section aria-label={`${selectedChapter} chapter`} className={`min-w-0 ${onOpenDoubt ? "pb-20 lg:pb-6" : "pb-6"}`}>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
+          {/* Single opaque sticky chapter header + scrollable tab strip: zero ghosting, zero overlap */}
+          <div className="sticky top-[var(--header-h)] z-[var(--z-sticky)] -mx-4 border-b border-border bg-background px-4 sm:-mx-5 sm:px-5 lg:top-0 lg:mx-0 lg:px-0">
+            <header className="flex items-center gap-2 py-2 sm:gap-3">
+              <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Back to chapters" onClick={closeChapter}>
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 mb-0.5 min-w-0">
+                  <span className="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground bg-muted/40">Class {classFilter}</span>
+                  <span className="truncate inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ color: subject.color, backgroundColor: subject.tint, borderColor: `${subject.color}22` }}>{selectedSubject}</span>
+                </div>
+                <h1 className="text-sm sm:text-base font-bold truncate text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
               </div>
-              <h1 className="text-sm sm:text-base font-bold truncate text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h1>
-            </div>
-            <div className="shrink-0 flex items-center gap-2">
-              <Tooltip><TooltipTrigger asChild><span>{progressMenu}</span></TooltipTrigger><TooltipContent className="max-w-[220px] text-xs">Opening a chapter does not mark it complete.</TooltipContent></Tooltip>
+              <div className="shrink-0 flex items-center gap-2">
+                <Tooltip><TooltipTrigger asChild><span>{progressMenu}</span></TooltipTrigger><TooltipContent className="max-w-[220px] text-xs">Opening a chapter does not mark it complete.</TooltipContent></Tooltip>
+              </div>
+            </header>
+
+            <div className="pb-2">
+              <TabsList className="scroll-fade-x h-auto w-full justify-start overflow-x-auto no-scrollbar rounded-xl bg-muted/60 p-1 gap-1">
+                {TAB_DEFS.map(({ value, label, icon: Icon }) => (
+                  <TabsTrigger
+                    key={value}
+                    ref={tab === value ? activeTabRef : undefined}
+                    value={value}
+                    className="min-h-10 rounded-lg px-3 sm:px-4 text-xs sm:text-sm data-[state=active]:shadow-xs data-[state=active]:bg-background shrink-0 whitespace-nowrap"
+                  >
+                    <Icon className="h-4 w-4 mr-1.5 shrink-0" /><span>{label}</span>
+                    <span className="ml-1.5 text-[11px] text-muted-foreground tabular-nums">{counts[value]}</span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
             </div>
           </div>
-        </header>
 
-        <div className="px-3 sm:px-0 pt-4 space-y-4">
-          <Card className="rounded-2xl border-border/70 shadow-none overflow-hidden">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: subject.color }}>
-                    {activeChapter?.chapterNumber ? `Chapter ${activeChapter.chapterNumber}` : "Chapter Topic"}
-                  </p>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h2>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground"><NotebookText className="h-3.5 w-3.5" /> {counts.notes} notes</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground"><Calculator className="h-3.5 w-3.5" /> {counts.formulas} formulas</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground"><CircleHelp className="h-3.5 w-3.5" /> {counts.pyq} PYQs</span>
-                    {heroUpdated && <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground"><Clock3 className="h-3.5 w-3.5" /> Updated {new Date(heroUpdated).toLocaleDateString()}</span>}
+          <div className="space-y-4">
+            <Card className="rounded-2xl border-border/80 shadow-xs overflow-hidden">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: subject.color }}>
+                      {activeChapter?.chapterNumber ? `Chapter ${activeChapter.chapterNumber}` : "Chapter Topic"}
+                    </p>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 text-foreground">{displayChapterTitle(selectedChapter, activeChapter?.chapterNumber)}</h2>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground whitespace-nowrap"><NotebookText className="h-3.5 w-3.5" /> {counts.notes} notes</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground whitespace-nowrap"><Calculator className="h-3.5 w-3.5" /> {counts.formulas} formulas</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground whitespace-nowrap"><CircleHelp className="h-3.5 w-3.5" /> {counts.pyq} PYQs</span>
+                      {heroUpdated && <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground whitespace-nowrap"><Clock3 className="h-3.5 w-3.5" /> Updated {new Date(heroUpdated).toLocaleDateString()}</span>}
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                    {tab !== "ncert" && (
+                      <Button className="min-h-11 rounded-xl font-semibold" onClick={openNcert}><BookOpen className="h-4 w-4 mr-2" />Open NCERT chapter</Button>
+                    )}
+                    {onOpenDoubt && <Button variant={tab === "ncert" ? "default" : "outline"} className="min-h-11 rounded-xl font-semibold" onClick={askDoubt}><Sparkles className="h-4 w-4 mr-2" />Ask AI doubt</Button>}
                   </div>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-                  {tab !== "ncert" && (
-                    <Button className="min-h-11 rounded-xl font-semibold" onClick={openNcert}><BookOpen className="h-4 w-4 mr-2" />Open NCERT chapter</Button>
-                  )}
-                  {onOpenDoubt && <Button variant={tab === "ncert" ? "default" : "outline"} className="min-h-11 rounded-xl font-semibold" onClick={askDoubt}><Sparkles className="h-4 w-4 mr-2" />Ask AI doubt</Button>}
-                </div>
-              </div>
-              {progressError && <p role="status" className="text-sm text-destructive mt-3">{progressError}</p>}
-            </CardContent>
-          </Card>
+                {progressError && <p role="status" className="text-sm text-destructive mt-3">{progressError}</p>}
+              </CardContent>
+            </Card>
 
-          <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="space-y-4">
-            <div className="sticky top-[calc(var(--header-h)+var(--study-tabs-h))] z-[calc(var(--z-sticky)-1)] -mx-3 border-b border-border/60 bg-background/95 px-3 py-2 backdrop-blur lg:top-[57px] lg:mx-0 lg:px-0">
-              <div className="flex flex-col gap-2">
-                <TabsList className="h-auto w-full justify-start overflow-x-auto no-scrollbar rounded-xl bg-muted/50 p-1 gap-1">
-                  {TAB_DEFS.map(({ value, label, icon: Icon }) => (
-                    <TabsTrigger key={value} value={value} className="min-h-10 rounded-lg px-3 sm:px-4 text-xs sm:text-sm data-[state=active]:shadow-none data-[state=active]:bg-background shrink-0">
-                      <Icon className="h-4 w-4 mr-1.5 shrink-0" /><span>{label}</span>
-                      <span className="ml-1.5 text-[11px] text-muted-foreground tabular-nums">{counts[value]}</span>
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-                {chapterResources.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in this chapter" className="pl-9 min-h-10 rounded-xl" aria-label="Search chapter resources" /></div>
-                    <Button type="button" variant={bookmarkedOnly ? "default" : "outline"} size="icon" className="h-10 w-10 rounded-xl shrink-0" aria-label={bookmarkedOnly ? "Show all resources" : "Show bookmarked only"} aria-pressed={bookmarkedOnly} onClick={() => setBookmarkedOnly((v) => !v)}>
-                      {bookmarkedOnly ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                    </Button>
-                  </div>
-                )}
+            {chapterResources.length > 0 && (
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in this chapter" className="pl-9 min-h-11 rounded-xl" aria-label="Search chapter resources" />
+                </div>
+                <Button type="button" variant={bookmarkedOnly ? "default" : "outline"} size="icon" className="h-11 w-11 rounded-xl shrink-0" aria-label={bookmarkedOnly ? "Show all resources" : "Show bookmarked only"} aria-pressed={bookmarkedOnly} onClick={() => setBookmarkedOnly((v) => !v)}>
+                  {bookmarkedOnly ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                </Button>
               </div>
-            </div>
+            )}
 
             <AskAiSelectionLayer
               studentClass={classFilter}
@@ -763,15 +781,28 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
               <TabsContent value="revision" className="mt-0 focus-visible:ring-0">{tabContentRevision()}</TabsContent>
               <TabsContent value="ncert" className="mt-0 focus-visible:ring-0">{tabContentNcert()}</TabsContent>
             </AskAiSelectionLayer>
-          </Tabs>
 
-          <div className="text-[11px] text-muted-foreground pb-2">
-            Reviewed notes, formulas, and PYQs appear here once approved. {activeProgress?.status === "completed" ? "You marked this chapter completed." : "Opening a chapter doesn't mark it complete — update status in the menu above."}
+            <div className="text-xs text-muted-foreground pb-2">
+              Reviewed notes, formulas, and PYQs appear here once approved. {activeProgress?.status === "completed" ? "You marked this chapter completed." : "Opening a chapter doesn't mark it complete — update status in the menu above."}
+            </div>
           </div>
-        </div>
+        </Tabs>
+
+        {onOpenDoubt && (
+          <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom))] left-0 right-0 z-[var(--z-sticky)] border-t border-border bg-background px-4 py-2.5 lg:hidden">
+            <div className="mx-auto flex max-w-6xl items-center gap-2">
+              <Button type="button" variant="outline" className="min-h-11 flex-1 rounded-xl font-semibold text-xs" onClick={openNcert}>
+                <BookOpen className="h-4 w-4 mr-1.5" /> Open NCERT
+              </Button>
+              <Button type="button" className="min-h-11 flex-1 rounded-xl gradient-primary border-0 text-white font-semibold text-xs" onClick={askDoubt}>
+                <Sparkles className="h-4 w-4 mr-1.5" /> Ask AI doubt
+              </Button>
+            </div>
+          </div>
+        )}
       </section>
     ) : (
-      <section aria-label="Study subjects and chapters" className={`study-v2-list animate-in fade-in duration-200 ${continueChapter ? "pb-28 sm:pb-32" : ""}`}>
+      <section aria-label="Study subjects and chapters" className="study-v2-list">
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-card/40">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-sm font-semibold text-muted-foreground">Class chapters</span>
@@ -789,12 +820,12 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
         {selectedSubject && <div className="study-v2-action border border-border/60 bg-muted/40 transition-all duration-200"><div className="min-w-0"><p className="text-sm font-bold text-foreground">Need a hand?</p><p className="mt-0.5 text-xs text-muted-foreground">Ask the AI Doubt Solver</p></div><Button type="button" disabled={!onOpenDoubt} onClick={() => onOpenDoubt?.()} className="h-11 shrink-0 rounded-xl bg-card px-4 text-xs font-bold text-foreground shadow-sm transition-transform hover:bg-card/90 active:scale-[0.97]">Ask a doubt</Button></div>}
 
         {continueChapter && !selectedChapter && (
-          <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+8px)] left-3 right-3 z-[var(--z-fab)] mx-auto flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white/95 p-3 shadow-xl shadow-indigo-950/10 backdrop-blur-md dark:border-indigo-900/70 dark:bg-slate-950/95 sm:bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] sm:left-1/2 sm:right-auto sm:w-[min(760px,calc(100vw-6rem))] sm:-translate-x-1/2 sm:px-4 lg:bottom-5 lg:left-[calc(50%+10.75rem)] lg:w-[min(760px,calc(100vw-27rem))]">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Continue studying · {selectedSubject}</p>
-              <p className="truncate text-sm font-bold text-foreground">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p>
+          <div className="mx-4 mt-3 mb-1 flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-500/10 via-card to-card p-3 shadow-xs dark:border-indigo-900/70 lg:mx-0">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Continue studying · {selectedSubject}</p>
+              <p className="mt-0.5 text-sm font-bold text-foreground line-clamp-2 leading-snug">{displayChapterTitle(continueChapter.title, continueChapter.chapterNumber)}</p>
             </div>
-            <Button size="sm" className="h-10 shrink-0 rounded-xl gradient-primary font-bold text-white shadow-sm transition-transform active:scale-[0.97]" onClick={() => openChapter(continueChapter.title)}>Resume <ChevronRight className="ml-1 h-4 w-4" /></Button>
+            <Button size="sm" className="min-h-11 shrink-0 rounded-xl gradient-primary px-3.5 font-bold text-white shadow-xs transition-transform active:scale-[0.97]" onClick={() => openChapter(continueChapter.title)}>Resume <ChevronRight className="ml-1 h-4 w-4" /></Button>
           </div>
         )}
 

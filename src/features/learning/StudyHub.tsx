@@ -19,15 +19,15 @@ import type { LearningTool } from "./types";
 
 type Tool = "study" | "flashcards" | "mocks" | "mastery" | "coach" | "report" | "offline" | "reading";
 
-const TOOLS: Array<{ value: Tool; label: string; icon: typeof BookOpen }> = [
-  { value: "study", label: "Study", icon: BookOpen },
-  { value: "flashcards", label: "Flashcards", icon: Layers },
-  { value: "mocks", label: "Mock tests", icon: FileText },
-  { value: "mastery", label: "Mastery", icon: Target },
-  { value: "coach", label: "Answer coach", icon: PenLine },
-  { value: "report", label: "Report", icon: BarChart3 },
-  { value: "offline", label: "Offline", icon: Download },
-  { value: "reading", label: "Reading", icon: Accessibility },
+const TOOLS: Array<{ value: Tool; label: string; shortLabel: string; icon: typeof BookOpen }> = [
+  { value: "study", label: "Study", shortLabel: "Study", icon: BookOpen },
+  { value: "flashcards", label: "Flashcards", shortLabel: "Cards", icon: Layers },
+  { value: "mocks", label: "Mock tests", shortLabel: "Mocks", icon: FileText },
+  { value: "mastery", label: "Mastery", shortLabel: "Mastery", icon: Target },
+  { value: "coach", label: "Answer coach", shortLabel: "Coach", icon: PenLine },
+  { value: "report", label: "Report", shortLabel: "Report", icon: BarChart3 },
+  { value: "offline", label: "Offline", shortLabel: "Offline", icon: Download },
+  { value: "reading", label: "Reading", shortLabel: "Reading", icon: Accessibility },
 ];
 
 const TOOL_VALUES = new Set<string>(TOOLS.map((item) => item.value));
@@ -118,99 +118,103 @@ export default function StudyHub({
 
   return (
     <div className="study-hub mx-auto w-full min-w-0 max-w-[1200px] space-y-3">
-      <div className="study-hub-bar rounded-3xl border border-indigo-200/60 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3 shadow-sm backdrop-blur-md dark:border-indigo-400/20">
-        {!chapterOpen && <div className="flex min-w-0 items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-md shadow-indigo-500/20">
-              <GraduationCap className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <h1 className="shrink-0 text-sm font-extrabold tracking-tight text-foreground">Study Hub</h1>
-                <Badge variant="secondary" className="shrink-0 rounded-full px-2 py-0 text-[10px] font-bold">
-                  Class {ownClass}
-                </Badge>
-                {ownClass === "11" && subjectStream?.trim() && (
-                  <span
-                    className="hidden max-w-[220px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:inline-flex"
-                    title={subjectStream.trim()}
-                    aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
-                  >
-                    {subjectStream.trim()}
-                  </span>
-                )}
+      {!(chapterOpen && tool === "study") && (
+        <div className="study-hub-bar rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-600/10 via-fuchsia-500/10 to-cyan-500/10 p-3.5 shadow-xs dark:border-indigo-400/20">
+          <div className="flex min-w-0 items-center justify-between gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-sm">
+                <GraduationCap className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <h1 className="shrink-0 text-sm sm:text-base font-extrabold tracking-tight text-foreground">Study Hub</h1>
+                  <Badge variant="secondary" className="shrink-0 rounded-full px-2 py-0 text-[11px] font-bold">
+                    Class {ownClass}
+                  </Badge>
+                  {ownClass === "11" && subjectStream?.trim() && (
+                    <span
+                      className="hidden max-w-[220px] truncate rounded-full border border-indigo-200/70 bg-white/70 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-slate-900/50 dark:text-indigo-200 sm:inline-flex"
+                      title={subjectStream.trim()}
+                      aria-label={`Selected Class 11 stream: ${subjectStream.trim()}`}
+                    >
+                      {subjectStream.trim()}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
+                  Chapters, notes, formulas &amp; PYQs
+                </p>
               </div>
-              <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground">
-                Chapters, notes, PYQs & a little AI help when you are stuck.
-              </p>
             </div>
-          </div>
-          {onOpenDoubt && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={onOpenDoubt}
-              className="h-9 shrink-0 rounded-xl gradient-primary px-3 text-[11px] font-bold text-white shadow-sm transition-transform hover:opacity-95 active:scale-95 sm:text-xs"
-            >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-              <span className="hidden xs:inline">Ask</span> AI
-            </Button>
-          )}
-        </div>}
-
-        <div
-          ref={toolRailRef}
-          className={`study-tool-rail no-scrollbar grid min-w-0 grid-cols-4 gap-1.5 pb-0.5 sm:flex sm:gap-2 sm:overflow-x-auto ${chapterOpen ? "mt-0" : "mt-3"}`}
-          role="toolbar"
-          aria-label="Study tools"
-        >
-          {TOOLS.map((item) => {
-            const Icon = item.icon;
-            const active = tool === item.value;
-            return (
-              <button
-                key={item.value}
-                ref={active ? activeToolRef : undefined}
+            {onOpenDoubt && (
+              <Button
                 type="button"
-                aria-pressed={active}
-                onClick={() => chooseTool(item.value)}
-                className={`study-tool-btn group inline-flex min-h-[52px] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10.5px] font-semibold leading-[12px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${
-                  active
-                    ? "bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/25"
-                    : "text-muted-foreground hover:bg-white/75 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
-                }`}
+                size="sm"
+                onClick={onOpenDoubt}
+                className="min-h-10 shrink-0 rounded-xl gradient-primary px-3 text-xs font-bold text-white shadow-sm transition-transform hover:opacity-95 active:scale-95"
               >
-                <Icon className={`h-4 w-4 transition-transform duration-200 ${active ? "scale-110" : "group-hover:scale-110"}`} />
-                <span className="line-clamp-2 text-center sm:line-clamp-1">{item.label}</span>
-                {active && <span className="ml-0.5 hidden h-1.5 w-1.5 rounded-full bg-white/80 sm:inline-block" aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {tool === "study" && !chapterOpen && (
-          <div className="relative mt-2.5 border-t border-indigo-200/50 pt-2.5 dark:border-indigo-900/50">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500/80" />
-            <Input
-              value={chapterSearch}
-              onChange={(event) => setChapterSearch(event.target.value)}
-              placeholder="Search chapters"
-              aria-label="Search chapters"
-              className="h-10 rounded-xl border-indigo-200/60 bg-white/75 pl-10 pr-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
-            />
-            {chapterSearch && (
-              <button
-                type="button"
-                onClick={() => setChapterSearch("")}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-indigo-100 hover:text-indigo-700 dark:hover:bg-indigo-900/50"
-              >
-                <X className="h-4 w-4" />
-              </button>
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                Ask AI
+              </Button>
             )}
           </div>
-        )}
-      </div>
+
+          <div
+            ref={toolRailRef}
+            className="study-tool-rail no-scrollbar mt-3 grid min-w-0 grid-cols-4 gap-1.5 pb-0.5 sm:flex sm:gap-2 sm:overflow-x-auto"
+            role="toolbar"
+            aria-label="Study tools"
+          >
+            {TOOLS.map((item) => {
+              const Icon = item.icon;
+              const active = tool === item.value;
+              return (
+                <button
+                  key={item.value}
+                  ref={active ? activeToolRef : undefined}
+                  type="button"
+                  aria-label={item.label}
+                  aria-pressed={active}
+                  onClick={() => chooseTool(item.value)}
+                  className={`study-tool-btn group inline-flex min-h-[48px] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${
+                    active
+                      ? "bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/25"
+                      : "text-muted-foreground hover:bg-white/75 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-indigo-200"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 shrink-0 transition-transform duration-200 ${active ? "scale-110" : "group-hover:scale-110"}`} />
+                  <span className="truncate max-w-full sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline whitespace-nowrap">{item.label}</span>
+                  {active && <span className="ml-0.5 hidden h-1.5 w-1.5 rounded-full bg-white/80 sm:inline-block" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {tool === "study" && (
+            <div className="relative mt-2.5 border-t border-indigo-200/50 pt-2.5 dark:border-indigo-900/50">
+              <Search className="pointer-events-none absolute left-3.5 top-[calc(50%+5px)] h-4 w-4 -translate-y-1/2 text-indigo-500/80" />
+              <Input
+                value={chapterSearch}
+                onChange={(event) => setChapterSearch(event.target.value)}
+                placeholder="Search chapters"
+                aria-label="Search chapters"
+                className="h-11 rounded-xl border-indigo-200/60 bg-white/80 pl-10 pr-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-indigo-400/60 dark:border-indigo-800/60 dark:bg-slate-950/35"
+              />
+              {chapterSearch && (
+                <button
+                  type="button"
+                  onClick={() => setChapterSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-1.5 top-[calc(50%+5px)] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-indigo-100 hover:text-indigo-700 dark:hover:bg-indigo-900/50"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <div key={tool} className="min-w-0 animate-in fade-in slide-in-from-bottom-2 duration-200">
         {tool === "study" && (
