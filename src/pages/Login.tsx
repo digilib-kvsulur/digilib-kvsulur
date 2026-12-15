@@ -558,31 +558,31 @@ const Login = () => {
       </div>
 
       {/* Right Panel - Sign In Form */}
-      <div className="flex-1 flex flex-col justify-center items-center px-4 py-6 sm:px-8 relative min-h-dvh overflow-y-auto select-none bg-slate-50/70 dark:bg-slate-950/80">
-        {/* Subtle decorative radial glow behind form */}
-        <div className="absolute top-1/3 right-1/4 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
+      <div className="flex-1 flex flex-col justify-center items-center px-4 py-4 sm:px-8 sm:py-6 relative min-h-dvh overflow-y-auto select-none bg-background sm:bg-slate-50/70 dark:sm:bg-slate-950/80">
+        {/* Subtle decorative radial glow behind form (desktop/tablet) */}
+        <div className="hidden sm:block absolute top-1/3 right-1/4 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
 
-        <div className="w-full max-w-[440px] space-y-4 my-auto">
-          {/* Mobile Header (Hidden on lg) */}
-          <div className="flex flex-col items-center text-center gap-1.5 lg:hidden mb-1">
-            <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-card border border-border shadow-xs">
-              <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+        <div className="w-full max-w-[440px] space-y-3 sm:space-y-4 my-auto">
+          {/* Compact Mobile Header (Hidden on lg) */}
+          <div className="flex items-center justify-center gap-2.5 lg:hidden">
+            <div className="flex items-center -space-x-1.5 shrink-0">
+              <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-border flex items-center justify-center overflow-hidden shadow-xs">
                 <img src="/logos/pm-shri.png" alt="PM SHRI" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
-              <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+              <div className="h-8 w-8 p-0.5 rounded-xl bg-white border border-border flex items-center justify-center overflow-hidden shadow-xs">
                 <img src="/logos/kv.png" alt="KV" className="h-full w-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
             </div>
-            <div>
-              <h2 className="text-xs font-black text-foreground uppercase tracking-tight">PM SHRI KV AFS SULUR</h2>
-              <p className="text-[10px] text-muted-foreground">Digital Library Management System</p>
+            <div className="text-left min-w-0">
+              <h2 className="text-xs font-black text-foreground uppercase tracking-tight truncate">PM SHRI KV AFS SULUR</h2>
+              <p className="text-[11px] text-muted-foreground truncate">Digital Library Management System</p>
             </div>
           </div>
 
-          {/* Form Card Container */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 xl:p-9 shadow-xl shadow-slate-900/5 dark:shadow-black/20 backdrop-blur-xl">
+          {/* Flat on mobile (no card-inside-card); elevated card on sm+ */}
+          <div className="sm:rounded-3xl sm:border sm:border-border/80 sm:bg-card sm:p-8 xl:p-9 sm:shadow-xl sm:shadow-slate-900/5 dark:sm:shadow-black/20">
             {isPauseActive() && (
-              <div className="mb-4 p-3 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-start gap-2.5">
+              <div className="mb-3 p-3 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-start gap-2.5">
                 <div className="p-1 rounded-lg bg-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5">
                   <Lock className="w-3.5 h-3.5" />
                 </div>
@@ -595,11 +595,11 @@ const Login = () => {
               </div>
             )}
             {!showForgotPassword && (
-              <div className="mb-4 sm:mb-5 space-y-1">
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <div className="mb-3 sm:mb-5 space-y-0.5">
+                <h2 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
                   Sign In
                 </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground">
+                <p className="hidden sm:block text-sm text-muted-foreground">
                   Enter your credentials to access your library dashboard.
                 </p>
               </div>
@@ -657,7 +657,7 @@ const Login = () => {
                   </div>
                 </div>
 
-                <form onSubmit={handleLogin} className="space-y-3">
+                <form onSubmit={handleLogin} noValidate className="space-y-2.5 sm:space-y-3">
                   {authUnavailable && (
                     <Alert className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 rounded-xl py-2 px-3">
                       <AlertCircle className="h-4 w-4 text-amber-500" />
@@ -676,19 +676,31 @@ const Login = () => {
                     <div className="relative">
                       <Input
                         id="identifier"
+                        name="username"
                         type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
                         placeholder="5-digit Admission No. (e.g. 13412)"
                         value={identifier}
                         onChange={(e) => {
                           setIdentifier(e.target.value);
                           if (fieldErrors.identifier) setFieldErrors((prev) => ({ ...prev, identifier: "" }));
                         }}
-                        className={`h-10.5 sm:h-11 rounded-xl bg-background border-border/80 text-sm focus-visible:ring-primary shadow-xs pl-3.5 ${fieldErrors.identifier ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                        onBlur={() => {
+                          if (!identifier.trim()) {
+                            setFieldErrors((prev) => ({ ...prev, identifier: "Enter your admission number, email, or phone." }));
+                          }
+                        }}
+                        aria-invalid={Boolean(fieldErrors.identifier)}
+                        aria-describedby={fieldErrors.identifier ? "identifier-error" : undefined}
+                        className={`h-11 rounded-xl bg-background border-border/80 text-sm focus-visible:ring-primary shadow-xs pl-3.5 ${fieldErrors.identifier ? "border-destructive focus-visible:ring-destructive" : ""}`}
                         required
                       />
                     </div>
                     {fieldErrors.identifier && (
-                      <p className="text-xs text-destructive mt-1 font-medium">{fieldErrors.identifier}</p>
+                      <p id="identifier-error" role="alert" className="text-xs text-destructive mt-1 font-medium">{fieldErrors.identifier}</p>
                     )}
                   </div>
 
@@ -702,7 +714,7 @@ const Login = () => {
                       <button
                         type="button"
                         onClick={() => setShowForgotPassword(true)}
-                        className="text-xs font-semibold text-primary hover:underline"
+                        className="min-h-8 px-1 text-xs font-semibold text-primary hover:underline"
                       >
                         Forgot password?
                       </button>
@@ -710,27 +722,37 @@ const Login = () => {
                     <div className="relative">
                       <Input
                         id="password"
+                        name="password"
                         type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
                         placeholder="Enter your password"
                         value={password}
                         onChange={(e) => {
                           setPassword(e.target.value);
                           if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }));
                         }}
-                        className={`h-10.5 sm:h-11 rounded-xl bg-background border-border/80 pr-10 text-sm focus-visible:ring-primary shadow-xs pl-3.5 ${fieldErrors.password ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                        onBlur={() => {
+                          if (!password) {
+                            setFieldErrors((prev) => ({ ...prev, password: "Enter your password." }));
+                          }
+                        }}
+                        aria-invalid={Boolean(fieldErrors.password)}
+                        aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                        className={`h-11 rounded-xl bg-background border-border/80 pr-12 text-sm focus-visible:ring-primary shadow-xs pl-3.5 ${fieldErrors.password ? "border-destructive focus-visible:ring-destructive" : ""}`}
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+                        className="absolute right-0.5 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground transition-colors"
                         aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-pressed={showPassword}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-xs text-destructive mt-1 font-medium">{fieldErrors.password}</p>
+                      <p id="password-error" role="alert" className="text-xs text-destructive mt-1 font-medium">{fieldErrors.password}</p>
                     )}
                   </div>
 
@@ -779,13 +801,13 @@ const Login = () => {
             )}
 
             {/* Bottom Account Links */}
-            <div className="mt-4 pt-3 border-t border-border/60 text-center space-y-1.5">
+            <div className="mt-3 pt-3 border-t border-border/60 text-center space-y-1">
               <p className="text-xs text-muted-foreground">
                 Don't have an account?{" "}
                 <button
                   type="button"
                   onClick={() => setShowRegistrationNotice(true)}
-                  className="font-bold text-primary hover:underline ml-0.5"
+                  className="font-bold text-primary hover:underline ml-0.5 py-1"
                 >
                   Create Account
                 </button>
@@ -795,7 +817,7 @@ const Login = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => navigate("/")}
-                  className="h-8 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg"
+                  className="min-h-10 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Back to Home
                 </Button>
@@ -807,7 +829,7 @@ const Login = () => {
 
       {/* Student Registration Notice Modal */}
       {showRegistrationNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-labelledby="registration-notice-title">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-labelledby="registration-notice-title" aria-describedby="registration-notice-desc">
           <div className="w-full max-w-md rounded-3xl bg-card border border-border p-6 sm:p-7 text-center shadow-2xl space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-xs">
               <GraduationCap className="h-6 w-6" />
@@ -816,7 +838,7 @@ const Login = () => {
               <h2 id="registration-notice-title" className="text-lg font-black text-foreground">
                 Student Accounts Pre-Created
               </h2>
-              <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              <p id="registration-notice-desc" className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 All student library accounts are already active. Simply log in with your <strong>5-digit admission number</strong> and default password <strong>Welcome@123</strong>.
               </p>
             </div>
