@@ -27,6 +27,8 @@ dist-ssr
 *.sw?
 .vercel
 tmp/r2-copy-manifest-*.json
+# Original launch-video master (too large for git). The web-optimised copy is public/launch-video.mp4
+public/launch-video-master.*
 .env*
 schema.sql
 data.sql
