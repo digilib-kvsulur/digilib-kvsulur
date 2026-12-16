@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Bell, Send, Trash2, Info, AlertTriangle, CheckCircle, Mail, ShieldAlert, UserX, Search, RefreshCw, Eye, Users } from "lucide-react";
+import { Bell, Send, Trash2, Info, AlertTriangle, CheckCircle, Mail, ShieldAlert, UserX, Search, RefreshCw, Eye, Users, Archive } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { purgeOldNotifications } from "@/features/notifications/api";
 import { useToast } from "@/hooks/use-toast";
 
 interface Notification {
@@ -21,6 +22,8 @@ interface Notification {
   is_read: boolean;
   image_url: string | null;
   action_link: string | null;
+  /** Per-user read receipts (aggregate count from PostgREST). */
+  notification_reads?: { count: number }[];
 }
 
 interface Student {
@@ -33,6 +36,11 @@ interface Student {
   community_warn_count?: number;
   is_approved?: boolean;
 }
+
+/** A notification counts as read once at least one recipient read it. */
+const readReceiptCount = (n: Notification) =>
+  n.notification_reads?.[0]?.count ?? (n.is_read ? 1 : 0);
+const isReadBySomeone = (n: Notification) => readReceiptCount(n) > 0;
 
 const NotificationSender = () => {
   const { toast } = useToast();
@@ -56,11 +64,29 @@ const NotificationSender = () => {
   const [historyType, setHistoryType] = useState("all");
   const [historyRead, setHistoryRead] = useState("all");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [purging, setPurging] = useState(false);
+  const [pushStatus, setPushStatus] = useState<{
+    vault_url?: boolean;
+    vault_secret?: boolean;
+    pg_net?: boolean;
+    total_subscriptions?: number;
+    web_subscriptions?: number;
+  } | null>(null);
 
   useEffect(() => {
     loadStudents();
     loadNotifications();
+    loadPushStatus();
   }, []);
+
+  const loadPushStatus = async () => {
+    try {
+      const { data, error } = await supabase.rpc("notification_push_status" as any);
+      if (!error && data) setPushStatus(data as typeof pushStatus);
+    } catch {
+      /* probe is best-effort */
+    }
+  };
 
   const loadStudents = async () => {
     const { data } = await supabase
@@ -77,12 +103,23 @@ const NotificationSender = () => {
 
   const loadNotifications = async () => {
     setHistoryLoading(true);
-    const { data } = await supabase
+    // Read receipts are per user now; fall back to a plain select if the
+    // aggregate embed is unavailable on an older PostgREST.
+    const primary = await supabase
       .from("notifications")
-      .select("*")
+      .select("*, notification_reads(count)" as any)
       .order("created_at", { ascending: false })
       .limit(50);
-    if (data) setNotifications(data as Notification[]);
+    let rows = primary.data as unknown as Notification[] | null;
+    if (primary.error) {
+      const fallback = await supabase
+        .from("notifications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      rows = fallback.data as unknown as Notification[] | null;
+    }
+    if (rows) setNotifications(rows);
     setHistoryLoading(false);
   };
 
@@ -90,9 +127,9 @@ const NotificationSender = () => {
     const q = historyQuery.trim().toLowerCase();
     return (!q || `${n.title} ${n.message}`.toLowerCase().includes(q))
       && (historyType === "all" || n.type === historyType)
-      && (historyRead === "all" || (historyRead === "read" ? n.is_read : !n.is_read));
+      && (historyRead === "all" || (historyRead === "read" ? isReadBySomeone(n) : !isReadBySomeone(n)));
   }), [notifications, historyQuery, historyType, historyRead]);
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const unreadCount = notifications.filter(n => !isReadBySomeone(n)).length;
   const sentTodayCount = notifications.filter(n => Date.now() - new Date(n.created_at).getTime() < 24 * 60 * 60 * 1000).length;
 
   // Suspension & deactivation calculations
@@ -217,6 +254,20 @@ const NotificationSender = () => {
     }
   };
 
+  const handlePurge = async () => {
+    if (!window.confirm("Delete notifications older than 180 days? This cannot be undone.")) return;
+    setPurging(true);
+    try {
+      const removed = await purgeOldNotifications(180);
+      toast({ title: "Old notifications purged", description: `${removed} record(s) removed.` });
+      await loadNotifications();
+    } catch (e: any) {
+      toast({ title: "Purge failed", description: e?.message || "Please try again.", variant: "destructive" });
+    } finally {
+      setPurging(false);
+    }
+  };
+
   const filteredStudents = students.filter(s =>
     `${s.first_name} ${s.last_name} ${s.admission_number}`.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -250,6 +301,33 @@ const NotificationSender = () => {
       <div>
         <h2 className="text-2xl font-bold text-foreground">Notifications &amp; Alerts Panel</h2>
         <p className="text-sm text-muted-foreground">Broadcast notifications or target specific classrooms, individuals, and suspended accounts.</p>
+        {pushStatus && (
+          (() => {
+            const ready = !!(pushStatus.vault_url && pushStatus.vault_secret && pushStatus.pg_net);
+            return (
+              <div
+                className={`mt-3 inline-flex items-start gap-2 rounded-lg border px-3 py-2 text-[11px] leading-relaxed ${
+                  ready
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                    : "border-amber-200 bg-amber-50 text-amber-900"
+                }`}
+              >
+                {ready ? (
+                  <CheckCircle className="h-3.5 w-3.5 mt-0.5 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 shrink-0" />
+                )}
+                <span>
+                  {ready
+                    ? `Device push delivery is configured · ${pushStatus.web_subscriptions ?? 0} web + ${
+                        (pushStatus.total_subscriptions ?? 0) - (pushStatus.web_subscriptions ?? 0)
+                      } mobile subscription(s).`
+                    : "Device push delivery is not configured. Add supabase_url and push_webhook_secret to Supabase Vault so alerts reach closed apps."}
+                </span>
+              </div>
+            );
+          })()
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -439,6 +517,16 @@ const NotificationSender = () => {
               <Bell className="h-5 w-5 text-primary" /> Notification activity
             </CardTitle>
             <CardDescription>Latest 50 records · {sentTodayCount} in the last 24 hours · {unreadCount} unread</CardDescription>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-2 h-7 text-[11px]"
+              onClick={() => void handlePurge()}
+              disabled={purging}
+            >
+              <Archive className="h-3.5 w-3.5 mr-1.5" />
+              {purging ? "Purging…" : "Purge older than 180 days"}
+            </Button>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2 mb-3">
@@ -451,20 +539,23 @@ const NotificationSender = () => {
               {history.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-8">No notifications sent yet.</p>
               )}
-              {history.map(n => (
-                <div key={n.id} className={`p-3.5 rounded-xl border border-border/60 hover:border-border transition-colors flex items-start justify-between gap-3 ${n.is_read ? "bg-muted/20" : "bg-primary/[0.04] border-primary/20"}`}>
+              {history.map(n => {
+                const readBy = readReceiptCount(n);
+                return (
+                <div key={n.id} className={`p-3.5 rounded-xl border border-border/60 hover:border-border transition-colors flex items-start justify-between gap-3 ${readBy > 0 ? "bg-muted/20" : "bg-primary/[0.04] border-primary/20"}`}>
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <div className="mt-0.5 shrink-0">{typeIcon(n.type)}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold text-sm text-foreground truncate">{n.title}</p>
                         <Badge variant="outline" className="text-[10px] capitalize py-0">{n.type}</Badge>
-                        {!n.is_read && <Badge className="text-[10px] py-0">Unread</Badge>}
+                        {readBy === 0 && <Badge className="text-[10px] py-0">Unread</Badge>}
                         {n.target_user_id ? (
                           <Badge variant="secondary" className="text-[10px] py-0">Targeted</Badge>
                         ) : (
                           <Badge className="bg-primary/10 text-primary text-[10px] py-0 border-0">Broadcast</Badge>
                         )}
+                        {readBy > 1 && <Badge variant="outline" className="text-[10px] py-0">Read by {readBy}</Badge>}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{n.message}</p>
                       <span className="text-[10px] text-muted-foreground/80 mt-1 block">
@@ -476,7 +567,8 @@ const NotificationSender = () => {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>

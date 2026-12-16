@@ -161,7 +161,8 @@ const StudentProfile = ({ user, onProfileUpdate }: StudentProfileProps) => {
         try {
           await supabase.from("notifications").insert({
             target_user_id: uid,
-            title: `+${pointsAwarded} XP Earned! ðŸ“¸`,
+            sent_by: uid,
+            title: `+${pointsAwarded} XP Earned! 📸`,
             message: `You earned ${pointsAwarded} points for uploading your profile picture!`,
             type: "points",
           });

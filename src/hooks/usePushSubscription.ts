@@ -107,12 +107,19 @@ export async function subscribeWebPush(userId: string): Promise<boolean> {
  * (Will NOT call requestPermission without user action on web to comply with Android Chrome policies).
  */
 export function usePushSubscription(userId: string | null | undefined) {
-  const subscribed = useRef(false);
-  const registering = useRef(false);
+  // Track which user this device's subscription belongs to so signing in as a
+  // different account re-links the same device instead of silently keeping the
+  // previous owner.
+  const subscribedFor = useRef<string | null>(null);
+  const registeringFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!userId || subscribed.current || registering.current) return;
-    registering.current = true;
+    if (!userId || subscribedFor.current === userId || registeringFor.current === userId) return;
+    registeringFor.current = userId;
+
+    let cancelled = false;
+    type ListenerHandle = { remove: () => Promise<void> };
+    const listenerHandles: ListenerHandle[] = [];
 
     // --- CASE A: Native Platform (Capacitor APK/iOS) ---
     if (Capacitor.isNativePlatform()) {
@@ -137,37 +144,45 @@ export function usePushSubscription(userId: string | null | undefined) {
             console.warn('Could not create notification channel:', channelErr);
           }
 
-          PushNotifications.addListener('registration', async (token) => {
-            const { error } = await supabase.from('push_subscriptions').upsert(
-              {
-                user_id: userId,
-                subscription_key: `capacitor:${token.value}`,
-                subscription_object: { type: 'capacitor', token: token.value } as unknown as Json,
-              },
-              { onConflict: 'subscription_key' }
-            );
+          listenerHandles.push(
+            await PushNotifications.addListener('registration', async (token) => {
+              const { error } = await supabase.from('push_subscriptions').upsert(
+                {
+                  user_id: userId,
+                  subscription_key: `capacitor:${token.value}`,
+                  subscription_object: { type: 'capacitor', token: token.value } as unknown as Json,
+                },
+                { onConflict: 'subscription_key' }
+              );
 
-            if (error) {
-              console.warn('Failed to save native FCM token:', error.message);
-            } else {
-              subscribed.current = true;
-            }
-          });
+              if (error) {
+                console.warn('Failed to save native FCM token:', error.message);
+              } else {
+                subscribedFor.current = userId;
+              }
+            })
+          );
 
-          PushNotifications.addListener('pushNotificationReceived', (notification) => {
-            console.log('Push notification received in foreground:', notification);
-          });
+          listenerHandles.push(
+            await PushNotifications.addListener('pushNotificationReceived', (notification) => {
+              console.log('Push notification received in foreground:', notification);
+            })
+          );
 
-          PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-            const data = action.notification?.data;
-            if (data?.url) {
-              window.location.href = data.url;
-            }
-          });
+          listenerHandles.push(
+            await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+              const data = action.notification?.data;
+              if (data?.url) {
+                window.location.href = data.url as string;
+              }
+            })
+          );
 
-          PushNotifications.addListener('registrationError', (err) => {
-            console.error('Capacitor push registration error:', err);
-          });
+          listenerHandles.push(
+            await PushNotifications.addListener('registrationError', (err) => {
+              console.error('Capacitor push registration error:', err);
+            })
+          );
 
           // Attach listeners before register: some Android builds emit the token
           // immediately and the previous ordering could lose the only callback.
@@ -177,55 +192,73 @@ export function usePushSubscription(userId: string | null | undefined) {
         }
       };
 
-      registerNative().finally(() => { registering.current = false; });
-      return;
+      registerNative().finally(() => {
+        if (registeringFor.current === userId) registeringFor.current = null;
+      });
+
+      return () => {
+        cancelled = true;
+        listenerHandles.forEach((handle) => {
+          void handle.remove().catch(() => {});
+        });
+      };
     }
 
     // --- CASE B: Web Browser (PWA/Website) ---
     const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-    if (!VAPID_PUBLIC_KEY || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { registering.current = false; return; }
+    if (!VAPID_PUBLIC_KEY || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      registeringFor.current = null;
+      return;
+    }
 
     // Only auto-subscribe if the user has ALREADY granted permission previously
-    if (Notification.permission === 'granted') {
-      const syncGrantedSubscription = async () => {
-        try {
-          await navigator.serviceWorker.register('/sw.js');
-          const registration = await navigator.serviceWorker.ready;
-          const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-          const appServerKey = expectedKey as BufferSource;
+    if (Notification.permission !== 'granted') {
+      registeringFor.current = null;
+      return;
+    }
 
-          let subscription = await registration.pushManager.getSubscription();
-          if (subscription && !sameApplicationServerKey(subscription, expectedKey)) {
-            await subscription.unsubscribe();
-            subscription = null;
-          }
-          if (!subscription) {
-            subscription = await registration.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: appServerKey,
-            });
-          }
+    const syncGrantedSubscription = async () => {
+      try {
+        await navigator.serviceWorker.register('/sw.js');
+        const registration = await navigator.serviceWorker.ready;
+        const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+        const appServerKey = expectedKey as BufferSource;
 
-          if (subscription) {
-            const { error } = await supabase.from('push_subscriptions').upsert(
-              {
-                user_id: userId,
-                subscription_key: subscription.endpoint,
-                subscription_object: subscription.toJSON() as unknown as Json,
-              },
-              { onConflict: 'subscription_key' }
-            );
-            if (error) throw error;
-            subscribed.current = true;
-          }
-        } catch (err) {
-          console.warn('Push subscription background sync failed:', err);
-        } finally {
-          registering.current = false;
+        let subscription = await registration.pushManager.getSubscription();
+        if (subscription && !sameApplicationServerKey(subscription, expectedKey)) {
+          await subscription.unsubscribe();
+          subscription = null;
         }
-      };
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: appServerKey,
+          });
+        }
 
-      syncGrantedSubscription();
-    } else registering.current = false;
+        if (subscription && !cancelled) {
+          const { error } = await supabase.from('push_subscriptions').upsert(
+            {
+              user_id: userId,
+              subscription_key: subscription.endpoint,
+              subscription_object: subscription.toJSON() as unknown as Json,
+            },
+            { onConflict: 'subscription_key' }
+          );
+          if (error) throw error;
+          subscribedFor.current = userId;
+        }
+      } catch (err) {
+        console.warn('Push subscription background sync failed:', err);
+      } finally {
+        if (registeringFor.current === userId) registeringFor.current = null;
+      }
+    };
+
+    void syncGrantedSubscription();
+
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 }

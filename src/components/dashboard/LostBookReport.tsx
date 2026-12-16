@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyAdmins } from "@/features/notifications/api";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,6 @@ export default function LostBookReport({ userId }: Props) {
     if (!confirm(`Report "${issue.books?.title}" as lost? Replacement cost ₹300 may apply.`)) return;
     setBusy(issue.id);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
       const cost = 300;
       const { error } = await supabase.from("lost_book_reports").insert({
         user_id: userId,
@@ -39,13 +39,17 @@ export default function LostBookReport({ userId }: Props) {
         replacement_cost: cost,
       });
       if (error) throw error;
-      await supabase.from("notifications").insert({
-        target_user_id: null,
-        sent_by: user!.id,
-        title: "Lost book report",
-        message: `${userId} reported "${issue.books?.title}" as lost (₹${cost}).`,
-        type: "warning",
-      });
+      // Notify librarians only — a broadcast would leak the report to every
+      // student, and members can no longer insert broadcast rows.
+      try {
+        await notifyAdmins(
+          "Lost book report",
+          `"${issue.books?.title || "Unknown"}" has been reported as lost (replacement ₹${cost}).`,
+          "warning"
+        );
+      } catch (notifyErr) {
+        console.warn("Could not notify librarians about lost book:", notifyErr);
+      }
       toast({ title: "Report submitted", description: "The librarian has been notified." });
       load();
     } catch (e: any) {

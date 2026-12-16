@@ -69,7 +69,11 @@ serve(async (req) => {
             title: notification.title,
             body: notification.message,
             icon: notification.image_url || '/pwa-192x192.png',
-            data: { url: notification.action_link || '/' },
+            badge: '/pwa-192x192.png',
+            // Reuse the notification id as the OS tag so the in-app realtime
+            // fallback and this push replace each other instead of stacking.
+            tag: `notif-${notification.id}`,
+            data: { url: notification.action_link || '/', notificationId: notification.id },
         })
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
