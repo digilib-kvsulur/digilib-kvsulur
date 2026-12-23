@@ -116,10 +116,10 @@ export default function DailyMissionsCard({
 
   return (
     <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-      <CardHeader className="p-4 pb-3">
+      <CardHeader className="p-4 sm:p-5 pb-3 sm:pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-sm sm:text-[15px] font-bold tracking-tight text-foreground">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold tracking-tight text-foreground">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
                 <Target className="h-4 w-4" />
               </span>
@@ -128,7 +128,7 @@ export default function DailyMissionsCard({
                 <ShieldCheck className="h-3 w-3" /> Verified
               </span>
             </CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Complete 3 actions today for the +{status.chest_xp} XP chest.
             </p>
           </div>
@@ -156,13 +156,13 @@ export default function DailyMissionsCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col gap-2 p-4 pt-0">
+      <CardContent className="flex flex-1 flex-col gap-2 p-4 sm:p-5 pt-0 sm:pt-0 max-sm:gap-1">
         {status.missions.map((mission) => {
           const isBusy = busyKey === mission.key;
           return (
             <div
               key={mission.key}
-              className={`flex items-center gap-3 rounded-xl border p-2.5 transition-colors ${
+              className={`flex items-center gap-3 rounded-xl border p-3 transition-colors max-sm:rounded-none max-sm:border-x-0 max-sm:border-t-0 max-sm:bg-transparent max-sm:px-0 ${
                 mission.claimed
                   ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30"
                   : mission.verified
@@ -189,10 +189,10 @@ export default function DailyMissionsCard({
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-foreground leading-snug">
+                <p className="text-sm font-semibold text-foreground leading-snug">
                   {mission.title}
                 </p>
-                <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   {mission.claimed
                     ? `Claimed · +${mission.xp} XP`
                     : mission.verified
@@ -212,7 +212,7 @@ export default function DailyMissionsCard({
                     size="sm"
                     disabled={busyKey !== null}
                     onClick={() => void handleClaim(mission.key)}
-                    className="h-7 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] px-2.5"
+                    className="h-9 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] px-2.5"
                   >
                     {isBusy ? (
                       <RefreshCw className="h-3 w-3 animate-spin" />
@@ -226,7 +226,7 @@ export default function DailyMissionsCard({
                     size="sm"
                     variant="outline"
                     onClick={() => goToMission(mission.key)}
-                    className="h-7 rounded-lg text-[11px] font-semibold px-2.5"
+                    className="h-9 rounded-lg text-xs font-semibold px-3"
                   >
                     Go
                   </Button>
@@ -238,7 +238,7 @@ export default function DailyMissionsCard({
 
         {/* Mystery Chest Bonus Row */}
         <div
-          className={`mt-auto flex items-center justify-between gap-2.5 rounded-xl border p-2.5 ${
+          className={`mt-auto flex items-center justify-between gap-2.5 rounded-xl border p-3 ${
             status.chest_claimed
               ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30"
               : status.chest_ready
@@ -259,7 +259,7 @@ export default function DailyMissionsCard({
               <Gift className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-foreground">Bonus Chest</p>
+              <p className="text-sm font-bold text-foreground">Bonus Chest</p>
               <p className="text-[11px] text-muted-foreground truncate">
                 {status.chest_claimed
                   ? "Opened today"

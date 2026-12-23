@@ -389,44 +389,8 @@ export default function Overview({
   );
 
   return (
-    <div className="space-y-4 sm:space-y-5 w-full max-w-full pb-6">
+    <div className="space-y-4 sm:space-y-6 w-full min-w-0 max-w-full pb-6">
       {/* 1. URGENT NOTIFICATIONS BAR (Fines) */}
-      {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
-      {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
-        <div
-          onClick={() => setActiveTab("passport")}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
-              <ShoppingBag className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-bold text-foreground">XP Perk Shop is Live</p>
-                <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
-                  New
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                Redeem XP for Streak Freezes, avatar rings, title tags & colored leaderboard names.
-              </p>
-            </div>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              setActiveTab("passport");
-            }}
-            className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
-          >
-            Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
-          </Button>
-        </div>
-      )}
-
       {pendingFines > 0 && (
         <div
           onClick={() => setActiveTab("issued")}
@@ -457,35 +421,18 @@ export default function Overview({
       )}
 
       {/* 2. CLEAN SOLID HERO CARD */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-4 text-white shadow-sm sm:p-5">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-3.5 text-white shadow-sm sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5">
           {/* Left: Avatar + Identity + Status */}
           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
             {/* Student Avatar */}
             <div className="relative shrink-0">
-              <div className={`w-13 h-13 sm:w-15 sm:h-15 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center ${getFrameClass(user?.active_frame) || "ring-2 ring-slate-700"}`}>
-                {user?.avatar_url ? (
-                  <img
-                    src={getAvatarUrl(user.avatar_url)}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = "none";
-                      const parent = e.currentTarget.parentElement;
-                      if (parent && !parent.querySelector(".fallback-char")) {
-                        const span = document.createElement("span");
-                        span.className = "text-xl font-black text-white fallback-char";
-                        span.textContent = fullName[0] || "S";
-                        parent.appendChild(span);
-                      }
-                    }}
-                  />
-                ) : (
-                  <span className="text-xl font-black text-slate-200">
-                    {fullName[0] || "S"}
-                  </span>
-                )}
-              </div>
+              <Avatar className={`h-14 w-14 rounded-xl bg-slate-800 sm:h-16 sm:w-16 ${getFrameClass(user?.active_frame) || "ring-2 ring-slate-700"}`}>
+                {user?.avatar_url && <AvatarImage src={getAvatarUrl(user.avatar_url)} alt="Profile" className="h-full w-full object-cover" />}
+                <AvatarFallback className="rounded-xl bg-slate-800 text-xl font-black text-slate-200">
+                  {fullName[0] || "S"}
+                </AvatarFallback>
+              </Avatar>
               <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>
 
@@ -495,7 +442,7 @@ export default function Overview({
                 <TimeIcon className="h-3.5 w-3.5" />
                 <span>{greeting}</span>
               </div>
-              <h1 className={`font-extrabold tracking-tight leading-tight whitespace-nowrap text-[clamp(0.95rem,4.3vw,1.65rem)] overflow-hidden text-ellipsis ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
+              <h1 className={`font-extrabold tracking-tight leading-tight break-words text-lg sm:text-2xl ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
                 {fullName}
               </h1>
               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
@@ -529,7 +476,7 @@ export default function Overview({
               <button
                 type="button"
                 onClick={() => navigate("/points-history")}
-                className="min-h-[58px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
+                className="min-h-[48px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
                 title={`${(user?.points || 0).toLocaleString()} Total XP — View Points Ledger`}
                 aria-label={`${(user?.points || 0).toLocaleString()} Total XP`}
               >
@@ -550,7 +497,7 @@ export default function Overview({
               <button
                 type="button"
                 onClick={() => setActiveTab("rankings")}
-                className="min-h-[58px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
+                className="min-h-[48px] sm:h-[60px] flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xs group min-w-0"
                 title="View Class Leaderboard"
                 aria-label={`Class Rank #${classRank}`}
               >
@@ -571,7 +518,7 @@ export default function Overview({
             {/* Quick Browse Catalog Button */}
             <Button
               onClick={() => setActiveTab("catalog")}
-              className="w-full sm:w-auto h-[50px] sm:h-[60px] px-5 rounded-2xl font-extrabold bg-white text-slate-900 hover:bg-slate-100 shadow-lg border-2 border-white gap-2 transition-all active:scale-95"
+              className="w-full sm:w-auto h-10 sm:h-[60px] px-4 sm:px-5 rounded-xl sm:rounded-2xl font-bold bg-white text-slate-900 hover:bg-slate-100 gap-2 transition-colors"
             >
               <Compass className="h-5 w-5 text-indigo-600 shrink-0" />
               <span className="text-sm font-bold text-slate-900">Explore Books</span>
@@ -582,8 +529,8 @@ export default function Overview({
       </div>
 
       {/* 3. MOBILE HERO COMPANION (FULL-WIDTH COMPACT STREAK + LEVEL) */}
-      <div className="block lg:hidden space-y-2.5">
-        <div className="grid grid-cols-1 gap-2.5">
+      <div className="block lg:hidden">
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border/70 bg-card divide-y divide-border/60 [&>div]:rounded-none [&>div]:border-0 [&>div]:shadow-none">
           {streakData && !streakData.loading ? (
             <LoginStreakCard
               currentStreak={streakData.currentStreak}
@@ -599,13 +546,6 @@ export default function Overview({
 
       {/* Key metrics sit right after the streak/level pair on mobile */}
       {keyMetrics}
-
-      {/* Invite Classmates Box (mobile) */}
-      {FEATURE_FLAGS.communityAndFriendsChat && (
-        <div className="block lg:hidden">
-          <InviteCard />
-        </div>
-      )}
 
       {user?.id && (
         <StudentReadingAssignments userId={user.id} studentClass={user.student_class} />
@@ -720,12 +660,12 @@ export default function Overview({
       )}
 
       {/* 8. BALANCED 2-COLUMN DESKTOP LAYOUT (AND POLISHED LOWER MOBILE FLOW) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
         {/* MAIN COLUMN (8 cols on desktop) */}
-        <div className="lg:col-span-8 space-y-6 min-w-0">
+        <div className="lg:col-span-8 space-y-4 sm:space-y-6 min-w-0">
           {/* Tier 1 Student Engagement: Daily Missions + Guess the Book (equal height) */}
           {user?.id && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
               <DailyMissionsCard
                 userId={user.id}
                 onPointsClaimed={checkAuth}
@@ -777,6 +717,43 @@ export default function Overview({
             </div>
           )}
 
+          {/* Secondary updates follow the daily tasks and shortcuts. */}
+          {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
+          {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
+            <div
+              onClick={() => setActiveTab("passport")}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
+                  <ShoppingBag className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold text-foreground">XP Perk Shop is Live</p>
+                    <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                      New
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                    Redeem XP for Streak Freezes, avatar rings, title tags & colored leaderboard names.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveTab("passport");
+                }}
+                className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
+              >
+                Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
+
           {/* Class Competitions (if enrolled) */}
           {user?.student_class && <ClassCompetitions userClass={user.student_class} />}
 
@@ -786,6 +763,13 @@ export default function Overview({
               <Recommendations userId={user.id} studentClass={user.student_class} />
             </div>
           )}
+          {/* Invite Classmates Box (mobile) */}
+          {FEATURE_FLAGS.communityAndFriendsChat && (
+            <div className="block lg:hidden">
+              <InviteCard />
+            </div>
+          )}
+
         </div>
 
         {/* SIDEBAR COLUMN (4 cols on desktop; on desktop it sits right next to the hero & main content) */}

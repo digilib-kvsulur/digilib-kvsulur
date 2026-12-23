@@ -208,8 +208,8 @@ export default function Recommendations({ userId, studentClass }: { userId: stri
 
       {/* Personalized recommendations */}
       {personalizedBooks.length > 0 && (
-        <Card className="border border-border/70 rounded-3xl overflow-hidden bg-card/70 backdrop-blur-md shadow-sm">
-          <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between">
+        <Card className="border border-border/70 rounded-2xl overflow-hidden bg-card shadow-xs">
+          <CardHeader className="p-4 sm:p-5 pb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="text-sm sm:text-base font-black flex items-center gap-2 text-foreground tracking-tight">
                 <div className="w-6 h-6 rounded-lg bg-amber-500/15 flex items-center justify-center text-amber-500 shadow-2xs">
@@ -218,7 +218,7 @@ export default function Recommendations({ userId, studentClass }: { userId: stri
                 <span>Personalized "Next Read" Suggestions</span>
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                AI & collaborative recommendation engine based on your reading velocity, class trends & favorites
+                Based on your reading, class trends and favorites
               </CardDescription>
             </div>
             <Button
@@ -249,7 +249,7 @@ export default function Recommendations({ userId, studentClass }: { userId: stri
                   <div
                     key={b.id}
                     onClick={() => navigate(`/book/${b.id}`)}
-                    className="p-3.5 sm:p-4 rounded-2xl border border-border/60 bg-card hover:bg-muted/40 hover:border-primary/40 flex flex-col justify-between hover:shadow-md transition-all duration-150 cursor-pointer group active:scale-[0.98]"
+                    className="p-3 sm:p-4 rounded-xl border border-border/60 bg-card hover:bg-muted/40 hover:border-primary/40 flex flex-col justify-between hover:shadow-md transition-all duration-150 cursor-pointer group active:scale-[0.98]"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start gap-2.5">
