@@ -18,6 +18,7 @@ import NotificationEmailDialog from "@/components/auth/NotificationEmailDialog";
 import { TurnstileCaptcha } from "@/components/auth/TurnstileCaptcha";
 import { LinkGoogleAccountModal } from "@/components/auth/LinkGoogleAccountModal";
 import { getAvatarUrl } from "@/lib/utils";
+import { needsGmailEmailUpdate } from "@/lib/emailValidation";
 import { isPauseActive } from "@/config/pauseConfig";
 import { fetchCatalogTitleCount } from "@/lib/libraryStats";
 
@@ -50,7 +51,7 @@ const Login = () => {
   const [activeUsersCount, setActiveUsersCount] = useState<number | null>(null);
   const [catalogTitleCount, setCatalogTitleCount] = useState<number | null>(null);
   const [fieldErrors, setFieldErrors] = useState({ identifier: "", password: "" });
-  const [pendingNotificationEmail, setPendingNotificationEmail] = useState<{ id: string; email?: string | null; role?: string } | null>(null);
+  const [pendingNotificationEmail, setPendingNotificationEmail] = useState<{ id: string; email?: string | null; role?: string; forceGmailMigration?: boolean } | null>(null);
   const [authUnavailable, setAuthUnavailable] = useState(false);
   const [unlinkedGoogleSession, setUnlinkedGoogleSession] = useState<{ email: string; id: string } | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -80,6 +81,17 @@ const Login = () => {
           try {
             localStorage.setItem("dlms_user_profile", JSON.stringify(profile));
           } catch {}
+
+          const mustChangeEmail = needsGmailEmailUpdate(profile, session.user.email);
+          if (!profile?.needs_profile_update && (mustChangeEmail || !profile?.notification_email_confirmed_at)) {
+            setPendingNotificationEmail({
+              id: session.user.id,
+              email: profile?.notification_email || profile?.email || session.user.email,
+              role: profile?.role,
+              forceGmailMigration: mustChangeEmail,
+            });
+            return;
+          }
 
           if (profile.role === "admin") {
             navigate("/admin-dashboard", { replace: true });
@@ -392,8 +404,14 @@ const Login = () => {
         }
       };
       toast({ title: "Login Successful", description: "Welcome back!" });
-      if (!profile?.needs_profile_update && !profile?.notification_email_confirmed_at) {
-        setPendingNotificationEmail({ id: data.user.id, email: profile?.notification_email || profile?.email, role: profile?.role });
+      const mustChangeEmail = needsGmailEmailUpdate(profile, data.user.email);
+      if (!profile?.needs_profile_update && (mustChangeEmail || !profile?.notification_email_confirmed_at)) {
+        setPendingNotificationEmail({
+          id: data.user.id,
+          email: profile?.notification_email || profile?.email || data.user.email,
+          role: profile?.role,
+          forceGmailMigration: mustChangeEmail,
+        });
       } else {
         setTimeout(continueToDashboard, 100);
       }
@@ -868,6 +886,7 @@ const Login = () => {
           open
           userId={pendingNotificationEmail.id}
           currentEmail={pendingNotificationEmail.email}
+          forceGmailMigration={pendingNotificationEmail.forceGmailMigration}
           onComplete={() => {
             const role = pendingNotificationEmail.role;
             setPendingNotificationEmail(null);

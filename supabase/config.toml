@@ -38,6 +38,14 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+[functions.send-password-reset]
+enabled = true
+verify_jwt = false
+
+[functions.verify-password-reset-otp]
+enabled = true
+verify_jwt = false
+
 [auth]
 site_url = "https://dlms.kvsulur.in"
 additional_redirect_urls = ["https://dlms.kvsulur.in/**", "http://localhost:5173/**", "http://localhost:3000/**"]

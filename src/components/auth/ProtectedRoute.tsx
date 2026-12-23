@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { loadingManager } from "@/lib/loadingManager";
 import { clearStoredAuthSession } from "@/lib/authCleanup";
+import { needsGmailEmailUpdate } from "@/lib/emailValidation";
+import NotificationEmailDialog from "@/components/auth/NotificationEmailDialog";
 
 type Profile = Tables<"profiles">;
 type AllowedRole = "admin" | "teacher" | "student";
@@ -143,7 +145,31 @@ const ProtectedRoute = ({ children, allowedRoles, requireApproval = true }: Prot
   if (redirectTo) return <Navigate to={redirectTo} replace />;
   if (!profile) return <Navigate to="/login" replace />;
 
-  return <>{children}</>;
+  const mustUpdateToGmail = !profile.needs_profile_update && needsGmailEmailUpdate(profile);
+
+  return (
+    <>
+      {children}
+      {mustUpdateToGmail && (
+        <NotificationEmailDialog
+          open
+          userId={profile.id}
+          currentEmail={profile.notification_email || profile.email}
+          forceGmailMigration
+          onComplete={(updatedEmail) => {
+            if (!updatedEmail) return;
+            const nextProfile = {
+              ...profile,
+              email: updatedEmail,
+              notification_email: updatedEmail,
+              notification_email_confirmed_at: new Date().toISOString(),
+            };
+            setProfile(nextProfile);
+          }}
+        />
+      )}
+    </>
+  );
 };
 
 export default ProtectedRoute;

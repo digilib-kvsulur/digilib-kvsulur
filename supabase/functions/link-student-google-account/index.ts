@@ -147,13 +147,21 @@ Deno.serve(async (req) => {
       );
     }
 
+    const isPlaceholderEmail = (email = "") =>
+      /@(kvschool\.in|kvsulur\.com|kvschennairo\.in|kvsulur\.in|internal|dummy|example\.com)$/i.test(email.trim());
+
     // Update public.profiles
+    const nextNotificationEmail =
+      studentProfile.notification_email && !isPlaceholderEmail(studentProfile.notification_email)
+        ? studentProfile.notification_email
+        : googleEmail;
+
     const { error: updateProfileErr } = await admin
       .from("profiles")
       .update({
         email: googleEmail,
         google_email: googleEmail,
-        notification_email: studentProfile.notification_email || googleEmail,
+        notification_email: nextNotificationEmail,
         is_approved: true,
         updated_at: new Date().toISOString(),
       })

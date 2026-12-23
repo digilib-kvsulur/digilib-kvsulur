@@ -113,7 +113,7 @@ export default function ProfilePasswordResetCard({ userEmail, googleEmail }: Pro
       if (error) throw error;
 
       toast({
-        title: "Password Updated Successfully! ðŸ”",
+        title: "Password Updated Successfully!",
         description: "Your new password has been saved. Please use it on your next login.",
       });
 
@@ -144,13 +144,13 @@ export default function ProfilePasswordResetCard({ userEmail, googleEmail }: Pro
     try {
       const redirectUrl = `${window.location.origin}/reset-password`;
       const { error } = await supabase.functions.invoke("send-password-reset", {
-        body: { redirectTo: redirectUrl },
+        body: { redirectTo: redirectUrl, mode: "both" },
       });
       if (error) throw error;
 
       toast({
-        title: "Reset Link Sent! âœ‰ï¸",
-        description: `We've sent a password reset link to ${userEmail}.`,
+        title: "Reset Code & Link Sent!",
+        description: `We've sent a 6-digit OTP code and reset link to ${userEmail}.`,
       });
     } catch (err: any) {
       const message = await supabaseFunctionErrorMessage(err, "Could not send reset email.");
