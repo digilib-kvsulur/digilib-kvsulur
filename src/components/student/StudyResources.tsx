@@ -32,6 +32,11 @@ import { fixMojibake, normalizeStudyMarkdown } from "@/lib/studyText";
 import { useSpeech } from "@/features/learning/useSpeech";
 import { toast } from "sonner";
 import { subjectMatchesStream } from "@/lib/subjectStream";
+import {
+  ALLOWED_SUBJECTS_6_10,
+  canonicalizeSubject6to10,
+  isClass6to10,
+} from "@/lib/classSubjects";
 
 type Resource = { id: string; title: string; description: string | null; subject: string | null; student_class: string | null; chapter_title: string | null; resource_type: string; academic_session: string; exam_year: number | null; marks: number | null; source_label: string | null; source_url: string | null; markdown_content: string | null; file_url: string; file_type: string | null; updated_at?: string | null; created_at?: string | null; review_status?: string | null };
 type NcertChapter = { id: string; subject: string; book_name: string; chapter_number: number | null; chapter_title: string; file_url: string };
@@ -196,14 +201,25 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     return () => { alive = false; };
   }, [classFilter, userId, reloadKey]);
 
+  const isMiddleOrSecondary = isClass6to10(classFilter);
   const streamFilterActive = classFilter === "11" && Boolean(subjectStream?.trim());
-  const subjects = useMemo(() => Array.from(new Set([
-    ...ncertChapters.filter((chapter) => !streamFilterActive || subjectMatchesStream(chapter.subject, subjectStream)).map((chapter) => normalizeSubject(chapter.subject)),
-    ...resources.filter((resource) => !streamFilterActive || subjectMatchesStream(resource.subject, subjectStream)).map((resource) => resource.subject ? normalizeSubject(resource.subject) : "General"),
-  ])).filter(Boolean).sort((a, b) => {
-    const latestFor = (subject: string) => Object.values(chapterProgress).filter((row) => row.subject.toLowerCase() === subject.toLowerCase()).reduce((latest, row) => Math.max(latest, new Date(row.updated_at).getTime()), 0);
-    return latestFor(b) - latestFor(a) || a.localeCompare(b);
-  }), [ncertChapters, resources, chapterProgress, streamFilterActive, subjectStream]);
+  const mapSubject = (raw: string | null | undefined): string | null => {
+    if (isMiddleOrSecondary) return canonicalizeSubject6to10(raw);
+    return raw ? normalizeSubject(raw) : "General";
+  };
+
+  const subjects = useMemo(() => {
+    if (isMiddleOrSecondary) {
+      return [...ALLOWED_SUBJECTS_6_10];
+    }
+    return Array.from(new Set([
+      ...ncertChapters.filter((chapter) => !streamFilterActive || subjectMatchesStream(chapter.subject, subjectStream)).map((chapter) => normalizeSubject(chapter.subject)),
+      ...resources.filter((resource) => !streamFilterActive || subjectMatchesStream(resource.subject, subjectStream)).map((resource) => resource.subject ? normalizeSubject(resource.subject) : "General"),
+    ])).filter(Boolean).sort((a, b) => {
+      const latestFor = (subject: string) => Object.values(chapterProgress).filter((row) => row.subject.toLowerCase() === subject.toLowerCase()).reduce((latest, row) => Math.max(latest, new Date(row.updated_at).getTime()), 0);
+      return latestFor(b) - latestFor(a) || a.localeCompare(b);
+    });
+  }, [ncertChapters, resources, chapterProgress, streamFilterActive, subjectStream, isMiddleOrSecondary]);
 
   useEffect(() => {
     if (loading || initialChapter || !subjects.length) return;
@@ -220,7 +236,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       return resolved ? `num:${resolved}` : `title:${normalizeChapter(title)}`;
     };
 
-    ncertChapters.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject).toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
+    ncertChapters.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && mapSubject(item.subject)?.toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const resolved = resolveChapterNumber(selectedSubject, item.chapter_title, item.chapter_number);
       const key = keyFor(item.chapter_title, item.chapter_number);
       const chapter = byNumberOrTitle.get(key) || { title: item.chapter_title, chapterNumber: resolved, resources: [] };
@@ -230,7 +246,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
       byNumberOrTitle.set(key, chapter);
     });
 
-    resources.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && normalizeSubject(item.subject || "General").toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
+    resources.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && mapSubject(item.subject || "General")?.toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const title = item.chapter_title?.trim() || "General Resources";
       const resolved = resolveChapterNumber(selectedSubject, title, null);
       const key = keyFor(title, resolved);
@@ -252,10 +268,10 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const selectedSubjectResources = useMemo(
     () => resources.filter((resource) =>
       (!streamFilterActive || subjectMatchesStream(resource.subject, subjectStream)) &&
-      normalizeSubject(resource.subject || "General").toLowerCase() === selectedSubject.toLowerCase() &&
+      mapSubject(resource.subject || "General")?.toLowerCase() === selectedSubject.toLowerCase() &&
       resource.resource_type !== "textbook",
     ),
-    [resources, selectedSubject, streamFilterActive, subjectStream],
+    [resources, selectedSubject, streamFilterActive, subjectStream, isMiddleOrSecondary],
   );
   const selectedSubjectHasMaterials = selectedSubjectResources.length > 0;
   const completedChapterCount = chapters.filter(

@@ -1,5 +1,5 @@
 import {
-  Atom, BookOpen, Briefcase, Calculator, Code2, Dna, Earth, FlaskConical,
+  Atom, BookOpen, BrainCircuit, Briefcase, Calculator, Code2, Dna, Earth, FlaskConical,
   Landmark, Languages, Leaf, Scale, ScrollText, type LucideIcon,
 } from "lucide-react";
 
@@ -8,7 +8,10 @@ export const SUBJECT_SHORT_NAMES: Record<string, string> = {
   "Informatics Practices": "Informatics Practices",
   "Business Studies": "Business Studies",
   "Political Science": "Political Science",
-  "Social Science": "Social Science",
+  "Social Science": "SST",
+  AI: "AI",
+  "Artificial Intelligence": "AI",
+  Mathematics: "Maths",
   "Environmental Studies": "Environmental Studies",
   "Environmental Science": "Environmental Science",
   Accountancy: "Accountancy",
@@ -52,6 +55,8 @@ const THEMES: Record<string, SubjectTheme> = {
   Biotechnology: { icon: Dna, bg: "bg-[var(--subject-biology)]", fg: "text-emerald-900", ring: "ring-emerald-400", token: "var(--subject-biology)", color: "#059669", tint: "#d1fae5" },
   Entrepreneurship: { icon: Briefcase, bg: "bg-[var(--subject-bst)]", fg: "text-violet-900", ring: "ring-violet-400", token: "var(--subject-bst)", color: "#7c3aed", tint: "#ede9fe" },
   "Computer Science": { icon: Code2, bg: "bg-[var(--subject-cs)]", fg: "text-slate-900", ring: "ring-slate-400", token: "var(--subject-cs)", color: "#475569", tint: "#f1f5f9" },
+  AI: { icon: BrainCircuit, bg: "bg-indigo-100", fg: "text-indigo-900", ring: "ring-indigo-400", token: "#e0e7ff", color: "#4f46e5", tint: "#eef2ff" },
+  "Artificial Intelligence": { icon: BrainCircuit, bg: "bg-indigo-100", fg: "text-indigo-900", ring: "ring-indigo-400", token: "#e0e7ff", color: "#4f46e5", tint: "#eef2ff" },
   "Informatics Practices": { icon: Code2, bg: "bg-[var(--subject-cs)]", fg: "text-slate-900", ring: "ring-slate-400", token: "var(--subject-cs)", color: "#475569", tint: "#f1f5f9" },
   English: { icon: Languages, bg: "bg-[var(--subject-english)]", fg: "text-rose-900", ring: "ring-rose-400", token: "var(--subject-english)", color: "#e11d48", tint: "#ffe4e6" },
   Hindi: { icon: Languages, bg: "bg-[var(--subject-hindi)]", fg: "text-orange-900", ring: "ring-orange-400", token: "var(--subject-hindi)", color: "#ea580c", tint: "#ffedd5" },
