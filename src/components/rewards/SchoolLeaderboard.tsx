@@ -6,6 +6,7 @@ import { Crown, Medal, Award, Trophy, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { getAvatarUrl } from "@/lib/utils";
+import { getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
 
 interface SchoolLeaderboardEntry {
   id: string;
@@ -16,6 +17,9 @@ interface SchoolLeaderboardEntry {
   points: number;
   rank: number;
   avatar_url?: string;
+  active_frame?: string | null;
+  active_title?: string | null;
+  active_name_style?: string | null;
 }
 
 interface SchoolLeaderboardProps {
@@ -73,6 +77,28 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
         const fullName = `${student.first_name || ""} ${student.last_name || ""}`.trim() || student.first_name || "Student";
         ranked.push({ ...student, full_name: fullName, points: pts, rank: currentRank });
       });
+
+      // Fetch equipped XP Shop cosmetics (rings, title tags, name colors) in one batch RPC
+      if (ranked.length > 0) {
+        try {
+          const { data: cosmetics } = await (supabase as any).rpc("get_profiles_cosmetics", {
+            p_user_ids: ranked.map((r) => r.id),
+          });
+          if (Array.isArray(cosmetics) && cosmetics.length > 0) {
+            const byId = new Map(cosmetics.map((c: any) => [c.id, c]));
+            for (const entry of ranked) {
+              const c: any = byId.get(entry.id);
+              if (c) {
+                entry.active_frame = c.active_frame;
+                entry.active_title = c.active_title;
+                entry.active_name_style = c.active_name_style;
+              }
+            }
+          }
+        } catch {
+          // Gracefully ignore if cosmetics RPC not yet available
+        }
+      }
       setEntries(ranked);
 
       const totalStudents = ranked.length;
@@ -154,62 +180,84 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
       {/* Top 3 podium */}
       {topThree.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {topThree.map((entry) => (
-            <div
-              key={entry.id}
-              onClick={() => onEntryClick?.(entry.id)}
-              className={`relative p-4 rounded-xl border bg-gradient-to-b transition-all hover:shadow-md ${getRankBg(entry.rank)} ${
-                entry.id === currentUserId ? 'ring-2 ring-primary' : ''
-              } ${onEntryClick ? 'cursor-pointer' : ''}`}
-            >
-              <div className="text-center">
-                <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
-                <Avatar className="h-12 w-12 mx-auto mb-2">
-                  {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
-                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
-                    {entry.first_name.charAt(0)}
-                  </AvatarFallback>
-                </Avatar>
-                <h4 className="break-words text-sm font-semibold text-foreground">{entry.full_name}</h4>
-                <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>
-                <p className="text-xl font-bold text-primary mt-2">{entry.points}</p>
-                <p className="text-[11px] text-muted-foreground">points</p>
-                {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[11px]">You</Badge>}
+          {topThree.map((entry) => {
+            const titleMeta = getTitleMeta(entry.active_title);
+            const nameStyle = getNameStyleClass(entry.active_name_style);
+            const frameClass = getFrameClass(entry.active_frame);
+            return (
+              <div
+                key={entry.id}
+                onClick={() => onEntryClick?.(entry.id)}
+                className={`relative p-4 rounded-xl border bg-gradient-to-b transition-all hover:shadow-md ${getRankBg(entry.rank)} ${
+                  entry.id === currentUserId ? 'ring-2 ring-primary' : ''
+                } ${onEntryClick ? 'cursor-pointer' : ''}`}
+              >
+                <div className="text-center">
+                  <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
+                  <Avatar className={`h-12 w-12 mx-auto mb-2 ${frameClass}`}>
+                    {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                      {entry.first_name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <h4 className={`break-words text-sm font-semibold ${nameStyle || "text-foreground"}`}>{entry.full_name}</h4>
+                  {titleMeta && (
+                    <div className="mt-1 flex justify-center">
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${titleMeta.className}`}>
+                        {titleMeta.label}
+                      </span>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-1">Class {entry.student_class}</p>
+                  <p className="text-xl font-bold text-primary mt-1.5 tabular-nums">{entry.points.toLocaleString()}</p>
+                  <p className="text-[11px] text-muted-foreground">points</p>
+                  {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[11px]">You</Badge>}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       {/* Others */}
       {others.length > 0 && (
         <div className="rounded-xl border border-border/50 overflow-hidden divide-y divide-border/30">
-          {others.map((entry) => (
-            <div
-              key={entry.id}
-              onClick={() => onEntryClick?.(entry.id)}
-              className={`flex items-center gap-3 px-4 py-3 transition-all hover:bg-muted/30 ${
-                entry.id === currentUserId ? 'bg-primary/5 border-l-2 border-l-primary' : ''
-              } ${onEntryClick ? 'cursor-pointer' : ''}`}
-            >
-              <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
-              <Avatar className="h-8 w-8 shrink-0">
-                {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
-                <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-medium text-foreground truncate">{entry.full_name}</span>
-                  {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
+          {others.map((entry) => {
+            const titleMeta = getTitleMeta(entry.active_title);
+            const nameStyle = getNameStyleClass(entry.active_name_style);
+            const frameClass = getFrameClass(entry.active_frame);
+            return (
+              <div
+                key={entry.id}
+                onClick={() => onEntryClick?.(entry.id)}
+                className={`flex items-center gap-3 px-3 sm:px-4 py-3 transition-all hover:bg-muted/30 ${
+                  entry.id === currentUserId ? 'bg-primary/5 border-l-2 border-l-primary' : ''
+                } ${onEntryClick ? 'cursor-pointer' : ''}`}
+              >
+                <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
+                <Avatar className={`h-9 w-9 shrink-0 ${frameClass}`}>
+                  {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                  <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`text-sm font-medium truncate ${nameStyle || "text-foreground"}`}>{entry.full_name}</span>
+                    {titleMeta && (
+                      <span className={`inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-bold leading-4 ${titleMeta.className}`}>
+                        {titleMeta.label}
+                      </span>
+                    )}
+                    {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="text-sm font-bold text-primary">{entry.points.toLocaleString()}</span>
+                  <p className="text-[10px] text-muted-foreground">pts</p>
+                </div>
               </div>
-              <div className="text-right shrink-0">
-                <span className="text-sm font-bold text-primary">{entry.points}</span>
-                <p className="text-[10px] text-muted-foreground">pts</p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

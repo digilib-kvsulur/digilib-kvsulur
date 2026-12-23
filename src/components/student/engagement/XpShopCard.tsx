@@ -4,11 +4,26 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Award, CheckCircle2, Shield, ShoppingBag, Sparkles, Snowflake } from "lucide-react";
+import {
+  getFrameClass,
+  getNameStyleClass,
+  getTitleMeta,
+} from "@/lib/cosmetics";
+import {
+  Award,
+  CheckCircle2,
+  Palette,
+  Shield,
+  ShoppingBag,
+  Sparkles,
+  Snowflake,
+} from "lucide-react";
+
+type CategoryFilter = "all" | "perk" | "frame" | "title" | "name_style";
 
 interface ShopItem {
   key: string;
-  category: "perk" | "frame" | "title";
+  category: "perk" | "frame" | "title" | "name_style";
   name: string;
   description: string;
   cost_xp: number;
@@ -21,8 +36,17 @@ interface ShopState {
   streak_freezes: number;
   active_frame: string | null;
   active_title: string | null;
+  active_name_style: string | null;
   items: ShopItem[];
 }
+
+const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "perk", label: "Perks" },
+  { id: "frame", label: "Rings" },
+  { id: "title", label: "Title Tags" },
+  { id: "name_style", label: "Name Colors" },
+];
 
 export default function XpShopCard({
   userId,
@@ -35,6 +59,7 @@ export default function XpShopCard({
   const [state, setState] = useState<ShopState | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [filter, setFilter] = useState<CategoryFilter>("all");
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -69,8 +94,8 @@ export default function XpShopCard({
         return;
       }
       toast({
-        title: `Unlocked: ${item.name}`,
-        description: `Spent ${item.cost_xp} XP.`,
+        title: `Unlocked: ${item.name}!`,
+        description: `Spent ${Number(item.cost_xp).toLocaleString()} XP. Visible on the leaderboard!`,
       });
       await load();
       onBalanceChanged?.();
@@ -85,7 +110,7 @@ export default function XpShopCard({
     }
   };
 
-  const handleEquip = async (item: ShopItem) => {
+  const handleToggleEquip = async (item: ShopItem) => {
     if (busyKey) return;
     setBusyKey(item.key);
     try {
@@ -95,18 +120,21 @@ export default function XpShopCard({
       if (error) throw error;
       if (!data?.ok) {
         toast({
-          title: "Could not equip",
+          title: "Could not update",
           description: data?.error || "Please try again.",
           variant: "destructive",
         });
         return;
       }
-      toast({ title: `Equipped: ${item.name}` });
+      toast({
+        title: item.equipped ? `Unequipped ${item.name}` : `Equipped ${item.name}!`,
+        description: item.equipped ? undefined : "Now showing on the leaderboard.",
+      });
       await load();
       onBalanceChanged?.();
     } catch (err: any) {
       toast({
-        title: "Could not equip",
+        title: "Could not update",
         description: err?.message || "Please try again.",
         variant: "destructive",
       });
@@ -117,9 +145,13 @@ export default function XpShopCard({
 
   if (loading || !state) return null;
 
+  const visibleItems = state.items.filter(
+    (item) => filter === "all" || item.category === filter
+  );
+
   return (
     <Card className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
-      <CardHeader className="p-4 sm:p-5 pb-3">
+      <CardHeader className="p-4 sm:p-5 pb-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <CardTitle className="flex items-center gap-2 text-sm sm:text-base font-black tracking-tight text-foreground">
@@ -129,10 +161,10 @@ export default function XpShopCard({
               <span>XP Perk Shop</span>
             </CardTitle>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Spend earned XP on Streak Freezes, avatar frames & titles. Non-refundable.
+              Equipped rings, title tags & name colors show live on the Leaderboard!
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="text-[11px] font-bold gap-1">
               <Snowflake className="h-3 w-3 text-sky-500" />
               {state.streak_freezes}/2 Freezes
@@ -142,50 +174,100 @@ export default function XpShopCard({
             </Badge>
           </div>
         </div>
+
+        {/* Category Filter Chips */}
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setFilter(cat.id)}
+              className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors border ${
+                filter === cat.id
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted/40 text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-4 pt-0 sm:p-5 sm:pt-0">
-        {state.items.map((item) => {
+      <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-4 pt-0 sm:p-5 sm:pt-0">
+        {visibleItems.map((item) => {
           const isMaxFreeze = item.key === "streak_freeze" && state.streak_freezes >= 2;
           const canAfford = state.points >= item.cost_xp;
+          const titleMeta = item.category === "title" ? getTitleMeta(item.key) : null;
+          const nameStyle = item.category === "name_style" ? getNameStyleClass(item.key) : "";
+          const frameClass = item.category === "frame" ? getFrameClass(item.key) : "";
           const Icon =
             item.category === "perk"
               ? Shield
               : item.category === "frame"
               ? Sparkles
+              : item.category === "name_style"
+              ? Palette
               : Award;
+
           return (
             <div
               key={item.key}
-              className="flex flex-col justify-between gap-2.5 rounded-2xl border border-border/60 bg-muted/20 p-3"
+              className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
+                item.equipped
+                  ? "border-emerald-500/40 bg-emerald-500/5"
+                  : "border-border/60 bg-muted/20"
+              }`}
             >
-              <div className="flex items-start gap-2.5">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-background border border-border/60 text-primary">
-                  <Icon className="h-4 w-4" />
+              <div className="space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <div
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-background border border-border/60 text-primary ${frameClass}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-xs font-bold truncate ${nameStyle || "text-foreground"}`}>
+                      {item.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">{item.name}</p>
-                  <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                    {item.description}
-                  </p>
-                </div>
+
+                {/* Live Leaderboard Preview */}
+                {titleMeta && (
+                  <div className="pt-0.5">
+                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${titleMeta.className}`}>
+                      Preview: {titleMeta.label}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/40">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40">
                 <span className="text-[11px] font-black tabular-nums text-amber-600 dark:text-amber-400">
-                  {item.owned ? "Owned" : `${item.cost_xp} XP`}
+                  {item.owned ? "Owned" : `${Number(item.cost_xp).toLocaleString()} XP`}
                 </span>
                 {item.equipped ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-bold">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busyKey !== null}
+                    onClick={() => void handleToggleEquip(item)}
+                    className="h-7 rounded-lg text-[11px] font-bold px-2.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                  >
                     <CheckCircle2 className="mr-1 h-3 w-3" /> Equipped
-                  </Badge>
+                  </Button>
                 ) : item.owned ? (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     disabled={busyKey !== null}
-                    onClick={() => void handleEquip(item)}
+                    onClick={() => void handleToggleEquip(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5"
                   >
                     Equip

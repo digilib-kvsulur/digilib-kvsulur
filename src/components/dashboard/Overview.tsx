@@ -21,6 +21,7 @@ import StudentReadingAssignments from "@/components/student/StudentReadingAssign
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
 import DailyMissionsCard from "@/components/student/engagement/DailyMissionsCard";
 import GuessTheBookCard from "@/components/student/engagement/GuessTheBookCard";
+import { getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
@@ -416,6 +417,42 @@ export default function Overview({
   return (
     <div className="space-y-4 sm:space-y-5 w-full max-w-full pb-6">
       {/* 1. URGENT NOTIFICATIONS BAR (Fines) */}
+      {/* Temporary XP Shop Launch Banner (blue-emerald theme, auto-hides after 2027-01-06) */}
+      {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
+        <div
+          onClick={() => setActiveTab("passport")}
+          className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-emerald-500/15 hover:from-sky-500/20 hover:to-emerald-500/20 p-3.5 sm:p-4 transition-all duration-200 cursor-pointer shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white shadow-sm">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-black text-foreground">NEW · XP Perk Shop is Live!</p>
+                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-bold">
+                  Limited Launch
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                Spend your XP on Streak Freezes, avatar rings, title tags & colored names — all shown live on the Leaderboard!
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveTab("passport");
+            }}
+            className="h-9 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:opacity-95 text-white font-bold text-xs px-4 shrink-0 self-start sm:self-center shadow-sm"
+          >
+            Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
+          </Button>
+        </div>
+      )}
+
       {pendingFines > 0 && (
         <div
           onClick={() => setActiveTab("issued")}
@@ -456,7 +493,7 @@ export default function Overview({
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
             {/* Student Avatar with online status */}
             <div className="relative shrink-0">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ring-2 ring-indigo-400/30 overflow-hidden bg-slate-800 flex items-center justify-center shadow-md">
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-slate-800 flex items-center justify-center shadow-md ${getFrameClass(user?.active_frame) || "ring-2 ring-indigo-400/30"}`}>
                 {user?.avatar_url ? (
                   <img
                     src={getAvatarUrl(user.avatar_url)}
@@ -491,9 +528,17 @@ export default function Overview({
                 <TimeIcon className="h-3.5 w-3.5" />
                 <span>{greeting}</span>
               </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white line-clamp-2 break-words">
+              <h1 className={`text-xl sm:text-2xl lg:text-3xl font-black tracking-tight line-clamp-2 break-words ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
                 {fullName}
               </h1>
+              {(() => {
+                const titleMeta = getTitleMeta(user?.active_title);
+                return titleMeta ? (
+                  <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${titleMeta.className}`}>
+                    {titleMeta.label}
+                  </span>
+                ) : null;
+              })()}
               <div className="flex items-center gap-2 flex-wrap pt-0.5">
                 {user?.student_class && (
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-white border border-white/15">
