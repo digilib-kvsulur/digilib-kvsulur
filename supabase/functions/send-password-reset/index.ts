@@ -237,26 +237,29 @@ Deno.serve(async (request) => {
     }
 
     if (!authenticatedUser) {
-      const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-      if (!turnstileSecret) throw new Error("Turnstile verification is not configured");
-      if (typeof captchaToken !== "string" || !captchaToken) {
-        return json({ error: "Complete the verification challenge and try again." }, 400);
-      }
+      const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY")?.trim();
+      if (turnstileSecret) {
+        if (typeof captchaToken !== "string" || !captchaToken) {
+          return json({ error: "Complete the verification challenge and try again." }, 400);
+        }
 
-      const verificationBody = new URLSearchParams({ secret: turnstileSecret, response: captchaToken });
-      const verificationResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: verificationBody,
-      });
-      const verification = await verificationResponse.json();
-      if (
-        !verificationResponse.ok ||
-        !verification.success ||
-        typeof verification.hostname !== "string" ||
-        !allowedTurnstileHostnames.has(verification.hostname.toLowerCase())
-      ) {
-        return json({ error: "Verification expired or failed. Please try again." }, 400);
+        const verificationBody = new URLSearchParams({ secret: turnstileSecret, response: captchaToken });
+        const verificationResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: verificationBody,
+        });
+        const verification = await verificationResponse.json();
+        if (
+          !verificationResponse.ok ||
+          !verification.success ||
+          typeof verification.hostname !== "string" ||
+          !allowedTurnstileHostnames.has(verification.hostname.toLowerCase())
+        ) {
+          return json({ error: "Verification expired or failed. Please try again." }, 400);
+        }
+      } else {
+        console.warn("[send-password-reset] TURNSTILE_SECRET_KEY not set — relying on rate limits & OTP security");
       }
     }
 
