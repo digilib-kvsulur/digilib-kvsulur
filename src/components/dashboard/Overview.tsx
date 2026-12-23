@@ -528,6 +528,42 @@ export default function Overview({
         </div>
       </div>
 
+      {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
+      {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
+        <div
+          onClick={() => setActiveTab("passport")}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
+              <ShoppingBag className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-bold text-foreground">XP Perk Shop is Live</p>
+                <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                  New
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                Redeem XP for Streak Freezes, avatar rings, title tags & colored leaderboard names.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveTab("passport");
+            }}
+            className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
+          >
+            Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
+          </Button>
+        </div>
+      )}
+
       {/* 3. MOBILE HERO COMPANION (FULL-WIDTH COMPACT STREAK + LEVEL) */}
       <div className="block lg:hidden">
         <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border/70 bg-card divide-y divide-border/60 [&>div]:rounded-none [&>div]:border-0 [&>div]:shadow-none">
@@ -714,43 +750,6 @@ export default function Overview({
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
               </button>
-            </div>
-          )}
-
-          {/* Secondary updates follow the daily tasks and shortcuts. */}
-          {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
-          {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
-            <div
-              onClick={() => setActiveTab("passport")}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
-                  <ShoppingBag className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-foreground">XP Perk Shop is Live</p>
-                    <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
-                      New
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                    Redeem XP for Streak Freezes, avatar rings, title tags & colored leaderboard names.
-                  </p>
-                </div>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveTab("passport");
-                }}
-                className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
-              >
-                Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
-              </Button>
             </div>
           )}
 
