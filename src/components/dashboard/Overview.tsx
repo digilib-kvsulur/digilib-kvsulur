@@ -22,6 +22,9 @@ import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/S
 import DailyMissionsCard from "@/components/student/engagement/DailyMissionsCard";
 import HouseWarsCard from "@/components/student/engagement/HouseWarsCard";
 import GuessTheBookCard from "@/components/student/engagement/GuessTheBookCard";
+import ReadingPassportCard from "@/components/student/engagement/ReadingPassportCard";
+import ReadingDuelsCard from "@/components/student/engagement/ReadingDuelsCard";
+import XpShopCard from "@/components/student/engagement/XpShopCard";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
@@ -830,6 +833,15 @@ export default function Overview({
 
           {/* Inter-House Reading & XP Wars (Classes 6–10 only) */}
           {user?.id && <HouseWarsCard userId={user.id} />}
+
+          {/* Monthly Reading Passport & 7-Day Verified Reading Duels */}
+          {user?.id && (
+            <div className="space-y-4">
+              <ReadingPassportCard userId={user.id} onPointsClaimed={checkAuth} />
+              <ReadingDuelsCard userId={user.id} />
+              <XpShopCard userId={user.id} onBalanceChanged={checkAuth} />
+            </div>
+          )}
 
           {/* Class Competitions (if enrolled) */}
           {user?.student_class && <ClassCompetitions userClass={user.student_class} />}

@@ -15,6 +15,7 @@ import {
 import { fetchBookByQuery, generateSmartBookDescription, FetchedBookDetails } from "@/lib/bookApi";
 import { fetchPointsPerReview } from "@/lib/librarySettings";
 import { BookFetchPicker } from "@/components/admin/BookFetchPicker";
+import { ReviewReactionsBar } from "@/components/student/engagement/ReviewReactionsBar";
 
 interface Review {
   id: string;
@@ -615,6 +616,7 @@ export default function BookDetails() {
                             <span className="text-[10px] text-slate-400 font-medium ml-auto">{new Date(r.created_at).toLocaleDateString()}</span>
                           </div>
                           {r.review_text && <p className="text-sm text-slate-600 leading-relaxed">{r.review_text}</p>}
+                          <ReviewReactionsBar reviewId={r.id} authorId={r.user_id} currentUserId={userId} />
                         </div>
                       </div>
                     );
