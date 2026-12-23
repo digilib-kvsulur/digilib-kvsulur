@@ -19,6 +19,9 @@ import { VacationOverviewBanner } from "@/features/vacation";
 import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
+import DailyMissionsCard from "@/components/student/engagement/DailyMissionsCard";
+import HouseWarsCard from "@/components/student/engagement/HouseWarsCard";
+import GuessTheBookCard from "@/components/student/engagement/GuessTheBookCard";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
@@ -809,6 +812,24 @@ export default function Overview({
               </div>
             </CardContent>
           </Card>
+
+          {/* Tier 1 Student Engagement: Daily Missions + Guess the Book */}
+          {user?.id && (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+              <DailyMissionsCard
+                userId={user.id}
+                onPointsClaimed={checkAuth}
+                onNavigateTab={setActiveTab}
+              />
+              <GuessTheBookCard
+                userId={user.id}
+                onPointsClaimed={checkAuth}
+              />
+            </div>
+          )}
+
+          {/* Inter-House Reading & XP Wars (Classes 6–10 only) */}
+          {user?.id && <HouseWarsCard userId={user.id} />}
 
           {/* Class Competitions (if enrolled) */}
           {user?.student_class && <ClassCompetitions userClass={user.student_class} />}
