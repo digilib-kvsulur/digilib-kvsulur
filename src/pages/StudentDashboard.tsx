@@ -12,7 +12,8 @@ import {
   BookOpen, LogOut, Target, User, BookPlus, Home, Brain,
   Flame, Medal, Search, ChevronRight, ChevronDown, Star, Calendar, TrendingUp, Menu, X,
   StickyNote, Users, GraduationCap, FileText, Bookmark, BookmarkCheck, CalendarDays, Award, Crown,
-  LifeBuoy, AlertTriangle, Newspaper, BookCheck, BookMarked, Timer, Gamepad2, Zap, MessageSquare, Compass, Sparkles, Bug, Palette, Sun, UserPlus, Copy
+  LifeBuoy, AlertTriangle, Newspaper, BookCheck, BookMarked, Timer, Gamepad2, Zap, MessageSquare, Compass, Sparkles, Bug, Palette, Sun, UserPlus, Copy,
+  Shield, ShoppingBag, Swords, Map as MapIcon
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { clearStoredAuthSession } from "@/lib/authCleanup";
@@ -90,8 +91,14 @@ const SkillsLab = lazy(() => import("@/features/learning/SkillsLab"));
 const CareerHub = lazy(() => import("@/features/learning/CareerHub"));
 const StudyDoubtSolver = lazy(() => import("@/components/student/StudyDoubtSolver"));
 const Catalog = lazy(() => import("@/pages/Catalog"));
+const DailyMissionsCard = lazy(() => import("@/components/student/engagement/DailyMissionsCard"));
+const GuessTheBookCard = lazy(() => import("@/components/student/engagement/GuessTheBookCard"));
+const HouseWarsCard = lazy(() => import("@/components/student/engagement/HouseWarsCard"));
+const ReadingDuelsCard = lazy(() => import("@/components/student/engagement/ReadingDuelsCard"));
+const ReadingPassportCard = lazy(() => import("@/components/student/engagement/ReadingPassportCard"));
+const XpShopCard = lazy(() => import("@/components/student/engagement/XpShopCard"));
 
-type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
+type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "quests" | "houses" | "passport" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -481,6 +488,9 @@ const StudentDashboard = () => {
     {
       title: "Rewards",
       items: [
+        { id: "quests" as Tab, label: "Daily Quests", icon: Target },
+        { id: "houses" as Tab, label: "House Wars & Duels", icon: Shield },
+        { id: "passport" as Tab, label: "Passport & XP Shop", icon: ShoppingBag },
         { id: "quizzes" as Tab, label: "Quizzes", icon: Brain },
         ...(hasEventWinnerRelease ? [{ id: "event-results" as Tab, label: "Event Awards", icon: Award }] : []),
         ...(hasRotationalRelease ? [{ id: "rotational-results" as Tab, label: "Monthly Honours", icon: Crown }] : []),
@@ -492,7 +502,7 @@ const StudentDashboard = () => {
           { id: "invite" as Tab, label: "Invite Friends (+250 XP)", icon: UserPlus },
         ] : []),
         { id: "vacation" as Tab, label: "Vacation Campaign", icon: Sun },
-        ...(bountyVisible ? [{ id: "bounty" as Tab, label: "Bug Bounty", icon: Target }] : []),
+        ...(bountyVisible ? [{ id: "bounty" as Tab, label: "Bug Bounty", icon: Bug }] : []),
         ...(uiReformVisible ? [{ id: "ui-reform" as Tab, label: "UI Reform Challenge", icon: Palette }] : []),
         { id: "events" as Tab, label: "Events", icon: CalendarDays },
       ],
@@ -1355,6 +1365,71 @@ const StudentDashboard = () => {
               />
               <QuizPage quizzes={availableQuizzes} results={quizResults} onSelectQuiz={setSelectedQuiz} loading={!availableQuizzesLoaded} />
             </div>
+          )}
+
+          {/* Daily Quests Tab */}
+          {activeTab === "quests" && user?.id && (
+            <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading Daily Quests…</div>}>
+              <div className="space-y-5">
+                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-amber-500/10 via-fuchsia-500/10 to-indigo-500/10 p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    <Target className="h-4 w-4" /> Daily Habits
+                  </div>
+                  <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">Daily Quests</h2>
+                  <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
+                    Complete verified library actions and solve today's book clue to earn bonus XP every day.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                  <DailyMissionsCard
+                    userId={user.id}
+                    onPointsClaimed={checkAuth}
+                    onNavigateTab={(t) => setActiveTab(t as Tab)}
+                  />
+                  <GuessTheBookCard userId={user.id} onPointsClaimed={checkAuth} />
+                </div>
+              </div>
+            </Suspense>
+          )}
+
+          {/* House Wars & Duels Tab */}
+          {activeTab === "houses" && user?.id && (
+            <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading House Wars…</div>}>
+              <div className="space-y-5">
+                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-indigo-500/10 via-sky-500/10 to-emerald-500/10 p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    <Shield className="h-4 w-4" /> Friendly Competition
+                  </div>
+                  <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">House Wars & Reading Duels</h2>
+                  <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
+                    Classes 6–10 compete by section (Layam, Ragam, Thalam, Bhavam, Swaram) — or challenge a classmate to a verified 7-day duel.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                  <HouseWarsCard userId={user.id} />
+                  <ReadingDuelsCard userId={user.id} />
+                </div>
+              </div>
+            </Suspense>
+          )}
+
+          {/* Monthly Reading Passport & XP Perk Shop Tab */}
+          {activeTab === "passport" && user?.id && (
+            <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading Passport & XP Shop…</div>}>
+              <div className="space-y-5">
+                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-teal-500/10 via-amber-500/10 to-violet-500/10 p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                    <MapIcon className="h-4 w-4" /> Seasons & Perks
+                  </div>
+                  <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">Reading Passport & XP Shop</h2>
+                  <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
+                    Collect monthly stamps for bonus XP, then spend your XP on Streak Freezes, avatar frames, and profile titles.
+                  </p>
+                </div>
+                <ReadingPassportCard userId={user.id} onPointsClaimed={checkAuth} />
+                <XpShopCard userId={user.id} onBalanceChanged={checkAuth} />
+              </div>
+            </Suspense>
           )}
 
           {/* Challenges Tab */}

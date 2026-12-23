@@ -20,17 +20,13 @@ import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
 import DailyMissionsCard from "@/components/student/engagement/DailyMissionsCard";
-import HouseWarsCard from "@/components/student/engagement/HouseWarsCard";
 import GuessTheBookCard from "@/components/student/engagement/GuessTheBookCard";
-import ReadingPassportCard from "@/components/student/engagement/ReadingPassportCard";
-import ReadingDuelsCard from "@/components/student/engagement/ReadingDuelsCard";
-import XpShopCard from "@/components/student/engagement/XpShopCard";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
   UserPlus, Copy, Bug, Palette, AlertTriangle, ChevronRight, Compass,
   CheckCircle2, Medal, Network, MessageSquare, Flame, ArrowUpRight,
-  Sun, Moon, Check, MapPin, Share2
+  Sun, Moon, Check, MapPin, Share2, Shield, ShoppingBag
 } from "lucide-react";
 
 export interface OverviewProps {
@@ -831,15 +827,42 @@ export default function Overview({
             </div>
           )}
 
-          {/* Inter-House Reading & XP Wars (Classes 6–10 only) */}
-          {user?.id && <HouseWarsCard userId={user.id} />}
-
-          {/* Monthly Reading Passport & 7-Day Verified Reading Duels */}
+          {/* Neat Shortcuts to Dedicated Engagement Hubs */}
           {user?.id && (
-            <div className="space-y-4">
-              <ReadingPassportCard userId={user.id} onPointsClaimed={checkAuth} />
-              <ReadingDuelsCard userId={user.id} />
-              <XpShopCard userId={user.id} onBalanceChanged={checkAuth} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab("houses")}
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-500/10 to-sky-500/5 p-4 text-left transition-all hover:border-indigo-500/40 hover:shadow-sm active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+                    <Shield className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-foreground truncate">House Wars & Duels</p>
+                    <p className="text-[11px] text-muted-foreground truncate">Classes 6–10 standings & 7-day duels</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("passport")}
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-teal-500/20 bg-gradient-to-r from-teal-500/10 to-amber-500/5 p-4 text-left transition-all hover:border-teal-500/40 hover:shadow-sm active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
+                    <ShoppingBag className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-foreground truncate">Passport & XP Shop</p>
+                    <p className="text-[11px] text-muted-foreground truncate">Monthly stamps, freezes & frames</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+              </button>
             </div>
           )}
 
