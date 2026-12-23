@@ -122,10 +122,10 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
               size="sm"
               onClick={handleClaim}
               disabled={claimedToday || claiming}
-              className={`h-8 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all ${
+              className={`h-8 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors ${
                 claimedToday
                   ? "cursor-default bg-muted text-muted-foreground hover:bg-muted"
-                  : "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs shadow-amber-500/20 hover:from-amber-600 hover:to-orange-600 active:scale-[0.98]"
+                  : "bg-amber-500 text-white hover:bg-amber-600 active:scale-[0.98]"
               }`}
             >
               {claimedToday ? (

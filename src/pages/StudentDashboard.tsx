@@ -1371,16 +1371,16 @@ const StudentDashboard = () => {
           {activeTab === "quests" && user?.id && (
             <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading Daily Quests…</div>}>
               <div className="space-y-5">
-                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-amber-500/10 via-fuchsia-500/10 to-indigo-500/10 p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    <Target className="h-4 w-4" /> Daily Habits
+                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Target className="h-4 w-4 text-foreground" /> Daily Habits
                   </div>
                   <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">Daily Quests</h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
                     Complete verified library actions and solve today's book clue to earn bonus XP every day.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
                   <DailyMissionsCard
                     userId={user.id}
                     onPointsClaimed={checkAuth}
@@ -1396,9 +1396,9 @@ const StudentDashboard = () => {
           {activeTab === "houses" && user?.id && (
             <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading House Wars…</div>}>
               <div className="space-y-5">
-                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-indigo-500/10 via-sky-500/10 to-emerald-500/10 p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                    <Shield className="h-4 w-4" /> Friendly Competition
+                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Shield className="h-4 w-4 text-foreground" /> Friendly Competition
                   </div>
                   <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">House Wars & Reading Duels</h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
@@ -1417,9 +1417,9 @@ const StudentDashboard = () => {
           {activeTab === "passport" && user?.id && (
             <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading Passport & XP Shop…</div>}>
               <div className="space-y-5">
-                <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-teal-500/10 via-amber-500/10 to-violet-500/10 p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                    <MapIcon className="h-4 w-4" /> Seasons & Perks
+                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <MapIcon className="h-4 w-4 text-foreground" /> Seasons & Perks
                   </div>
                   <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">Reading Passport & XP Shop</h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">

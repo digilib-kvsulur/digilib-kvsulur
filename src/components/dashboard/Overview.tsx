@@ -391,25 +391,25 @@ export default function Overview({
   return (
     <div className="space-y-4 sm:space-y-5 w-full max-w-full pb-6">
       {/* 1. URGENT NOTIFICATIONS BAR (Fines) */}
-      {/* Temporary XP Shop Launch Banner (blue-emerald theme, auto-hides after 2027-01-06) */}
+      {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
       {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
         <div
           onClick={() => setActiveTab("passport")}
-          className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-emerald-500/15 hover:from-sky-500/20 hover:to-emerald-500/20 p-3.5 sm:p-4 transition-all duration-200 cursor-pointer shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white shadow-sm">
-              <ShoppingBag className="h-5 w-5" />
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
+              <ShoppingBag className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-black text-foreground">NEW · XP Perk Shop is Live!</p>
-                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-bold">
-                  Limited Launch
-                </Badge>
+                <p className="text-sm font-bold text-foreground">XP Perk Shop is Live</p>
+                <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                  New
+                </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                Spend your XP on Streak Freezes, avatar rings, title tags & colored names — all shown live on the Leaderboard!
+                Redeem XP for Streak Freezes, avatar rings, title tags & colored leaderboard names.
               </p>
             </div>
           </div>
@@ -420,7 +420,7 @@ export default function Overview({
               e.stopPropagation();
               setActiveTab("passport");
             }}
-            className="h-9 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:opacity-95 text-white font-bold text-xs px-4 shrink-0 self-start sm:self-center shadow-sm"
+            className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
           >
             Shop with XP <ChevronRight className="ml-1 h-3.5 w-3.5" />
           </Button>
@@ -430,44 +430,40 @@ export default function Overview({
       {pendingFines > 0 && (
         <div
           onClick={() => setActiveTab("issued")}
-          className="relative overflow-hidden rounded-2xl border border-destructive/30 bg-destructive/10 hover:bg-destructive/15 p-3.5 sm:p-4 transition-all duration-200 cursor-pointer shadow-xs flex items-center justify-between gap-3 group"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 border-l-4 border-l-rose-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-rose-900 dark:border-l-rose-500"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-destructive/20 text-destructive flex items-center justify-center shrink-0">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-600 text-white">
               <AlertTriangle className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-destructive truncate">
-                You have {pendingFines} overdue book fine{pendingFines > 1 ? "s" : ""}
+              <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+                {pendingFines} overdue book fine{pendingFines > 1 ? "s" : ""}
               </p>
               <p className="text-[11px] text-muted-foreground truncate">
-                Tap to view your issued books & clear dues via UPI
+                View issued books & clear dues
               </p>
             </div>
           </div>
           <Button
             size="sm"
             variant="destructive"
-            className="shrink-0 h-8 px-3 text-xs rounded-xl font-bold shadow-xs group-hover:translate-x-0.5 transition-transform"
+            className="shrink-0 h-8 px-3 text-xs rounded-lg font-semibold"
           >
-            <span>Resolve Now</span>
+            <span>Resolve</span>
             <ChevronRight className="h-3.5 w-3.5 ml-1" />
           </Button>
         </div>
       )}
 
-      {/* 2. COMMAND CENTER HERO BANNER (WELCOME MESSAGE BOX) */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-slate-900 via-indigo-950/95 to-slate-900 p-4 text-white shadow-md sm:p-6">
-        {/* Ambient atmospheric glows */}
-        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-purple-500/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
+      {/* 2. CLEAN SOLID HERO CARD */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-4 text-white shadow-sm sm:p-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5">
           {/* Left: Avatar + Identity + Status */}
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            {/* Student Avatar with online status */}
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            {/* Student Avatar */}
             <div className="relative shrink-0">
-              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-slate-800 flex items-center justify-center shadow-md ${getFrameClass(user?.active_frame) || "ring-2 ring-indigo-400/30"}`}>
+              <div className={`w-13 h-13 sm:w-15 sm:h-15 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center ${getFrameClass(user?.active_frame) || "ring-2 ring-slate-700"}`}>
                 {user?.avatar_url ? (
                   <img
                     src={getAvatarUrl(user.avatar_url)}
@@ -478,52 +474,49 @@ export default function Overview({
                       const parent = e.currentTarget.parentElement;
                       if (parent && !parent.querySelector(".fallback-char")) {
                         const span = document.createElement("span");
-                        span.className = "text-xl sm:text-2xl font-black text-white fallback-char";
+                        span.className = "text-xl font-black text-white fallback-char";
                         span.textContent = fullName[0] || "S";
                         parent.appendChild(span);
                       }
                     }}
                   />
                 ) : (
-                  <span className="text-xl sm:text-2xl font-black text-indigo-200">
+                  <span className="text-xl font-black text-slate-200">
                     {fullName[0] || "S"}
                   </span>
                 )}
               </div>
-              <span className="absolute -bottom-1 -right-1 flex h-4 w-4">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-slate-900" />
-              </span>
+              <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>
 
             {/* Greetings & Info */}
             <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2 text-indigo-300 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-medium">
                 <TimeIcon className="h-3.5 w-3.5" />
                 <span>{greeting}</span>
               </div>
-              <h1 className={`font-black tracking-tight leading-tight whitespace-nowrap text-[clamp(0.95rem,4.3vw,1.875rem)] overflow-hidden text-ellipsis ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
+              <h1 className={`font-extrabold tracking-tight leading-tight whitespace-nowrap text-[clamp(0.95rem,4.3vw,1.65rem)] overflow-hidden text-ellipsis ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
                 {fullName}
               </h1>
-              {(() => {
-                const titleMeta = getTitleMeta(user?.active_title);
-                return titleMeta ? (
-                  <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${titleMeta.className}`}>
-                    {titleMeta.label}
-                  </span>
-                ) : null;
-              })()}
-              <div className="flex items-center gap-2 flex-wrap pt-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                 {user?.student_class && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-white border border-white/15">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-100 border border-slate-700">
                     Class {user.student_class}
                   </span>
                 )}
                 {user?.admission_number && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-white/5 text-white/80 border border-white/10">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800/70 text-slate-300 border border-slate-700/80">
                     ADM #{user.admission_number}
                   </span>
                 )}
+                {(() => {
+                  const titleMeta = getTitleMeta(user?.active_title);
+                  return titleMeta ? (
+                    <span className="inline-flex items-center rounded-md border border-white/25 bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+                      {titleMeta.label}
+                    </span>
+                  ) : null;
+                })()}
               </div>
             </div>
           </div>
@@ -730,9 +723,9 @@ export default function Overview({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* MAIN COLUMN (8 cols on desktop) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
-          {/* Tier 1 Student Engagement: Daily Missions + Guess the Book */}
+          {/* Tier 1 Student Engagement: Daily Missions + Guess the Book (equal height) */}
           {user?.id && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
               <DailyMissionsCard
                 userId={user.id}
                 onPointsClaimed={checkAuth}
@@ -745,20 +738,20 @@ export default function Overview({
             </div>
           )}
 
-          {/* Neat Shortcuts to Dedicated Engagement Hubs */}
+          {/* Neat Flat Shortcuts to Dedicated Engagement Hubs */}
           {user?.id && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setActiveTab("houses")}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-500/10 to-sky-500/5 p-4 text-left transition-all hover:border-indigo-500/40 hover:shadow-sm active:scale-[0.99]"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
-                    <Shield className="h-5 w-5" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+                    <Shield className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-black text-foreground truncate">House Wars & Duels</p>
+                    <p className="text-sm font-bold text-foreground truncate">House Wars & Duels</p>
                     <p className="text-[11px] text-muted-foreground truncate">Classes 6–10 standings & 7-day duels</p>
                   </div>
                 </div>
@@ -768,14 +761,14 @@ export default function Overview({
               <button
                 type="button"
                 onClick={() => setActiveTab("passport")}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-teal-500/20 bg-gradient-to-r from-teal-500/10 to-amber-500/5 p-4 text-left transition-all hover:border-teal-500/40 hover:shadow-sm active:scale-[0.99]"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
-                    <ShoppingBag className="h-5 w-5" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
+                    <ShoppingBag className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-black text-foreground truncate">Passport & XP Shop</p>
+                    <p className="text-sm font-bold text-foreground truncate">Passport & XP Shop</p>
                     <p className="text-[11px] text-muted-foreground truncate">Monthly stamps, freezes & frames</p>
                   </div>
                 </div>
