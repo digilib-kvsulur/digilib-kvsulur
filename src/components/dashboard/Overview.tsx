@@ -954,7 +954,7 @@ export default function Overview({
                             )}
                           </div>
                         </div>
-                        <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
+                        <span className="text-[10px] text-muted-foreground shrink-0 font-medium tabular-nums whitespace-nowrap">
                           {formatTimeAgo(item.time)}
                         </span>
                       </div>

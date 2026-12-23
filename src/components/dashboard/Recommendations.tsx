@@ -261,8 +261,9 @@ export default function Recommendations({ userId, studentClass }: { userId: stri
                             className="w-9 h-12 rounded-lg object-cover shrink-0 border border-border/60 shadow-2xs"
                           />
                         ) : (
-                          <div className={`w-9 h-12 rounded-lg bg-gradient-to-br ${tone} text-white flex items-center justify-center shrink-0 font-black text-xs shadow-2xs group-hover:scale-105 transition-transform`}>
-                            {(b.title || "B").slice(0, 2).toUpperCase()}
+                          <div className={`relative w-10 h-14 rounded-lg bg-gradient-to-br ${tone} text-white flex items-center justify-center shrink-0 shadow-xs overflow-hidden group-hover:scale-105 transition-transform`}>
+                            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-black/20" />
+                            <BookOpen className="h-4 w-4 text-white/95 ml-0.5" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">

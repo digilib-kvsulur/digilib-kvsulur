@@ -82,30 +82,36 @@ const BookCoverImage = ({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-muted">
-      <BookCoverPlaceholder
-        seed={book.id}
-        title={book.title}
-        author={book.author}
-        category={book.category}
-        subject={book.subject}
-      />
-      {showImg && (
-        <img
-          src={src}
-          alt={normalizeBookTitle(book.title)}
-          loading="lazy"
-          decoding="async"
-          onLoad={(e) => {
-            if (e.currentTarget.naturalWidth <= 2) {
-              onFail();
-            } else {
-              setLoaded(true);
-            }
-          }}
-          onError={onFail}
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-300 ${
-            loaded ? "opacity-100" : "opacity-0"
-          } ${hoverScale ? "group-hover:scale-105" : ""}`}
+      {showImg ? (
+        <>
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-muted via-muted/70 to-muted" />
+          )}
+          <img
+            src={src}
+            alt={normalizeBookTitle(book.title)}
+            loading="lazy"
+            decoding="async"
+            onLoad={(e) => {
+              if (e.currentTarget.naturalWidth <= 2) {
+                onFail();
+              } else {
+                setLoaded(true);
+              }
+            }}
+            onError={onFail}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-300 ${
+              loaded ? "opacity-100" : "opacity-0"
+            } ${hoverScale ? "group-hover:scale-105" : ""}`}
+          />
+        </>
+      ) : (
+        <BookCoverPlaceholder
+          seed={book.id}
+          title={book.title}
+          author={book.author}
+          category={book.category}
+          subject={book.subject}
         />
       )}
     </div>
