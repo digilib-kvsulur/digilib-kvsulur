@@ -345,32 +345,14 @@ export default function Overview({
   );
 
   const keyMetrics = (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
       {[
-        {
-          id: "books",
-          icon: BookOpen,
-          tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-          value: currentBooksCount,
-          label: currentBooksCount === 1 ? "Book reading now" : "Books reading now",
-          onClick: () => setActiveTab("books"),
-        },
-        {
-          id: "goal",
-          icon: Target,
-          tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-          value: monthlyBooksRead,
-          suffix: `/${schoolReadingGoal}`,
-          label: "Reading goal",
-          progress: goalPercentage,
-          onClick: () => setActiveTab("portfolio"),
-        },
         {
           id: "quizzes",
           icon: Brain,
           tint: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
           value: quizResultsCount,
-          label: "Quizzes completed",
+          label: "Quizzes",
           onClick: () => setActiveTab("quizzes"),
         },
         {
@@ -378,7 +360,7 @@ export default function Overview({
           icon: Award,
           tint: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
           value: badgesEarnedCount,
-          label: "Badges unlocked",
+          label: "Badges",
           onClick: () => setActiveTab("badges"),
         },
       ].map((metric) => {
@@ -388,26 +370,18 @@ export default function Overview({
             key={metric.id}
             type="button"
             onClick={metric.onClick}
-            className="group flex min-h-[112px] flex-col justify-between rounded-2xl border border-border/70 bg-card p-3.5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-md active:scale-[0.98] sm:p-4"
+            className="group flex items-center justify-between gap-2.5 rounded-2xl border border-border/70 bg-card px-3 py-2.5 text-left shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm active:scale-[0.98] sm:px-4 sm:py-3"
           >
-            <span className="flex items-start justify-between">
-              <span className={`grid h-9 w-9 place-items-center rounded-xl ${metric.tint}`}>
-                <Icon className="h-[18px] w-[18px]" />
+            <span className="flex items-center gap-2.5 min-w-0">
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${metric.tint}`}>
+                <Icon className="h-4 w-4" />
               </span>
-              <ChevronRight className="mt-1 h-4 w-4 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </span>
-            <span className="mt-2.5 block">
-              <span className="flex items-baseline gap-0.5">
-                <span className="text-2xl font-black tracking-tight text-foreground tabular-nums">{metric.value}</span>
-                {metric.suffix && (
-                  <span className="text-xs font-semibold text-muted-foreground tabular-nums">{metric.suffix}</span>
-                )}
+              <span className="min-w-0">
+                <span className="block text-lg sm:text-xl font-black leading-none tracking-tight text-foreground tabular-nums">{metric.value}</span>
+                <span className="mt-0.5 block truncate text-[11px] font-semibold text-muted-foreground">{metric.label}</span>
               </span>
-              <span className="mt-0.5 block truncate text-[11px] font-medium text-muted-foreground">{metric.label}</span>
-              {typeof metric.progress === "number" && (
-                <Progress value={metric.progress} className="mt-2 h-1.5 rounded-full bg-muted" />
-              )}
             </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5" />
           </button>
         );
       })}
@@ -528,7 +502,7 @@ export default function Overview({
                 <TimeIcon className="h-3.5 w-3.5" />
                 <span>{greeting}</span>
               </div>
-              <h1 className={`text-xl sm:text-2xl lg:text-3xl font-black tracking-tight line-clamp-2 break-words ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
+              <h1 className={`font-black tracking-tight leading-tight whitespace-nowrap text-[clamp(0.95rem,4.3vw,1.875rem)] overflow-hidden text-ellipsis ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
                 {fullName}
               </h1>
               {(() => {
@@ -614,12 +588,9 @@ export default function Overview({
         </div>
       </div>
 
-      {user?.id && onResumeChapter && <StudyResumeCard userId={user.id} studentClass={user.student_class} onResume={onResumeChapter} />}
-
-      {/* 3. MOBILE HERO COMPANION (STREAK + LEVEL IMMEDIATELY NEXT TO WELCOME BOX ON MOBILE) */}
-      <div className="block lg:hidden">
-        {/* Streak & Level Duo - Side-by-Side 2 Columns */}
-        <div className="grid grid-cols-2 gap-3 items-stretch">
+      {/* 3. MOBILE HERO COMPANION (FULL-WIDTH COMPACT STREAK + LEVEL) */}
+      <div className="block lg:hidden space-y-2.5">
+        <div className="grid grid-cols-1 gap-2.5">
           {streakData && !streakData.loading ? (
             <LoginStreakCard
               currentStreak={streakData.currentStreak}
@@ -759,104 +730,6 @@ export default function Overview({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* MAIN COLUMN (8 cols on desktop) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
-          {/* PRIMARY STUDENT QUICK ACTIONS */}
-          <Card className="rounded-2xl border border-border/70 bg-card shadow-xs overflow-hidden">
-            <CardHeader className="p-4 pb-3 sm:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold text-foreground sm:text-base">
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Compass className="h-4 w-4" />
-                  </span>
-                  <span>Quick Actions</span>
-                </CardTitle>
-                <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
-                  Direct library shortcuts
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 p-4 pt-0 sm:p-5 sm:pt-0">
-              {/* 4 Clean Quick Actions Grid */}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-                {[
-                  {
-                    id: "catalog",
-                    label: "Books Catalog",
-                    description: catalogTitleCount ? `${catalogTitleCount.toLocaleString()} books & e-books` : "Browse library books & e-books",
-                    icon: Compass,
-                    color: "text-indigo-600 dark:text-indigo-400",
-                    bg: "bg-indigo-500/10",
-                    action: () => setActiveTab("catalog"),
-                  },
-                  {
-                    id: "ncert",
-                    label: "Study by Subject",
-                    description: "NCERT & chapter notes",
-                    icon: BookOpen,
-                    color: "text-sky-600 dark:text-sky-400",
-                    bg: "bg-sky-500/10",
-                    action: () => setActiveTab("study-resources"),
-                  },
-                  {
-                    id: "quizzes",
-                    label: "Daily Quizzes",
-                    description: "Live quiz leagues & XP",
-                    icon: Brain,
-                    color: "text-purple-600 dark:text-purple-400",
-                    bg: "bg-purple-500/10",
-                    action: () => setActiveTab("quizzes"),
-                  },
-                  {
-                    id: "issued",
-                    label: "My Books & Issues",
-                    description: "Loans & book requests",
-                    icon: BookCheck,
-                    color: "text-emerald-600 dark:text-emerald-400",
-                    bg: "bg-emerald-500/10",
-                    action: () => setActiveTab("issued"),
-                  },
-                ].map((hub) => {
-                  const Icon = hub.icon;
-                  return (
-                    <button
-                      key={hub.id}
-                      type="button"
-                      onClick={hub.action}
-                      className="group relative flex flex-col rounded-xl border border-border/60 bg-muted/20 p-3 text-left transition-all duration-150 hover:border-border hover:bg-muted/40 hover:shadow-sm active:scale-95 sm:p-3.5"
-                    >
-                      <div className={`mb-2 grid h-9 w-9 place-items-center rounded-xl ${hub.bg} ${hub.color}`}>
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <p className="text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-[13px]">
-                        {hub.label}
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-                        {hub.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Secondary quick links */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-3">
-                {secondaryQuickChips.map((chip) => {
-                  const ChipIcon = chip.icon;
-                  return (
-                    <button
-                      key={chip.tab}
-                      type="button"
-                      onClick={() => setActiveTab(chip.tab)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-primary/30 hover:bg-muted/60 hover:text-foreground active:scale-95"
-                    >
-                      <ChipIcon className="h-3.5 w-3.5" />
-                      <span>{chip.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Tier 1 Student Engagement: Daily Missions + Guess the Book */}
           {user?.id && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">

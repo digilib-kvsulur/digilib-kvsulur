@@ -2,6 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -12,6 +20,7 @@ import {
 import {
   Award,
   CheckCircle2,
+  Lock,
   Palette,
   Shield,
   ShoppingBag,
@@ -29,6 +38,11 @@ interface ShopItem {
   cost_xp: number;
   owned: boolean;
   equipped: boolean;
+  req_type?: string;
+  req_value?: number;
+  req_label?: string | null;
+  req_current?: number;
+  req_met?: boolean;
 }
 
 interface ShopState {
@@ -60,6 +74,7 @@ export default function XpShopCard({
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
+  const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -97,6 +112,7 @@ export default function XpShopCard({
         title: `Unlocked: ${item.name}!`,
         description: `Spent ${Number(item.cost_xp).toLocaleString()} XP. Visible on the leaderboard!`,
       });
+      setConfirmItem(null);
       await load();
       onBalanceChanged?.();
     } catch (err: any) {
@@ -197,6 +213,8 @@ export default function XpShopCard({
       <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-4 pt-0 sm:p-5 sm:pt-0">
         {visibleItems.map((item) => {
           const isMaxFreeze = item.key === "streak_freeze" && state.streak_freezes >= 2;
+          const reqMet = item.req_met !== false;
+          const hasReq = Boolean(item.req_label && (item.req_value || 0) > 0);
           const canAfford = state.points >= item.cost_xp;
           const titleMeta = item.category === "title" ? getTitleMeta(item.key) : null;
           const nameStyle = item.category === "name_style" ? getNameStyleClass(item.key) : "";
@@ -244,6 +262,24 @@ export default function XpShopCard({
                     </span>
                   </div>
                 )}
+
+                {/* Unlock Requirement Badge */}
+                {hasReq && !item.owned && (
+                  <div className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold border ${
+                    reqMet
+                      ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-300"
+                      : "bg-amber-500/10 text-amber-700 border-amber-500/25 dark:text-amber-300"
+                  }`}>
+                    {reqMet ? (
+                      <CheckCircle2 className="h-3 w-3 shrink-0" />
+                    ) : (
+                      <Lock className="h-3 w-3 shrink-0" />
+                    )}
+                    <span>
+                      {item.req_label} ({Math.min(item.req_current || 0, item.req_value || 0)}/{item.req_value})
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40">
@@ -276,11 +312,11 @@ export default function XpShopCard({
                   <Button
                     type="button"
                     size="sm"
-                    disabled={!canAfford || isMaxFreeze || busyKey !== null}
-                    onClick={() => void handleBuy(item)}
+                    disabled={!reqMet || !canAfford || isMaxFreeze || busyKey !== null}
+                    onClick={() => setConfirmItem(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5"
                   >
-                    {isMaxFreeze ? "Max (2)" : busyKey === item.key ? "…" : "Buy"}
+                    {isMaxFreeze ? "Max (2)" : !reqMet ? "Locked" : busyKey === item.key ? "…" : "Buy"}
                   </Button>
                 )}
               </div>
@@ -288,6 +324,104 @@ export default function XpShopCard({
           );
         })}
       </CardContent>
+
+      {/* Confirmation dialog to prevent accidental single-click XP spending */}
+      <Dialog
+        open={Boolean(confirmItem)}
+        onOpenChange={(open) => {
+          if (!open && busyKey === null) setConfirmItem(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-black">Confirm Purchase</DialogTitle>
+            <DialogDescription className="text-xs">
+              XP Shop purchases are final and cannot be refunded.
+            </DialogDescription>
+          </DialogHeader>
+
+          {confirmItem && (
+            <div className="space-y-3 py-1">
+              <div className="rounded-xl border border-border/70 bg-muted/30 p-3 flex items-center gap-3">
+                <div
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background border border-border/60 text-primary ${
+                    confirmItem.category === "frame" ? getFrameClass(confirmItem.key) : ""
+                  }`}
+                >
+                  {confirmItem.category === "perk" ? (
+                    <Shield className="h-4.5 w-4.5" />
+                  ) : confirmItem.category === "frame" ? (
+                    <Sparkles className="h-4.5 w-4.5" />
+                  ) : confirmItem.category === "name_style" ? (
+                    <Palette className="h-4.5 w-4.5" />
+                  ) : (
+                    <Award className="h-4.5 w-4.5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p
+                    className={`text-sm font-bold truncate ${
+                      confirmItem.category === "name_style"
+                        ? getNameStyleClass(confirmItem.key)
+                        : "text-foreground"
+                    }`}
+                  >
+                    {confirmItem.name}
+                  </p>
+                  {confirmItem.category === "title" && getTitleMeta(confirmItem.key) && (
+                    <span
+                      className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        getTitleMeta(confirmItem.key)!.className
+                      }`}
+                    >
+                      {getTitleMeta(confirmItem.key)!.label}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border/60 bg-background px-3 py-2.5 text-xs space-y-1.5 tabular-nums">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Current XP</span>
+                  <span className="font-bold">{Number(state.points).toLocaleString()} XP</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Item cost</span>
+                  <span className="font-bold text-rose-600 dark:text-rose-400">
+                    −{Number(confirmItem.cost_xp).toLocaleString()} XP
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-border/50 pt-1.5">
+                  <span className="font-semibold text-foreground">Balance after</span>
+                  <span className="font-black text-emerald-600 dark:text-emerald-400">
+                    {Math.max(0, state.points - confirmItem.cost_xp).toLocaleString()} XP
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="flex-row gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busyKey !== null}
+              onClick={() => setConfirmItem(null)}
+              className="flex-1 sm:flex-none rounded-xl text-xs font-bold"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!confirmItem || busyKey !== null}
+              onClick={() => confirmItem && void handleBuy(confirmItem)}
+              className="flex-1 sm:flex-none rounded-xl text-xs font-bold"
+            >
+              {busyKey ? "Buying…" : "Confirm & Buy"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

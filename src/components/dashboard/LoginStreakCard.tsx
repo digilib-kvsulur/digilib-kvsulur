@@ -84,76 +84,70 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
   };
 
   return (
-    <div className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-xs transition-colors duration-200 hover:border-amber-500/30 sm:p-4">
-      {/* Header: flame tile + multiplier pill */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
-          <Flame className="h-[18px] w-[18px] fill-amber-500" />
-        </span>
+    <div className="w-full min-w-0 rounded-2xl border border-border/70 bg-card px-3.5 py-2.5 shadow-xs transition-colors duration-200 hover:border-amber-500/30 sm:px-4 sm:py-3">
+      <div className="flex items-center justify-between gap-2.5">
+        {/* Left: flame icon + streak details */}
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
+            <Flame className="h-[18px] w-[18px] fill-amber-500" />
+          </span>
 
-        {multiplier > 1 ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
-            <Zap className="h-3 w-3 fill-current" />
-            <span>{multiplierLabel} Boost</span>
-          </span>
-        ) : (
-          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-            Active
-          </span>
-        )}
-      </div>
-
-      {/* Streak number + best/total */}
-      <div className="min-w-0">
-        <p className="flex items-baseline gap-1.5 leading-none">
-          <span className="text-2xl font-black tracking-tight text-foreground tabular-nums sm:text-[28px]">
-            {currentStreak}
-          </span>
-          <span className="text-xs font-semibold text-muted-foreground">
-            {currentStreak === 1 ? "day streak" : "days streak"}
-          </span>
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-1 border-t border-border/50 pt-2 text-[11px] text-muted-foreground">
-          <span>
-            Best <strong className="font-bold text-foreground tabular-nums">{longestStreak}d</strong>
-          </span>
-          <span>
-            Total <strong className="font-bold text-foreground tabular-nums">{totalLoginDays}d</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Action / Claim */}
-      <div className="mt-auto">
-        {currentStreak > 0 ? (
-          <Button
-            onClick={handleClaim}
-            disabled={claimedToday || claiming}
-            className={`h-10 w-full rounded-xl text-xs font-bold transition-all sm:text-[13px] ${
-              claimedToday
-                ? "cursor-default bg-muted text-muted-foreground hover:bg-muted"
-                : "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/20 hover:from-amber-600 hover:to-orange-600 active:scale-[0.98]"
-            }`}
-          >
-            {claimedToday ? (
-              <>
-                <Check className="mr-1 h-4 w-4 shrink-0 text-emerald-500" />
-                <span>Claimed today</span>
-              </>
-            ) : claiming ? (
-              <span>Claiming XP…</span>
-            ) : (
-              <>
-                <Sparkles className="mr-1.5 h-4 w-4 shrink-0 animate-pulse text-amber-200" />
-                <span>Claim +{effectivePoints} XP</span>
-              </>
-            )}
-          </Button>
-        ) : (
-          <div className="flex h-10 items-center justify-center gap-1 rounded-xl bg-muted/60 px-2 text-center text-[11px] font-medium text-muted-foreground">
-            Log in tomorrow to start your streak 🔥
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-none">
+              <span className="text-base font-black tracking-tight text-foreground tabular-nums">
+                {currentStreak}
+              </span>
+              <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                {currentStreak === 1 ? "day streak" : "days streak"}
+              </span>
+              {multiplier > 1 && (
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400 whitespace-nowrap">
+                  <Zap className="h-2.5 w-2.5 fill-current" />
+                  {multiplierLabel}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground whitespace-nowrap">
+              Best <strong className="font-bold text-foreground tabular-nums">{longestStreak}d</strong>
+              <span className="mx-1.5 opacity-50">·</span>
+              Total <strong className="font-bold text-foreground tabular-nums">{totalLoginDays}d</strong>
+            </p>
           </div>
-        )}
+        </div>
+
+        {/* Right: compact claim button */}
+        <div className="shrink-0">
+          {currentStreak > 0 ? (
+            <Button
+              size="sm"
+              onClick={handleClaim}
+              disabled={claimedToday || claiming}
+              className={`h-8 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all ${
+                claimedToday
+                  ? "cursor-default bg-muted text-muted-foreground hover:bg-muted"
+                  : "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs shadow-amber-500/20 hover:from-amber-600 hover:to-orange-600 active:scale-[0.98]"
+              }`}
+            >
+              {claimedToday ? (
+                <>
+                  <Check className="mr-1 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  Claimed
+                </>
+              ) : claiming ? (
+                "Claiming…"
+              ) : (
+                <>
+                  <Sparkles className="mr-1 h-3.5 w-3.5 shrink-0 text-amber-100" />
+                  +{effectivePoints} XP
+                </>
+              )}
+            </Button>
+          ) : (
+            <span className="inline-flex items-center rounded-xl bg-muted/60 px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground whitespace-nowrap">
+              Starts tomorrow
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
