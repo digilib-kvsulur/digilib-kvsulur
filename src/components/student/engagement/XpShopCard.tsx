@@ -74,6 +74,7 @@ export default function XpShopCard({
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
+  const [shopView, setShopView] = useState<"shop" | "inventory">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
 
   const load = useCallback(async () => {
@@ -161,8 +162,9 @@ export default function XpShopCard({
 
   if (loading || !state) return null;
 
+  const ownedItems = state.items.filter((item) => item.owned);
   const visibleItems = state.items.filter(
-    (item) => filter === "all" || item.category === filter
+    (item) => item.owned === (shopView === "inventory") && (filter === "all" || item.category === filter)
   );
 
   return (
@@ -191,6 +193,25 @@ export default function XpShopCard({
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-1">
+          <button
+            type="button"
+            onClick={() => setShopView("shop")}
+            aria-pressed={shopView === "shop"}
+            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "shop" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Shop
+          </button>
+          <button
+            type="button"
+            onClick={() => setShopView("inventory")}
+            aria-pressed={shopView === "inventory"}
+            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "inventory" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            My Inventory ({ownedItems.length})
+          </button>
+        </div>
+
         {/* Category Filter Chips */}
         <div className="flex flex-wrap gap-1.5">
           {CATEGORIES.map((cat) => (
@@ -210,7 +231,16 @@ export default function XpShopCard({
         </div>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-4 pt-0 sm:p-5 sm:pt-0">
+      <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
+        <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
+          {shopView === "inventory" ? "Your Inventory" : "Available to Buy"}
+        </h3>
+        {visibleItems.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            {shopView === "inventory" ? "Your inventory is empty. Buy an item from the Shop to see it here." : "No items match this category."}
+          </div>
+        ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {visibleItems.map((item) => {
           const isMaxFreeze = item.key === "streak_freeze" && state.streak_freezes >= 2;
           const reqMet = item.req_met !== false;
@@ -323,6 +353,8 @@ export default function XpShopCard({
             </div>
           );
         })}
+        </div>
+        )}
       </CardContent>
 
       {/* Confirmation dialog to prevent accidental single-click XP spending */}
