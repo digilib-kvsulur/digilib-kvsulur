@@ -48,6 +48,7 @@ export interface OverviewProps {
   handleRespondFriendRequest?: (id: string, action: "accepted" | "rejected") => Promise<void>;
   bountyVisible?: boolean;
   activeBounty?: any;
+  libraryMapVisible?: boolean;
   capsuleEnabled?: boolean;
   setShowMemoryCapsule?: (show: boolean) => void;
   handleJoinQuizLeague?: (session: any) => Promise<void>;
@@ -72,6 +73,7 @@ export default function Overview({
   handleRespondFriendRequest,
   bountyVisible = false,
   activeBounty = null,
+  libraryMapVisible = false,
   capsuleEnabled = false,
   setShowMemoryCapsule,
   handleJoinQuizLeague,
@@ -268,7 +270,7 @@ export default function Overview({
       { label: "Classmates Network", tab: "network", icon: Network },
       { label: "Friends Chat", tab: "chat", icon: MessageSquare },
     ] : []),
-    { label: "Library Map", tab: "locator", icon: MapPin },
+    ...(libraryMapVisible ? [{ label: "Library Map", tab: "locator", icon: MapPin }] : []),
     { label: "Study", tab: "study-resources", icon: FileText },
   ];
 

@@ -1,6 +1,6 @@
 import {
   Home, BookOpen, FileText, Menu, Brain, User,
-  BookCheck, Compass, Timer, Award, Medal, CalendarDays,
+  BookCheck, Timer, Award, Medal, CalendarDays, Gamepad2,
   StickyNote, LifeBuoy, MessageSquare, Gamepad2, Sparkles, Palette, Sun,
   Newspaper, Bot, Briefcase, FileBadge, Bug
 } from "lucide-react";
@@ -17,22 +17,15 @@ interface MobileBottomNavProps {
 const primaryTabs: { id: Tab; label: string; icon: React.ElementType; center?: boolean }[] = [
   { id: "overview", label: "Home", icon: Home },
   { id: "study-resources", label: "Study", icon: BookOpen },
-  { id: "catalog", label: "Catalog", icon: BookCheck },
   { id: "quizzes", label: "Quizzes", icon: Brain },
-];
-
-const vacationPrimaryTabs: { id: Tab; label: string; icon: React.ElementType; center?: boolean }[] = [
-  { id: "overview", label: "Home", icon: Home },
-  { id: "study-resources", label: "Study", icon: BookOpen },
-  { id: "catalog", label: "Catalog", icon: BookCheck },
-  { id: "vacation", label: "Vacation", icon: Sun, center: true },
+  { id: "games", label: "Games", icon: Gamepad2 },
 ];
 
 const tabBase =
   "group relative mx-0.5 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-semibold leading-none transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
 
-export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, showVacationCenter }: MobileBottomNavProps) {
-  const tabs = showVacationCenter ? vacationPrimaryTabs : primaryTabs;
+export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu }: MobileBottomNavProps) {
+  const tabs = primaryTabs;
   const isPrimaryActive = tabs.some((t) => t.id === activeTab);
 
   return (
@@ -43,29 +36,6 @@ export default function MobileBottomNav({ activeTab, onTabChange, onOpenMenu, sh
       <div className="mx-auto grid h-[var(--bottom-nav-h)] max-w-lg grid-cols-5 px-1">
         {tabs.map((item) => {
           const active = activeTab === item.id;
-          if (item.center) {
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onTabChange(item.id)}
-                aria-current={active ? "page" : undefined}
-                className={tabBase}
-              >
-                <span className="h-8" aria-hidden="true" />
-                <span
-                  className={`absolute -top-4 left-1/2 grid h-12 w-12 -translate-x-1/2 place-items-center rounded-full border-4 border-card text-white shadow-lg transition-transform duration-200 group-active:scale-90 ${
-                    active ? "scale-105 bg-amber-600 shadow-amber-500/30" : "bg-amber-500 group-hover:bg-amber-600"
-                  }`}
-                >
-                  <item.icon className="h-[22px] w-[22px]" strokeWidth={2.2} />
-                </span>
-                <span className={`relative ${active ? "font-bold text-amber-700 dark:text-amber-300" : "text-muted-foreground"}`}>
-                  {item.label}
-                </span>
-              </button>
-            );
-          }
           return (
             <button
               key={item.id}

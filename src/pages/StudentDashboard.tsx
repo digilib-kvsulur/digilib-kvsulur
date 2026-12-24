@@ -346,18 +346,22 @@ const StudentDashboard = () => {
   const [activeBounty, setActiveBounty] = useState<any>(null);
   const [activeLoan, setActiveLoan] = useState<any>(null);
   const [bountyVisible, setBountyVisible] = useState(true);
+  const [libraryMapVisible, setLibraryMapVisible] = useState(false);
   const { campaign: vacationCampaign } = useActiveVacationCampaign();
 
   useEffect(() => {
     supabase
       .from("system_settings")
       .select("key, value")
-      .in("key", ["bug_bounty_visible_to_students"])
+      .in("key", ["bug_bounty_visible_to_students", "library_map_visible_to_students"])
       .then(({ data }) => {
         if (data) {
           data.forEach((row) => {
             if (row.key === "bug_bounty_visible_to_students") {
               setBountyVisible(row.value !== "false" && row.value !== false);
+            }
+            if (row.key === "library_map_visible_to_students") {
+              setLibraryMapVisible(row.value === true || row.value === "true");
             }
           });
         }
@@ -460,7 +464,6 @@ const StudentDashboard = () => {
       title: "Study",
       items: [
         { id: "study-resources" as Tab, label: "Study (NCERT & Notes)", icon: BookMarked },
-        { id: "skills-lab" as Tab, label: "Skills Lab", icon: Sparkles },
         { id: "career-hub" as Tab, label: "Career Hub", icon: GraduationCap },
         { id: "doubt-solver" as Tab, label: "AI Doubt Solver", icon: Bot },
         { id: "notes" as Tab, label: "My Notes", icon: StickyNote },
@@ -471,7 +474,7 @@ const StudentDashboard = () => {
       items: [
         { id: "issued" as Tab, label: "My Books & Issues", icon: BookCheck },
         { id: "catalog" as Tab, label: "Books Catalog", icon: BookOpen },
-        { id: "locator" as Tab, label: "Library Map", icon: Compass },
+        ...(libraryMapVisible ? [{ id: "locator" as Tab, label: "Library Map", icon: Compass }] : []),
         ...(periodicalsVisible ? [{ id: "periodicals" as Tab, label: "Periodicals", icon: Newspaper }] : []),
       ],
     },
@@ -503,7 +506,7 @@ const StudentDashboard = () => {
         { id: "profile" as Tab, label: "My Profile", icon: User },
       ],
     },
-  ], [periodicalsVisible, hasCertificates, bountyVisible, hasEventWinnerRelease, hasRotationalRelease]);
+  ], [periodicalsVisible, libraryMapVisible, hasCertificates, bountyVisible, hasEventWinnerRelease, hasRotationalRelease]);
 
   const navItems = useMemo(() => {
     return navSections.flatMap((s) => s.items);
@@ -1221,6 +1224,7 @@ const StudentDashboard = () => {
               handleRespondFriendRequest={FEATURE_FLAGS.communityAndFriendsChat ? handleRespondFriendRequest : undefined}
               bountyVisible={bountyVisible}
               activeBounty={activeBounty}
+              libraryMapVisible={libraryMapVisible}
               capsuleEnabled={capsuleEnabled}
               setShowMemoryCapsule={setShowMemoryCapsule}
               handleJoinQuizLeague={handleJoinQuizLeague}
