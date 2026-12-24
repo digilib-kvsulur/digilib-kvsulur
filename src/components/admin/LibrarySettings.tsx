@@ -56,6 +56,7 @@ export default function LibrarySettings() {
   const [googleAiKey, setGoogleAiKey] = useState("");
   const [libraryBotVisible, setLibraryBotVisible] = useState(true);
   const [libraryBotName, setLibraryBotName] = useState("Avenyx");
+  const [libraryMapVisible, setLibraryMapVisible] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -117,6 +118,12 @@ export default function LibrarySettings() {
           { label: "Reference & Encyclopedias", color: "bg-purple-100 text-purple-800" },
         ]);
       }
+      const { data: mapVisibilitySetting } = await supabase
+        .from("system_settings")
+        .select("value")
+        .eq("key", "library_map_visible_to_students")
+        .maybeSingle();
+      setLibraryMapVisible(mapVisibilitySetting?.value === true || mapVisibilitySetting?.value === "true");
     } catch (e) {
       console.error(e);
     } finally {
@@ -155,6 +162,7 @@ export default function LibrarySettings() {
         { key: "games_schedule_start", value: gamesScheduleStart as any },
         { key: "games_schedule_end", value: gamesScheduleEnd as any },
         { key: "library_map_zones", value: zones as any },
+        { key: "library_map_visible_to_students", value: libraryMapVisible as any },
         { key: "download_apk_url", value: (downloadApkUrl || "").trim() as any },
         { key: "download_exe_url", value: (downloadExeUrl || "").trim() as any },
         { key: "google_ai_api_key", value: (googleAiKey || "").trim() as any },
@@ -523,6 +531,31 @@ export default function LibrarySettings() {
               </div>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium">Show Library Map to students</p>
+            <p className="text-xs text-muted-foreground">When off, students won’t see the Library Map in navigation or overview shortcuts.</p>
+          </div>
+          <Switch
+            checked={libraryMapVisible}
+            onCheckedChange={async (checked) => {
+              setLibraryMapVisible(checked);
+              const { error } = await supabase.from("system_settings").upsert(
+                [{ key: "library_map_visible_to_students", value: checked as any }],
+                { onConflict: "key" }
+              );
+              if (error) {
+                setLibraryMapVisible(!checked);
+                toast({ title: "Could not update visibility", description: error.message, variant: "destructive" });
+                return;
+              }
+              toast({ title: checked ? "Library Map visible to students" : "Library Map hidden from students" });
+            }}
+          />
         </CardContent>
       </Card>
 
