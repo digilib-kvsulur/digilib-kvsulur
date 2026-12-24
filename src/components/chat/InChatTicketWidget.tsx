@@ -34,6 +34,7 @@ export const InChatTicketWidget = ({
   initialMode = "create",
 }: InChatTicketWidgetProps) => {
   const [mode, setMode] = useState<"create" | "track">(initialMode);
+  const [trackError, setTrackError] = useState("");
 
   const handleCreateTicket = async (answers: Record<string, string>) => {
     const category = answers.category;

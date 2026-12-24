@@ -67,7 +67,7 @@ export default function NCERTBooks({ studentClass }: NCERTBooksProps) {
         setChapters((data || []) as NCERTChapter[]);
       }
       setLoading(false);
-    }).catch(() => {
+    }, () => {
       if (!active) return;
       setLoadError(true);
       setChapters([]);
