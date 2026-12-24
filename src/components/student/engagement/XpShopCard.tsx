@@ -258,12 +258,17 @@ export default function XpShopCard({
           const reqMet = item.req_met !== false;
           const hasReq = Boolean(item.req_label && (item.req_value || 0) > 0);
           const canAfford = state.points >= item.cost_xp;
+          const boostActive = item.category === "xp_boost" && Boolean(
+            state.active_xp_2x_until && new Date(state.active_xp_2x_until).getTime() > Date.now()
+          );
           const titleMeta = item.category === "title" ? getTitleMeta(item.key) : null;
           const nameStyle = item.category === "name_style" ? getNameStyleClass(item.key) : "";
           const frameClass = item.category === "frame" ? getFrameClass(item.key) : "";
           const Icon =
             item.category === "perk"
               ? Shield
+              : item.category === "xp_boost"
+              ? Zap
               : item.category === "frame"
               ? Sparkles
               : item.category === "name_style"
@@ -295,6 +300,17 @@ export default function XpShopCard({
                     </p>
                   </div>
                 </div>
+
+                {item.category === "xp_boost" && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge className="bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25 text-[10px] font-bold">
+                      2× XP · {item.duration_hours && item.duration_hours >= 24
+                        ? `${item.duration_hours / 24} day${item.duration_hours === 24 ? "" : "s"}`
+                        : `${item.duration_hours} hour${item.duration_hours === 1 ? "" : "s"}`}
+                    </Badge>
+                    {boostActive && <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Extends active boost</span>}
+                  </div>
+                )}
 
                 {/* Live Leaderboard Preview */}
                 {titleMeta && (
@@ -358,7 +374,7 @@ export default function XpShopCard({
                     onClick={() => setConfirmItem(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5"
                   >
-                    {isMaxFreeze ? "Max (2)" : !reqMet ? "Locked" : busyKey === item.key ? "…" : "Buy"}
+                    {isMaxFreeze ? "Max (2)" : !reqMet ? "Locked" : busyKey === item.key ? "…" : boostActive ? "Extend" : "Buy"}
                   </Button>
                 )}
               </div>
@@ -380,7 +396,9 @@ export default function XpShopCard({
           <DialogHeader>
             <DialogTitle className="text-base font-black">Confirm Purchase</DialogTitle>
             <DialogDescription className="text-xs">
-              XP Shop purchases are final and cannot be refunded.
+              {confirmItem?.category === "xp_boost"
+                ? "This boost starts immediately. Buying another boost extends the active end time; boosts do not stack above 2×."
+                : "XP Shop purchases are final and cannot be refunded."}
             </DialogDescription>
           </DialogHeader>
 
@@ -392,7 +410,9 @@ export default function XpShopCard({
                     confirmItem.category === "frame" ? getFrameClass(confirmItem.key) : ""
                   }`}
                 >
-                  {confirmItem.category === "perk" ? (
+                  {confirmItem.category === "xp_boost" ? (
+                    <Zap className="h-4.5 w-4.5" />
+                  ) : confirmItem.category === "perk" ? (
                     <Shield className="h-4.5 w-4.5" />
                   ) : confirmItem.category === "frame" ? (
                     <Sparkles className="h-4.5 w-4.5" />
