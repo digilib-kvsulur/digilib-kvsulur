@@ -112,7 +112,10 @@ export default function Overview({
     const firstName = (user.first_name || "").trim();
     const lastName = (user.last_name || "").trim();
     const name = `${firstName} ${lastName}`.trim();
-    return name || user.name || "Scholar";
+    const displayName = name || user.name || "Scholar";
+    return displayName === displayName.toLocaleUpperCase()
+      ? displayName.toLocaleLowerCase().replace(/(^|\s)\p{L}/gu, (letter) => letter.toLocaleUpperCase())
+      : displayName;
   }, [user?.first_name, user?.last_name, user?.name]);
 
   // Format relative time helper
@@ -345,7 +348,7 @@ export default function Overview({
   );
 
   const keyMetrics = (
-    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
       {[
         {
           id: "quizzes",
@@ -363,6 +366,14 @@ export default function Overview({
           label: "Badges",
           onClick: () => setActiveTab("badges"),
         },
+        {
+          id: "books",
+          icon: BookOpen,
+          tint: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+          value: currentBooksCount,
+          label: "Books",
+          onClick: () => setActiveTab("issued"),
+        },
       ].map((metric) => {
         const Icon = metric.icon;
         return (
@@ -370,15 +381,15 @@ export default function Overview({
             key={metric.id}
             type="button"
             onClick={metric.onClick}
-            className="group flex items-center justify-between gap-2.5 rounded-2xl border border-border/70 bg-card px-3 py-2.5 text-left shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm active:scale-[0.98] sm:px-4 sm:py-3"
+            className="group flex min-w-0 items-center justify-between gap-2 rounded-xl border border-border/70 bg-card px-2 py-2 text-left shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm active:scale-[0.98] sm:px-3"
           >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${metric.tint}`}>
-                <Icon className="h-4 w-4" />
+            <span className="flex min-w-0 items-center gap-2">
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${metric.tint}`}>
+                <Icon className="h-3.5 w-3.5" />
               </span>
               <span className="min-w-0">
                 <span className="block text-lg sm:text-xl font-black leading-none tracking-tight text-foreground tabular-nums">{metric.value}</span>
-                <span className="mt-0.5 block truncate text-[11px] font-semibold text-muted-foreground">{metric.label}</span>
+                <span className="mt-0.5 block text-[11px] font-semibold text-muted-foreground">{metric.label}</span>
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -404,7 +415,7 @@ export default function Overview({
               <p className="text-xs sm:text-sm font-bold text-foreground truncate">
                 {pendingFines} overdue book fine{pendingFines > 1 ? "s" : ""}
               </p>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-xs text-muted-foreground truncate">
                 View issued books & clear dues
               </p>
             </div>
@@ -442,9 +453,9 @@ export default function Overview({
                 <TimeIcon className="h-3.5 w-3.5" />
                 <span>{greeting}</span>
               </div>
-              <h1 className={`font-extrabold tracking-tight leading-tight break-words text-lg sm:text-2xl ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
+              <h2 className={`font-extrabold tracking-tight leading-tight break-words text-lg sm:text-2xl ${getNameStyleClass(user?.active_name_style) || "text-white"}`}>
                 {fullName}
-              </h1>
+              </h2>
               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                 {user?.student_class && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-100 border border-slate-700">
@@ -772,7 +783,7 @@ export default function Overview({
         </div>
 
         {/* SIDEBAR COLUMN (4 cols on desktop; on desktop it sits right next to the hero & main content) */}
-        <div className="space-y-5 lg:space-y-6 min-w-0 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-4 lg:gap-6">
           {/* Daily Login Streak (Desktop) */}
           <div className="hidden lg:block">
             {streakData && !streakData.loading ? (
@@ -860,16 +871,16 @@ export default function Overview({
           )}
 
           {/* Recent Activity Timeline */}
-          <Card className="border border-border/80 rounded-3xl overflow-hidden shadow-sm hover:shadow-md bg-card transition-shadow">
+          <Card className="order-first border border-border/80 rounded-3xl overflow-hidden shadow-sm hover:shadow-md bg-card transition-shadow">
             <CardHeader className="p-4 sm:p-5 pb-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-xs sm:text-sm font-extrabold flex items-center gap-2 text-foreground">
                   <TrendingUp className="h-4 w-4 text-primary" />
                   <span>Recent Activity</span>
                 </CardTitle>
                 <button
                   onClick={() => navigate("/points-history")}
-                  className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+                  className="inline-flex items-center gap-1 self-center text-xs font-bold text-primary hover:underline"
                 >
                   <Zap className="h-3 w-3" /> Ledger
                 </button>
@@ -890,7 +901,7 @@ export default function Overview({
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-foreground truncate">{item.title}</p>
+                          <p className="line-clamp-2 break-words text-xs font-semibold text-foreground" title={item.title}>{item.title}</p>
                           <div className="flex items-center gap-2 flex-wrap mt-0.5">
                             {item.score !== undefined && item.score !== null && (
                               <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">

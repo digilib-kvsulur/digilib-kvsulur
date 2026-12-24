@@ -86,9 +86,9 @@ const LevelProgress = ({ userPoints }: LevelProgressProps) => {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Progress value={levelInfo.progress_to_next} className="h-1.5 flex-1 rounded-full bg-muted" />
-            <span className="shrink-0 text-[10px] font-bold whitespace-nowrap tabular-nums">
+          <div className="space-y-1">
+            <Progress value={levelInfo.progress_to_next} className="h-1.5 w-full rounded-full bg-muted" />
+            <span className="block text-right text-[10px] font-bold whitespace-nowrap tabular-nums">
               {levelInfo.points_to_next > 0 ? (
                 <span className="inline-flex items-center gap-0.5 text-muted-foreground">
                   <TrendingUp className="h-3 w-3 text-indigo-500" />

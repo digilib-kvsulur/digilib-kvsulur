@@ -119,12 +119,12 @@ export default function DailyMissionsCard({
       <CardHeader className="p-4 sm:p-5 pb-3 sm:pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold tracking-tight text-foreground">
+            <CardTitle as="h2" className="flex flex-wrap items-center gap-2 text-base font-bold tracking-tight text-foreground">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
                 <Target className="h-4 w-4" />
               </span>
               <span>Daily Missions</span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                 <ShieldCheck className="h-3 w-3" /> Verified
               </span>
             </CardTitle>

@@ -128,7 +128,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
     const q = searchParams.get("q");
     if (q !== null) setSearchTerm(q);
   }, [searchParams]);
-  const [selectedGenre, setSelectedGenre] = useState("all");
+  const [selectedGenre, setSelectedGenre] = useState(() => searchParams.get("category") || "all");
   const [selectedSubject, setSelectedSubject] = useState("all");
   const [selectedClass, setSelectedClass] = useState("all");
   const [selectedLang, setSelectedLang] = useState("all");

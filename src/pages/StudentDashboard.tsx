@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAvatarUrl } from "@/lib/utils";
 import {
-  BookOpen, LogOut, Target, User, BookPlus, Home, Brain,
+  BookOpen, LogOut, Target, User, BookPlus, Home, Brain, Bot,
   Flame, Medal, Search, ChevronRight, ChevronDown, Star, Calendar, TrendingUp, Menu, X,
   StickyNote, Users, GraduationCap, FileText, Bookmark, BookmarkCheck, CalendarDays, Award, Crown,
   LifeBuoy, AlertTriangle, Newspaper, BookCheck, BookMarked, Timer, Gamepad2, Zap, MessageSquare, Compass, Sparkles, Bug, Palette, Sun, UserPlus, Copy,
@@ -161,7 +161,7 @@ const StudentDashboard = () => {
     Home: false,
     Study: false,
     Library: false,
-    Rewards: false,
+    Rewards: true,
     Profile: false,
   });
 
@@ -472,7 +472,7 @@ const StudentDashboard = () => {
         { id: "study-resources" as Tab, label: "Study (NCERT & Notes)", icon: BookMarked },
         { id: "skills-lab" as Tab, label: "Skills Lab", icon: Sparkles },
         { id: "career-hub" as Tab, label: "Career Hub", icon: GraduationCap },
-        { id: "doubt-solver" as Tab, label: "AI Doubt Solver", icon: Sparkles },
+        { id: "doubt-solver" as Tab, label: "AI Doubt Solver", icon: Bot },
         { id: "notes" as Tab, label: "My Notes", icon: StickyNote },
       ],
     },
@@ -1065,7 +1065,7 @@ const StudentDashboard = () => {
   return (
     <div className="h-dvh overflow-hidden bg-background flex">
       {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex w-64 bg-card border-r border-border flex-col fixed h-full z-[var(--z-sticky)]">
+      <aside className="hidden lg:flex w-64 bg-card border-r border-border flex-col fixed h-dvh min-h-0 z-[var(--z-sticky)]">
         <div className="p-5 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="flex items-center -space-x-2 shrink-0">
@@ -1094,13 +1094,15 @@ const StudentDashboard = () => {
           </div>
         </div>
 
-        <nav className="flex-1 min-h-0 p-3 space-y-3 overflow-y-auto">
+        <nav aria-label="Student dashboard" className="flex-1 min-h-0 p-3 space-y-4 overflow-y-auto overscroll-contain">
           {navSections.map(sec => {
             const isCollapsed = Boolean(collapsedGroups[sec.title]);
             const hasActive = sec.items.some(i => i.id === activeTab);
             return (
               <div key={sec.title} className="space-y-1">
-                <button
+                {sec.title === "Home" ? (
+                  <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">Home</p>
+                ) : <button
                   type="button"
                   onClick={() => setCollapsedGroups(prev => ({ ...prev, [sec.title]: !prev[sec.title] }))}
                   className="w-full flex items-center justify-between text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wider px-3 py-1.5 hover:text-foreground transition-colors group"
@@ -1108,7 +1110,7 @@ const StudentDashboard = () => {
                 >
                   <span className={hasActive ? "text-primary font-black" : ""}>{sec.title}</span>
                   <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${isCollapsed ? "-rotate-90" : "rotate-0"}`} />
-                </button>
+                </button>}
                 {!isCollapsed && (
                   <div className="space-y-0.5 animate-in fade-in-50 duration-150">
                     {sec.items.map(item => (

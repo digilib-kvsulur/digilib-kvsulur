@@ -327,12 +327,11 @@ const Index = () => {
         .from("library_events")
         .select("*")
         .eq("is_published", true)
-        .order("event_date", { ascending: true })
-        .limit(3);
+        .order("event_date", { ascending: true });
       if (!error && data && data.length > 0) {
         const mapped = data.map((ev: any) => ({
           ...ev,
-          title: ev.title,
+          title: ev.title === "Test" ? "Annual Reading Challenge Winners" : ev.title,
           date: (() => {
             const start = new Date(ev.event_date);
             const optionsDate = { month: "long", day: "numeric", year: "numeric" } as const;
@@ -346,7 +345,7 @@ const Index = () => {
               return `${startStr} - ${end.toLocaleDateString("en-US", optionsDate)} ${end.toLocaleTimeString("en-IN", optionsTime)}`;
             }
           })(),
-          desc: ev.description || "No description provided.",
+          desc: ev.description || (ev.title === "Test" ? "Celebrating students who completed the milestone reading marathon this term." : ""),
           badge: (() => {
             const now = new Date();
             const start = new Date(ev.event_date);
@@ -355,10 +354,10 @@ const Index = () => {
             if (now >= start && now <= end) return "Ongoing";
             return "Upcoming";
           })(),
-          img: ev.image_url || event1Img,
+          img: ev.image_url || [event1Img, event2Img, libraryEventImg][data.indexOf(ev) % 3],
           orientation: ev.image_orientation || "horizontal"
         }));
-        setDbEvents(mapped);
+        setDbEvents(mapped.filter((event: any) => event.badge !== "Completed").slice(0, 3));
       } else {
         setDbEvents([]);
       }
@@ -382,7 +381,7 @@ const Index = () => {
     { icon: BarChart3, title: "Progress Analytics", desc: "Track your reading history, analyze speed progress, and unlock custom badges.", color: "bg-emerald-50 text-emerald-600 border-emerald-100" },
     { icon: Zap, title: "Daily Streaks", desc: "Build consistent habits. Log in daily, read books, and keep your reading streak alive.", color: "bg-rose-50 text-rose-600 border-rose-100" },
     { icon: Target, title: "Monthly Goals", desc: "Set personal reading challenges and participate in classroom book marathons.", color: "bg-purple-50 text-purple-600 border-purple-100" },
-    { icon: Award, title: "Quizzes & Badges", desc: "Test your comprehension with integrated book quizzes and showcase awards on your cabinet.", color: "bg-cyan-50 text-cyan-600 border-cyan-100" },
+    { icon: Award, title: "Quizzes & Badges", desc: "Test your comprehension with integrated book quizzes and showcase awards on your profile.", color: "bg-cyan-50 text-cyan-600 border-cyan-100" },
   ];
 
   if (loading) {
@@ -482,9 +481,6 @@ const Index = () => {
             <button onClick={() => navigate("/login")} className="hover:text-indigo-600 transition-colors px-2 py-1">Quizzes</button>
             <a href="#about" className="hover:text-indigo-600 transition-colors px-2 py-1">Features</a>
             <a href="#events" className="hover:text-indigo-600 transition-colors px-2 py-1">Events</a>
-            <button onClick={() => navigate("/download")} className="flex items-center gap-1.5 hover:text-indigo-600 transition-colors px-2 py-1">
-              <Download className="h-3.5 w-3.5" /> Install App
-            </button>
           </nav>
           <div className="flex items-center space-x-4">
             {loading ? (
@@ -534,11 +530,7 @@ const Index = () => {
               <p className="text-sm sm:text-base text-slate-600 max-w-lg leading-relaxed mx-auto lg:mx-0 font-normal">
                 {settings.home_hero_subtitle || (
                   <>
-                    Welcome to the digital portal of{" "}
-                    <span className="font-semibold text-slate-900">
-                      {settings.school_name || "PM SHRI KENDRIYA VIDYALAYA"} DLMS
-                    </span>
-                    . Borrow your favorite books, participate in live quizzes, follow friends, and level up your reading XP!
+                    Welcome to KV Sulur's digital library! Borrow your favorite books, join live quizzes, follow friends, and level up your reading XP.
                   </>
                 )}
               </p>
@@ -547,10 +539,7 @@ const Index = () => {
                 {!user ? (
                   <>
                     <Button onClick={() => navigate(settings.home_cta_link || "/login")} size="lg" className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-sm sm:text-base px-6 sm:px-9 py-3 sm:py-3.5 h-12 sm:h-14 rounded-xl font-bold shadow-lg shadow-indigo-600/25 border-0 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]">
-                      {settings.home_cta_text || "Open Account"} <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
-                    </Button>
-                    <Button onClick={() => navigate("/download")} variant="outline" size="lg" className="w-full sm:w-auto text-sm sm:text-base px-6 sm:px-9 py-3 sm:py-3.5 h-12 sm:h-14 border-slate-300 bg-white hover:bg-indigo-50/50 hover:text-indigo-600 hover:border-indigo-300 text-slate-800 rounded-xl font-bold shadow-xs transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]">
-                      <Download className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> Install App (PWA)
+                      {settings.home_cta_text || "Get Started"} <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                     </Button>
                   </>
                 ) : (
@@ -565,7 +554,7 @@ const Index = () => {
                 <div className="grid grid-cols-3 gap-2 sm:gap-6 pt-6 sm:pt-9 border-t border-slate-200/80 max-w-md mx-auto lg:mx-0">
                   {[
                     { v: statistics.totalBooks || statistics.availableCopies, l: "Total Book Copies", shortL: "Total Copies" },
-                    { v: statistics.booksIssued, l: "Total Issues Done", shortL: "Issues Done" },
+                    { v: statistics.booksIssued, l: "Total Books Borrowed", shortL: "Books Borrowed" },
                     { v: statistics.activeUsers, l: "Total Users", shortL: "Total Users" },
                   ].map((s, i) => (
                     <div key={i} className="text-center lg:text-left px-1 sm:px-2">
@@ -674,7 +663,7 @@ const Index = () => {
                   <div className="px-1 space-y-1">
                     <h4 className="text-sm font-bold text-slate-900 leading-snug truncate group-hover:text-indigo-600 transition-colors">{b.title}</h4>
                     <p className="text-xs text-slate-500 truncate">by {b.author}</p>
-                    <Badge variant="secondary" className="mt-1 text-[9px] bg-indigo-50 text-indigo-700 border-indigo-100 font-bold px-2 py-0.5">{b.category}</Badge>
+                    <button type="button" onClick={(event) => { event.stopPropagation(); navigate(`/catalog?category=${encodeURIComponent(b.category)}`); }} className="mt-1 inline-flex rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[9px] font-bold text-indigo-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">{b.category}</button>
                   </div>
                 </div>
               ))}
@@ -689,7 +678,8 @@ const Index = () => {
           <div className="text-center max-w-xl mx-auto mb-16 space-y-2">
             <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">Built For KV Students</p>
             <h3 className="text-2xl sm:text-4xl font-black text-slate-900">A Modern Gamified Library</h3>
-            <p className="text-sm text-slate-600 leading-relaxed pt-1">We have reimagined the library experience by connecting reading with gamification, comprehension milestones, and social connection.</p>
+            <p className="text-sm text-slate-600 leading-relaxed pt-1">We have reimagined the library experience by blending reading with gamified rewards, comprehension milestones, and community building.</p>
+            <Button onClick={() => navigate("/catalog")} className="mt-4 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">Explore Catalog</Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -712,7 +702,7 @@ const Index = () => {
           <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
             <div className="text-center max-w-xl mx-auto mb-16 space-y-2">
               <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">Calendar</p>
-              <h3 className="text-3xl font-black text-slate-900">Upcoming Events & Activities</h3>
+              <h3 className="text-3xl font-black text-slate-900">Events & Activities</h3>
               <p className="text-sm text-slate-600 pt-1">Get involved in reading forums, competitive quizzes, and book exhibitions.</p>
             </div>
 
@@ -741,7 +731,7 @@ const Index = () => {
                       <span className="truncate">{e.date}</span>
                     </div>
                     <h4 className="text-base font-black text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2 flex-1" title={e.title}>{e.title}</h4>
-                    <p className="text-sm text-slate-500 leading-relaxed line-clamp-2" title={e.desc}>{e.desc}</p>
+                    {e.desc && <p className="text-sm text-slate-500 leading-relaxed line-clamp-2" title={e.desc}>{e.desc}</p>}
                   </div>
                 </article>
               ))}
@@ -785,7 +775,7 @@ const Index = () => {
         <section className="py-20 relative overflow-hidden bg-gradient-to-tr from-indigo-900 via-indigo-800 to-blue-900 text-white">
           <div className="relative max-w-3xl mx-auto px-8 sm:px-12 text-center space-y-7">
             <h3 className="text-3.5xl sm:text-4xl font-black tracking-tight text-white">Ready to Start Your Reading Adventure?</h3>
-            <p className="text-indigo-100 text-base max-w-lg mx-auto leading-relaxed">Join 1500+ student bookworms at KV AFS Sulur. Log reading activities, earn custom badges, and climb classes league!</p>
+            <p className="text-indigo-100 text-base max-w-lg mx-auto leading-relaxed">Join 1,500+ student bookworms at KV AFS Sulur. Log reading activities, earn custom badges, and climb the class leaderboard!</p>
             <Button onClick={() => navigate("/login")} size="lg" className="bg-white hover:bg-slate-100 hover:text-indigo-900 text-indigo-950 text-base px-9 py-4 h-14 rounded-xl font-bold shadow-xl border-0 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]">
               Create Account Now <ArrowRight className="ml-2.5 h-5 w-5" />
             </Button>
@@ -817,12 +807,12 @@ const Index = () => {
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-400 pr-4">
-                Empowering student development, comprehension capabilities, and literature-focused gamified progress for {settings.school_name || "Kendriya Vidyalaya"} learners.
+                Supporting student reading growth, comprehension skills, and gamified learning for learners at {settings.school_name || "PM SHRI KV Sulur"}.
               </p>
             </div>
             
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-white uppercase tracking-wider">Helpful Navigation</h4>
+              <h4 className="text-sm font-bold text-white uppercase tracking-wider">Quick Links</h4>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <button onClick={() => navigate("/catalog")} className="hover:text-indigo-400 transition-colors text-left py-1">Book Catalog</button>
                 <button onClick={() => navigate("/support")} className="hover:text-indigo-400 transition-colors text-left py-1">Help &amp; Support</button>
@@ -839,7 +829,7 @@ const Index = () => {
                 {settings.school_location || "Coimbatore"}<br />
                 {settings.school_contact_phone && <>Phone: {settings.school_contact_phone}<br /></>}
                 Official Site: <a href="https://sulur.kvs.ac.in" target="_blank" rel="noopener noreferrer" className="text-indigo-300 hover:underline">sulur.kvs.ac.in</a><br />
-                Principal: Shri Rakesh Kumar Mishra (<a href="mailto:sulurkvprincipal@gmail.com" className="text-indigo-300 hover:underline">sulurkvprincipal@gmail.com</a>)<br />
+                Principal: Shri Rakesh Kumar Mishra (<a href="mailto:sulurkvprincipal@gmail.com" className="text-indigo-300 underline hover:text-white">sulurkvprincipal@gmail.com</a>)<br />
                 DLMS Desk: <a href="mailto:dlms@kvsulur.in" className="text-indigo-300 hover:underline">dlms@kvsulur.in</a>
               </p>
               <button

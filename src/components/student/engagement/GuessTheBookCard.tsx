@@ -116,7 +116,7 @@ export default function GuessTheBookCard({
     <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
       <CardHeader className="p-4 sm:p-5 pb-3 sm:pb-3">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
+          <CardTitle as="h2" className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
               <HelpCircle className="h-4 w-4" />
             </span>

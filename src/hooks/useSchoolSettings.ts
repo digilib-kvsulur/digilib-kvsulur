@@ -40,8 +40,8 @@ export const DEFAULT_SCHOOL_SETTINGS: SchoolBrandingSettings = {
   school_website: "https://kvsulur.kvs.ac.in",
   home_hero_title: "A Library That Grows With Every Reader.",
   home_hero_subtitle:
-    "Welcome to the digital portal of PM SHRI KENDRIYA VIDYALAYA, AIR FORCE STATION SULUR - DLMS. Borrow your favorite books, participate in live quizzes, follow friends, and level up your reading XP!",
-  home_cta_text: "Open Account",
+    "Welcome to KV Sulur's digital library! Borrow your favorite books, join live quizzes, follow friends, and level up your reading XP.",
+  home_cta_text: "Get Started",
   home_cta_link: "/login",
   home_show_stats: true,
   home_show_events: true,
