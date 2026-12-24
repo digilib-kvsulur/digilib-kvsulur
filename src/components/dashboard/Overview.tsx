@@ -19,8 +19,6 @@ import { VacationOverviewBanner } from "@/features/vacation";
 import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
-import DailyMissionsCard from "@/components/student/engagement/DailyMissionsCard";
-import GuessTheBookCard from "@/components/student/engagement/GuessTheBookCard";
 import { getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
@@ -710,18 +708,31 @@ export default function Overview({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
         {/* MAIN COLUMN (8 cols on desktop) */}
         <div className="lg:col-span-8 space-y-4 sm:space-y-6 min-w-0">
-          {/* Tier 1 Student Engagement: Daily Missions + Guess the Book (equal height) */}
+          {/* Redirects to the engagement pages */}
           {user?.id && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 items-stretch">
-              <DailyMissionsCard
-                userId={user.id}
-                onPointsClaimed={checkAuth}
-                onNavigateTab={setActiveTab}
-              />
-              <GuessTheBookCard
-                userId={user.id}
-                onPointsClaimed={checkAuth}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab("quests")}
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300"><Target className="h-4 w-4" /></span>
+                  <span className="min-w-0"><span className="block text-sm font-bold text-foreground truncate">Daily Missions</span><span className="block text-[11px] text-muted-foreground truncate">Open daily quests</span></span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("quests")}
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300"><BookOpen className="h-4 w-4" /></span>
+                  <span className="min-w-0"><span className="block text-sm font-bold text-foreground truncate">Guess the Book</span><span className="block text-[11px] text-muted-foreground truncate">Try today’s book clue</span></span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+              </button>
             </div>
           )}
 
@@ -730,7 +741,7 @@ export default function Overview({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setActiveTab("houses")}
+                onClick={() => { setActiveTab("houses"); navigate("?tab=houses"); }}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -871,7 +882,7 @@ export default function Overview({
           )}
 
           {/* Recent Activity Timeline */}
-          <Card className="order-first border border-border/80 rounded-3xl overflow-hidden shadow-sm hover:shadow-md bg-card transition-shadow">
+          <Card className="border border-border/80 rounded-3xl overflow-hidden shadow-sm hover:shadow-md bg-card transition-shadow">
             <CardHeader className="p-4 sm:p-5 pb-3">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-xs sm:text-sm font-extrabold flex items-center gap-2 text-foreground">
