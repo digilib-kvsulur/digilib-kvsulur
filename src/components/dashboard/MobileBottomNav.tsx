@@ -1,7 +1,7 @@
 import {
   Home, BookOpen, FileText, Menu, Brain, User,
   BookCheck, Timer, Award, Medal, CalendarDays, Gamepad2,
-  StickyNote, LifeBuoy, MessageSquare, Palette,
+  StickyNote, LifeBuoy, MessageSquare,
   Newspaper, Bot, Briefcase, FileBadge, Bug
 } from "lucide-react";
 
@@ -16,7 +16,7 @@ interface MobileBottomNavProps {
 const primaryTabs: { id: Tab; label: string; icon: React.ElementType; center?: boolean }[] = [
   { id: "overview", label: "Home", icon: Home },
   { id: "study-resources", label: "Study", icon: BookOpen },
-  { id: "quizzes", label: "Quizzes", icon: Brain },
+  { id: "quizzes", label: "Quiz", icon: Brain },
   { id: "games", label: "Games", icon: Gamepad2 },
 ];
 

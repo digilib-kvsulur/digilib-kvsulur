@@ -9,7 +9,7 @@ const WIN_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5,
 const LADDERS: Record<number, number> = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
 const SNAKES: Record<number, number> = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 36, 93: 73, 95: 75, 99: 78 };
 
-function TicTacToe({ onComplete }: GameProps) {
+function TicTacToe({ onComplete, onExit }: GameProps) {
   const [board, setBoard] = useState<string[]>(Array(9).fill(""));
   const [turn, setTurn] = useState<"X" | "O">("X");
   const [finished, setFinished] = useState(false);

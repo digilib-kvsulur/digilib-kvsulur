@@ -13,6 +13,9 @@ export function useLibraryMapVisibility() {
       .maybeSingle()
       .then(({ data }) => {
         if (active) setVisible(data?.value === true || data?.value === "true");
+      })
+      .catch(() => {
+        if (active) setVisible(false);
       });
 
     return () => { active = false; };

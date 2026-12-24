@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -56,7 +56,7 @@ export default function FriendsChat({ userId }: { userId: string }) {
         setExpiryHours(String(Math.min(24, safeMax)));
         setConfigLoading(false);
       })
-      .catch(() => { if (mounted) setConfigLoading(false); });
+      .then(undefined, () => { if (mounted) setConfigLoading(false); });
     return () => { mounted = false; };
   }, []);
 
@@ -71,7 +71,7 @@ export default function FriendsChat({ userId }: { userId: string }) {
         .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`).gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: false }).limit(100),
     ]);
-    const recents = [...new Set((recentMessages || []).map((m: any) => m.sender_id === userId ? m.recipient_id : m.sender_id))];
+    const recents: string[] = [...new Set<string>((recentMessages || []).map((m: any) => m.sender_id === userId ? m.recipient_id : m.sender_id))];
     setFriends((profiles || []) as Friend[]);
     setRecentFriendIds(recents);
     setLoading(false);
