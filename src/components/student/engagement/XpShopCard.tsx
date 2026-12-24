@@ -177,7 +177,7 @@ export default function XpShopCard({
               <span>XP Perk Shop</span>
             </CardTitle>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Equipped rings, title tags & name colors show live on the Leaderboard!
+              Your items boost your leaderboard score: equipped items count 1.5×, other owned items 0.5×.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

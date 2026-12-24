@@ -139,6 +139,9 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
 
   return (
     <div className="space-y-4">
+      <p className="rounded-xl border border-primary/15 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+        XP Shop items add to your score: equipped items count 1.5× their XP value; other owned items count 0.5×.
+      </p>
       {/* Stats Summary Row */}
       <div className={`grid grid-cols-2 ${currentUserRank ? "md:grid-cols-4" : "md:grid-cols-3"} gap-4 mb-2`}>
         {currentUserRank && (
