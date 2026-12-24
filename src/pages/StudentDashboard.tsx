@@ -12,7 +12,7 @@ import {
   BookOpen, LogOut, Target, User, BookPlus, Home, Brain, Bot,
   Flame, Medal, Search, ChevronRight, ChevronDown, Star, Calendar, TrendingUp, Menu, X,
   StickyNote, Users, GraduationCap, FileText, Bookmark, BookmarkCheck, CalendarDays, Award, Crown,
-  LifeBuoy, AlertTriangle, Newspaper, BookCheck, BookMarked, Timer, Gamepad2, Zap, MessageSquare, Compass, Sparkles, Bug, Palette, Sun, UserPlus, Copy,
+  LifeBuoy, AlertTriangle, Newspaper, BookCheck, BookMarked, Timer, Gamepad2, Zap, MessageSquare, Compass, Sparkles, Bug, UserPlus, Copy,
   ShoppingBag
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -346,22 +346,18 @@ const StudentDashboard = () => {
   const [activeBounty, setActiveBounty] = useState<any>(null);
   const [activeLoan, setActiveLoan] = useState<any>(null);
   const [bountyVisible, setBountyVisible] = useState(true);
-  const [uiReformVisible, setUiReformVisible] = useState(true);
   const { campaign: vacationCampaign } = useActiveVacationCampaign();
 
   useEffect(() => {
     supabase
       .from("system_settings")
       .select("key, value")
-      .in("key", ["bug_bounty_visible_to_students", "ui_reform_visible_to_students"])
+      .in("key", ["bug_bounty_visible_to_students"])
       .then(({ data }) => {
         if (data) {
           data.forEach((row) => {
             if (row.key === "bug_bounty_visible_to_students") {
               setBountyVisible(row.value !== "false" && row.value !== false);
-            }
-            if (row.key === "ui_reform_visible_to_students") {
-              setUiReformVisible(row.value !== "false" && row.value !== false);
             }
           });
         }
@@ -494,9 +490,7 @@ const StudentDashboard = () => {
         ...(FEATURE_FLAGS.communityAndFriendsChat ? [
           { id: "invite" as Tab, label: "Invite Friends (+250 XP)", icon: UserPlus },
         ] : []),
-        { id: "vacation" as Tab, label: "Vacation Campaign", icon: Sun },
         ...(bountyVisible ? [{ id: "bounty" as Tab, label: "Bug Bounty", icon: Bug }] : []),
-        ...(uiReformVisible ? [{ id: "ui-reform" as Tab, label: "UI Reform Challenge", icon: Palette }] : []),
         { id: "events" as Tab, label: "Events", icon: CalendarDays },
       ],
     },
@@ -509,7 +503,7 @@ const StudentDashboard = () => {
         { id: "profile" as Tab, label: "My Profile", icon: User },
       ],
     },
-  ], [periodicalsVisible, hasCertificates, bountyVisible, uiReformVisible, hasEventWinnerRelease, hasRotationalRelease]);
+  ], [periodicalsVisible, hasCertificates, bountyVisible, hasEventWinnerRelease, hasRotationalRelease]);
 
   const navItems = useMemo(() => {
     return navSections.flatMap((s) => s.items);
@@ -560,7 +554,7 @@ const StudentDashboard = () => {
 
     if (tabParam && !FEATURE_FLAGS.communityAndFriendsChat && ["community", "chat", "invite"].includes(tabParam)) return;
     const legacyLearningTabs: Tab[] = ["materials", "ncert", "study-guide", "study", "books"];
-    if (tabParam && (navItems.some(n => n.id === tabParam) || legacyLearningTabs.includes(tabParam) || tabParam === "rotational-results" || tabParam === "event-results")) {
+    if (tabParam && (navItems.some(n => n.id === tabParam) || legacyLearningTabs.includes(tabParam) || tabParam === "rotational-results" || tabParam === "event-results" || tabParam === "vacation" || tabParam === "ui-reform")) {
       if (tabParam === "books") {
         setActiveTab("issued");
       } else if (tabParam === "study") {
