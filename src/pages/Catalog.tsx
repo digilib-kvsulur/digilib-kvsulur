@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import BookRequestForm from "@/components/BookRequestForm";
 import BookDetailDialog from "@/components/catalog/BookDetailDialog";
 import LibraryMapExplorer from "@/components/student/LibraryMapExplorer";
+import { useLibraryMapVisibility } from "@/hooks/useLibraryMapVisibility";
 import { catalogWorkKey, displayGenre, isbnCoverUrl, normalizeAuthorName, normalizeBookTitle, normalizeIsbn } from "@/lib/catalogDisplay";
 
 const BookCoverPlaceholder = ({
@@ -122,6 +123,7 @@ const allFilterLabel = (label: string) => label === "Class" ? "All Classes" : `A
 
 const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
   const [searchParams] = useSearchParams();
+  const libraryMapVisible = useLibraryMapVisibility();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
   useEffect(() => {
@@ -549,7 +551,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                 </div>
               </button>
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                <Button
+                {libraryMapVisible && <Button
                   onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")}
                   variant="outline"
                   size="sm"
@@ -558,7 +560,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                 >
                   <Compass className="h-4 w-4" />
                   <span className="hidden sm:inline ml-1.5">{viewMode === "grid" ? "Library Map" : "View Books"}</span>
-                </Button>
+                </Button>}
                 <Button onClick={handleRequestNewBook} variant="outline" size="sm" className="min-h-11 rounded-xl px-2.5 sm:px-3 text-xs font-bold">
                   <Plus className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">Request Book</span><span className="sm:hidden">Request</span>
                 </Button>
@@ -614,7 +616,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
             </Button>
             {embedded && (
               <>
-                <Button
+                {libraryMapVisible && <Button
                   type="button"
                   variant={viewMode === "map" ? "default" : "outline"}
                   size="icon"
@@ -623,7 +625,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
                   className="h-10 w-10 shrink-0 rounded-xl"
                 >
                   <Compass className="h-4 w-4" />
-                </Button>
+                </Button>}
                 <Button
                   type="button"
                   variant="outline"
@@ -669,9 +671,9 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
             <Button variant="outline" onClick={() => setShowMobileFilters(true)} className="h-9 rounded-xl text-xs"><SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />More filters</Button>
             {embedded && (
               <>
-                <Button type="button" variant={viewMode === "map" ? "default" : "outline"} onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")} className="h-9 rounded-xl text-xs">
+                {libraryMapVisible && <Button type="button" variant={viewMode === "map" ? "default" : "outline"} onClick={() => setViewMode(viewMode === "grid" ? "map" : "grid")} className="h-9 rounded-xl text-xs">
                   <Compass className="mr-1.5 h-3.5 w-3.5" />{viewMode === "grid" ? "Library Map" : "View Books"}
-                </Button>
+                </Button>}
                 <Button type="button" variant="outline" onClick={handleRequestNewBook} className="h-9 rounded-xl text-xs">
                   <Plus className="mr-1.5 h-3.5 w-3.5" />Request Book
                 </Button>
@@ -822,7 +824,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
       </Dialog>
 
       <div className={embedded ? "relative z-10" : "max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10"}>
-        {viewMode === "map" ? (
+        {viewMode === "map" && libraryMapVisible ? (
           <div className="bg-card rounded-2xl p-4 sm:p-6 border border-border shadow-xs mb-8">
             <LibraryMapExplorer />
           </div>
@@ -977,7 +979,7 @@ const Catalog = ({ embedded = false }: { embedded?: boolean }) => {
         )}
       </div>
 
-      <BookDetailDialog book={detailBook} userId={user?.id || null} open={!!detailBook} onOpenChange={o => !o && setDetailBook(null)} />
+      <BookDetailDialog book={detailBook} userId={user?.id || null} open={!!detailBook} onOpenChange={o => !o && setDetailBook(null)} libraryMapVisible={libraryMapVisible} />
     </div>
   );
 };

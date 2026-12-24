@@ -10,8 +10,8 @@ import BookShelfLocator from "@/components/student/BookShelfLocator";
 import { fetchPointsPerReview } from "@/lib/librarySettings";
 import { incrementUserActivityStat } from "@/lib/userActivityStatsCache";
 
-export default function BookDetailDialog({ book, userId, open, onOpenChange }: {
-  book: any; userId: string | null; open: boolean; onOpenChange: (o: boolean) => void;
+export default function BookDetailDialog({ book, userId, open, onOpenChange, libraryMapVisible = false }: {
+  book: any; userId: string | null; open: boolean; onOpenChange: (o: boolean) => void; libraryMapVisible?: boolean;
 }) {
   const { toast } = useToast();
   const [reviews, setReviews] = useState<any[]>([]);
@@ -101,11 +101,11 @@ export default function BookDetailDialog({ book, userId, open, onOpenChange }: {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        {libraryMapVisible && <div className="flex items-center gap-2">
            <Button variant="outline" size="sm" className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-bold" onClick={() => setShowMap(true)}>
              <MapPin className="h-4 w-4 mr-2" /> Locate on Library Map
            </Button>
-        </div>
+        </div>}
 
         {book.description && <p className="text-sm text-muted-foreground">{book.description}</p>}
 
