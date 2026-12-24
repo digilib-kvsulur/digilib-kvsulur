@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLoginStreak } from "@/hooks/useLoginStreak";
 import { usePushSubscription } from "@/hooks/usePushSubscription";
 import { useSchoolSettings } from "@/hooks/useSchoolSettings";
+import { useLibraryMapVisibility } from "@/hooks/useLibraryMapVisibility";
 import { Progress } from "@/components/ui/progress";
 
 import Overview from "@/components/dashboard/Overview";
@@ -346,21 +347,18 @@ const StudentDashboard = () => {
   const [activeBounty, setActiveBounty] = useState<any>(null);
   const [activeLoan, setActiveLoan] = useState<any>(null);
   const [bountyVisible, setBountyVisible] = useState(true);
-  const [libraryMapVisible, setLibraryMapVisible] = useState(false);
+  const libraryMapVisible = useLibraryMapVisibility();
 
   useEffect(() => {
     supabase
       .from("system_settings")
       .select("key, value")
-      .in("key", ["bug_bounty_visible_to_students", "library_map_visible_to_students"])
+      .in("key", ["bug_bounty_visible_to_students"])
       .then(({ data }) => {
         if (data) {
           data.forEach((row) => {
             if (row.key === "bug_bounty_visible_to_students") {
               setBountyVisible(row.value !== "false" && row.value !== false);
-            }
-            if (row.key === "library_map_visible_to_students") {
-              setLibraryMapVisible(row.value === true || row.value === "true");
             }
           });
         }
