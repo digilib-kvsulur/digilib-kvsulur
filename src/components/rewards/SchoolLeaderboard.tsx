@@ -199,12 +199,15 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
               >
                 <div className="text-center">
                   <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
-                  <Avatar className={`h-12 w-12 mx-auto mb-2 ${frameClass}`}>
-                    {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
-                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
-                      {entry.first_name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative mx-auto mb-2 h-12 w-12">
+                    <Avatar className={`h-12 w-12 ${frameClass}`}>
+                      {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                      <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                        {entry.first_name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    {entry.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-xl leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
+                  </div>
                   <h4 className={`break-words text-sm font-semibold ${nameStyle || "text-foreground"}`}>{entry.full_name}</h4>
                   {titleMeta && (
                     <div className="mt-1 flex justify-center">
@@ -241,10 +244,13 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 } ${onEntryClick ? 'cursor-pointer' : ''}`}
               >
                 <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
-                <Avatar className={`h-9 w-9 shrink-0 ${frameClass}`}>
-                  {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
-                  <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className="relative h-9 w-9 shrink-0">
+                  <Avatar className={`h-9 w-9 ${frameClass}`}>
+                    {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                    <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  {entry.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-base leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className={`text-sm font-medium truncate ${nameStyle || "text-foreground"}`}>{entry.full_name}</span>

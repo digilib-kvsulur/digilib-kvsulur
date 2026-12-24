@@ -26,16 +26,19 @@ import {
   ShoppingBag,
   Sparkles,
   Snowflake,
+  Zap,
 } from "lucide-react";
 
-type CategoryFilter = "all" | "perk" | "frame" | "title" | "name_style";
+type CategoryFilter = "all" | "perk" | "xp_boost" | "frame" | "title" | "name_style";
 
 interface ShopItem {
   key: string;
-  category: "perk" | "frame" | "title" | "name_style";
+  category: "perk" | "xp_boost" | "frame" | "title" | "name_style";
   name: string;
   description: string;
   cost_xp: number;
+  xp_multiplier?: number;
+  duration_hours?: number;
   owned: boolean;
   equipped: boolean;
   req_type?: string;
@@ -51,12 +54,14 @@ interface ShopState {
   active_frame: string | null;
   active_title: string | null;
   active_name_style: string | null;
+  active_xp_2x_until: string | null;
   items: ShopItem[];
 }
 
 const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "perk", label: "Perks" },
+  { id: "xp_boost", label: "XP Boosts" },
   { id: "frame", label: "Rings" },
   { id: "title", label: "Title Tags" },
   { id: "name_style", label: "Name Colors" },
@@ -110,8 +115,10 @@ export default function XpShopCard({
         return;
       }
       toast({
-        title: `Unlocked: ${item.name}!`,
-        description: `Spent ${Number(item.cost_xp).toLocaleString()} XP. Visible on the leaderboard!`,
+        title: item.category === "xp_boost" ? "2× XP boost activated!" : `Unlocked: ${item.name}!`,
+        description: item.category === "xp_boost"
+          ? `Your boost is active through ${new Date(data.boost_ends_at).toLocaleString()}. Any active boost was extended.`
+          : `Spent ${Number(item.cost_xp).toLocaleString()} XP. Visible on the leaderboard!`,
       });
       setConfirmItem(null);
       await load();
@@ -179,10 +186,15 @@ export default function XpShopCard({
               <span>XP Perk Shop</span>
             </CardTitle>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Your items boost your leaderboard score: equipped items count 1.5×, other owned items 0.5×.
+              Equipped cosmetics count 1.5× and other owned items 0.5× toward rank. Buy timed 2× XP boosts below.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {state.active_xp_2x_until && new Date(state.active_xp_2x_until).getTime() > Date.now() && (
+              <Badge className="bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 text-[11px] font-black">
+                <Zap className="mr-1 h-3 w-3" /> 2× XP until {new Date(state.active_xp_2x_until).toLocaleString()}
+              </Badge>
+            )}
             <Badge variant="outline" className="text-[11px] font-bold gap-1">
               <Snowflake className="h-3 w-3 text-sky-500" />
               {state.streak_freezes}/2 Freezes

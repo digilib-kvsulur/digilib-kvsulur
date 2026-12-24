@@ -4,7 +4,7 @@ export interface CosmeticTitleMeta {
 }
 
 export const FRAME_RING_CLASSES: Record<string, string> = {
-  frame_santa_cap: "relative ring-[3px] ring-red-500 ring-offset-2 ring-offset-background shadow-md shadow-red-500/40 before:absolute before:-top-3 before:-right-2 before:z-10 before:text-xl before:content-['🎅']",
+  frame_santa_cap: "ring-[3px] ring-red-500 ring-offset-2 ring-offset-background shadow-md shadow-red-500/40",
   frame_mint: "ring-2 ring-teal-400 ring-offset-2 ring-offset-background shadow-xs shadow-teal-400/25",
   frame_emerald: "ring-2 ring-emerald-500 ring-offset-2 ring-offset-background shadow-sm shadow-emerald-500/30",
   frame_sky: "ring-2 ring-sky-500 ring-offset-2 ring-offset-background shadow-sm shadow-sky-500/35",

@@ -11,12 +11,14 @@ export function useLibraryMapVisibility() {
       .select("value")
       .eq("key", "library_map_visible_to_students")
       .maybeSingle()
-      .then(({ data }) => {
-        if (active) setVisible(data?.value === true || data?.value === "true");
-      })
-      .catch(() => {
+      .then(
+        ({ data }) => {
+          if (active) setVisible(data?.value === true || data?.value === "true");
+        },
+        () => {
         if (active) setVisible(false);
-      });
+        },
+      );
 
     return () => { active = false; };
   }, []);

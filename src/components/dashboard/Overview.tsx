@@ -432,6 +432,7 @@ export default function Overview({
                   {fullName[0] || "S"}
                 </AvatarFallback>
               </Avatar>
+              {user?.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-2xl leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
               <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>
 
