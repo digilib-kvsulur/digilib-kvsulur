@@ -27,6 +27,31 @@ ON CONFLICT (key) DO UPDATE SET
   xp_multiplier = EXCLUDED.xp_multiplier,
   duration_hours = EXCLUDED.duration_hours;
 
+-- XP boosts are temporary services, so they don't count as owned inventory
+-- for the separate shop-item leaderboard bonus.
+CREATE OR REPLACE FUNCTION public.xp_shop_leaderboard_bonus(p_user uuid)
+RETURNS bigint
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COALESCE(ROUND(SUM(
+    i.cost_xp::numeric * CASE
+      WHEN i.key = p.active_frame
+        OR i.key = p.active_title
+        OR i.key = p.active_name_style THEN 1.5
+      ELSE 0.5
+    END
+  )), 0)::bigint
+  FROM public.user_xp_purchases purchase
+  JOIN public.xp_shop_items i ON i.key = purchase.item_key
+  JOIN public.profiles p ON p.id = purchase.user_id
+  WHERE purchase.user_id = p_user
+    AND i.category <> 'xp_boost';
+$$;
+REVOKE ALL ON FUNCTION public.xp_shop_leaderboard_bonus(uuid) FROM PUBLIC, anon, authenticated;
+
 CREATE TABLE IF NOT EXISTS public.user_xp_boosts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
