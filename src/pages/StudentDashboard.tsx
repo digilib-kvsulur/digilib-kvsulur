@@ -81,7 +81,7 @@ import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 import StudentMobileNav from "@/components/dashboard/StudentMobileNav";
 import { useBackHandler } from "@/hooks/useBackHandler";
 import UIReformChallengeView from "@/components/community/UIReformChallengeView";
-import { VacationPromoStrip, VacationStudentPage, useActiveVacationCampaign } from "@/features/vacation";
+import { VacationPromoStrip, VacationStudentPage } from "@/features/vacation";
 import { InviteTab } from "@/features/invite";
 import EventWinnerReleasePage, { EventWinnerReleaseBanner } from "@/components/dashboard/EventWinnerReleasePage";
 import RotationalWinnerReleasePage, { RotationalWinnerReleaseBanner } from "@/components/dashboard/RotationalWinnerReleasePage";
@@ -347,7 +347,6 @@ const StudentDashboard = () => {
   const [activeLoan, setActiveLoan] = useState<any>(null);
   const [bountyVisible, setBountyVisible] = useState(true);
   const [libraryMapVisible, setLibraryMapVisible] = useState(false);
-  const { campaign: vacationCampaign } = useActiveVacationCampaign();
 
   useEffect(() => {
     supabase
@@ -1529,7 +1528,6 @@ const StudentDashboard = () => {
           setMobileNavOrigin("bottom");
           setMobileNavOpen(true);
         }}
-        showVacationCenter={Boolean(vacationCampaign && ["active", "paused"].includes(vacationCampaign.status))}
       />
     </div>
   );

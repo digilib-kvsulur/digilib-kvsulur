@@ -1,7 +1,7 @@
 import {
   Home, BookOpen, FileText, Menu, Brain, User,
   BookCheck, Timer, Award, Medal, CalendarDays, Gamepad2,
-  StickyNote, LifeBuoy, MessageSquare, Gamepad2, Sparkles, Palette, Sun,
+  StickyNote, LifeBuoy, MessageSquare, Palette,
   Newspaper, Bot, Briefcase, FileBadge, Bug
 } from "lucide-react";
 
@@ -11,7 +11,6 @@ interface MobileBottomNavProps {
   activeTab: Tab;
   onTabChange: (tab: Tab) => void;
   onOpenMenu: () => void;
-  showVacationCenter?: boolean;
 }
 
 const primaryTabs: { id: Tab; label: string; icon: React.ElementType; center?: boolean }[] = [
@@ -92,7 +91,6 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
     title: "Study",
     items: [
       { id: "study-resources", label: "Study (NCERT & Notes)", icon: BookOpen },
-      { id: "skills-lab", label: "Skills Lab", icon: Sparkles },
       { id: "career-hub", label: "Career Hub", icon: Briefcase },
       { id: "doubt-solver", label: "AI Doubt Solver", icon: Bot },
       { id: "notes", label: "My Notes", icon: StickyNote },
@@ -103,7 +101,6 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
     items: [
       { id: "issued", label: "My Books & Issues", icon: BookCheck },
       { id: "catalog", label: "Books Catalog", icon: BookOpen },
-      { id: "locator", label: "Library Map", icon: Compass },
       { id: "periodicals", label: "Periodicals", icon: Newspaper },
     ],
   },
@@ -115,10 +112,8 @@ export const mobileNavSections: { title: string; items: { id: Tab; label: string
       { id: "certificates", label: "Certificates", icon: FileBadge },
       { id: "rankings", label: "Rankings", icon: Medal },
       { id: "events", label: "Events", icon: CalendarDays },
-      { id: "vacation", label: "Vacation Campaign", icon: Sun },
       { id: "bounty", label: "Bug Bounty", icon: Bug },
       { id: "games", label: "Games Corner", icon: Gamepad2 },
-      { id: "ui-reform", label: "UI Reform", icon: Palette },
     ],
   },
   {
