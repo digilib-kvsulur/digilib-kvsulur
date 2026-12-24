@@ -97,6 +97,7 @@ const HouseWarsCard = lazy(() => import("@/components/student/engagement/HouseWa
 const ReadingDuelsCard = lazy(() => import("@/components/student/engagement/ReadingDuelsCard"));
 const ReadingPassportCard = lazy(() => import("@/components/student/engagement/ReadingPassportCard"));
 const XpShopCard = lazy(() => import("@/components/student/engagement/XpShopCard"));
+import ChristmasSeasonCard from "@/components/student/engagement/ChristmasSeasonCard";
 
 type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "quests" | "houses" | "passport" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
 
@@ -1119,7 +1120,7 @@ const StudentDashboard = () => {
                         title={item.label}
                         aria-label={item.label}
                         onClick={() => setActiveTab(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                        className={`w-full min-h-11 flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                           activeTab === item.id
                             ? 'gradient-primary text-primary-foreground shadow-sm shadow-primary/25 font-bold'
                             : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
@@ -1337,7 +1338,7 @@ const StudentDashboard = () => {
           {activeTab === "curriculum" && <TeacherCurriculumLists studentClass={user?.student_class} />}
 
           {/* Games Corner */}
-          {activeTab === "games" && user?.id && <GamesCorner userId={user.id} onPointsEarned={checkAuth} />}
+          {activeTab === "games" && user?.id && <div className="space-y-5"><ChristmasSeasonCard onNavigateTab={(t) => setActiveTab(t as Tab)} /><GamesCorner userId={user.id} onPointsEarned={checkAuth} /></div>}
 
           {/* Study Tracker */}
           {activeTab === "study" && user?.id && (
@@ -1373,6 +1374,7 @@ const StudentDashboard = () => {
           {activeTab === "quests" && user?.id && (
             <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading Daily Quests…</div>}>
               <div className="space-y-5">
+                <ChristmasSeasonCard onNavigateTab={(t) => setActiveTab(t as Tab)} />
                 <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     <Target className="h-4 w-4 text-foreground" /> Daily Habits
@@ -1398,6 +1400,7 @@ const StudentDashboard = () => {
           {activeTab === "houses" && user?.id && (
             <Suspense fallback={<div className="py-10 text-center text-sm text-muted-foreground">Loading House Wars…</div>}>
               <div className="space-y-5">
+                <ChristmasSeasonCard onNavigateTab={(t) => setActiveTab(t as Tab)} />
                 <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     <Shield className="h-4 w-4 text-foreground" /> Friendly Competition

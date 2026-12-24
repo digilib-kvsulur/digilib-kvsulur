@@ -465,10 +465,28 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
       <Card className="overflow-hidden rounded-2xl border-primary/15 bg-gradient-to-r from-primary/5 to-amber-500/5">
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5">
           <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground"><span className="text-[9px] font-bold uppercase">Trail</span><span className="text-lg font-black">{trailStage}</span></div>
-          <div className="min-w-0 flex-1"><div className="mb-1.5 flex items-center justify-between gap-2 text-xs"><span className="font-semibold">Your game trail</span><span className="text-muted-foreground tabular-nums">{unlockedCount} games open · {Math.max(0, games.length - unlockedCount)} ahead</span></div><Progress className="h-2.5 bg-primary/15" value={nextUnlockXp === null ? 100 : Math.max(4, Math.min(100, (totalXp / nextUnlockXp) * 100))} aria-label="Progress toward the next game unlock" /><p className="mt-1.5 text-[11px] text-muted-foreground">{nextUnlockXp === null ? "Every game is unlocked. Choose any challenge!" : `${xpUntilUnlock} XP to unlock game #${unlockedCount + 1}.`} Earn XP in any open game to explore further.</p></div>
+          <div className="min-w-0 flex-1"><div className="mb-1.5 flex items-center justify-between gap-2 text-xs"><span className="font-semibold">Your game trail</span><span className="text-muted-foreground tabular-nums">{unlockedCount} games open · {Math.max(0, games.length - unlockedCount)} ahead</span></div><Progress className="h-2.5 bg-primary/15" value={nextUnlockXp === null ? 100 : Math.max(4, Math.min(100, (totalXp / nextUnlockXp) * 100))} aria-label="Progress toward the next game unlock" /><p className="mt-1.5 text-xs text-muted-foreground">{nextUnlockXp === null ? "Every game is unlocked. Choose any challenge!" : `${xpUntilUnlock} XP to unlock game #${unlockedCount + 1}.`} Earn XP in any open game to explore further.</p></div>
           <div className="flex flex-wrap gap-1.5">{progressStats.total_plays >= 1 && <Badge variant="secondary"><Trophy className="mr-1 h-3 w-3" />First clear</Badge>}{progressStats.wins >= 5 && <Badge variant="secondary"><Star className="mr-1 h-3 w-3" />Five wins</Badge>}{progressStats.current_streak >= 3 && <Badge variant="secondary"><Flame className="mr-1 h-3 w-3" />3-day streak</Badge>}{totalXp >= 1000 && <Badge className="bg-gradient-to-r from-amber-500 to-fuchsia-500 text-white"><Sparkles className="mr-1 h-3 w-3" />Arcade glow</Badge>}</div>
         </CardContent>
       </Card>
+
+      {plays.length > 0 && (
+        <Card className="border-border/50">
+          <CardContent className="p-5">
+            <h3 className="mb-3 text-sm font-semibold">Recent plays</h3>
+            <div className="space-y-2">
+              {plays.slice(0, 6).map((p) => (
+                <div key={p.id} className="flex items-center justify-between gap-3 border-b border-border/40 pb-2 text-sm last:border-0">
+                  <span className="min-w-0 truncate capitalize">{p.game_key.replace(/-/g, " ")}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    Score {p.score} · {p.points_earned > 0 ? `+${p.points_earned} XP` : "No XP"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <ArcadeSocial userId={userId} games={games} onStartDuel={startDuel} />
 
@@ -482,8 +500,8 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
         </Card>
       ) : (
         <div className="space-y-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter games by category">
-          {categories.map((category) => <Button key={category} size="sm" variant={selectedCategory === category ? "default" : "outline"} className="rounded-full capitalize" onClick={() => setSelectedCategory(category)}>{category === "all" ? "All games" : category.replace(/-/g, " ")}</Button>)}
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter games by category">
+          {categories.map((category) => <Button key={category} size="sm" variant={selectedCategory === category ? "default" : "outline"} className="shrink-0 rounded-full capitalize" onClick={() => setSelectedCategory(category)}>{category === "all" ? "All games" : category.replace(/-/g, " ")}</Button>)}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleGames.map((g) => {
@@ -493,7 +511,7 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
             const unlocked = gameIndex < unlockedCount;
             const limitHit = g.daily_play_limit > 0 && used >= g.daily_play_limit;
             return (
-              <Card key={g.id} className={`group overflow-hidden rounded-2xl border-border/60 transition-all ${unlocked ? "hover:-translate-y-0.5 hover:shadow-lg" : "opacity-75"}`}>
+              <Card key={g.id} className={`group overflow-hidden rounded-2xl border-border/60 transition-all ${unlocked ? "hover:-translate-y-0.5 hover:shadow-lg" : "bg-muted/30"}`}>
                 <div className={`h-1.5 bg-gradient-to-r ${ACCENTS[g.key] || "from-primary to-accent"}`} />
                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -513,31 +531,13 @@ export default function GamesCorner({ userId, onPointsEarned }: { userId: string
                     )}
                   </div>
                   <Button className="min-h-11 w-full" variant={limitHit || !unlocked ? "outline" : "default"} onClick={() => openGame(g)} disabled={limitHit || !unlocked}>
-                    {!unlocked ? <><LockKeyhole className="mr-1 h-4 w-4" />Unlock with {gameIndex < 20 ? 150 : 400} XP</> : limitHit ? "Come back tomorrow!" : <><Play className="mr-1 h-4 w-4" />Play now</>}
+                    {!unlocked ? <><LockKeyhole className="mr-1 h-4 w-4" />Earn {gameIndex < 20 ? 150 : 400} XP to unlock</> : limitHit ? "Come back tomorrow!" : <><Play className="mr-1 h-4 w-4" />Play now</>}
                   </Button>
                 </CardContent>
               </Card>
             );
           })}
         </div></div>
-      )}
-
-      {plays.length > 0 && (
-        <Card className="border-border/50">
-          <CardContent className="p-5">
-            <h3 className="font-semibold mb-3 text-sm">Recent plays</h3>
-            <div className="space-y-2">
-              {plays.slice(0, 6).map((p) => (
-                <div key={p.id} className="flex items-center justify-between text-sm border-b border-border/40 pb-2 last:border-0">
-                  <span className="capitalize">{p.game_key.replace(/-/g, " ")}</span>
-                  <span className="text-muted-foreground text-xs">
-                    Score {p.score} · {p.points_earned > 0 ? `+${p.points_earned} XP` : "No XP"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       )}
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>

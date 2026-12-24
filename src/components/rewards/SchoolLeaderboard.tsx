@@ -29,6 +29,8 @@ interface SchoolLeaderboardProps {
   period?: "monthly" | "lifetime";
   /** Restrict to a single class level (e.g. "8A"); omit for school-wide */
   classFilter?: string | null;
+  /** Hide repeated class labels when the surrounding heading already names the class. */
+  compactClassRows?: boolean;
 }
 
 
@@ -50,7 +52,7 @@ const getRankBg = (rank: number) => {
   }
 };
 
-const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", classFilter = null }: SchoolLeaderboardProps) => {
+const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", classFilter = null, compactClassRows = false }: SchoolLeaderboardProps) => {
   const [entries, setEntries] = useState<SchoolLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentUserRank, setCurrentUserRank] = useState<number | null>(null);
@@ -140,13 +142,13 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
       {/* Stats Summary Row */}
       <div className={`grid grid-cols-2 ${currentUserRank ? "md:grid-cols-4" : "md:grid-cols-3"} gap-4 mb-2`}>
         {currentUserRank && (
-          <div className="col-span-2 md:col-span-1 relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 text-white shadow-md flex flex-col justify-between">
-            <Trophy className="h-24 w-24 text-white/10 absolute -bottom-4 -right-4 rotate-12" />
+          <div className="relative col-span-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-muted/40 p-5 text-foreground shadow-sm md:col-span-1">
+            <Trophy className="absolute -bottom-4 -right-4 h-24 w-24 rotate-12 text-primary/10" />
             <div className="relative z-10">
-              <p className="text-white/80 text-xs font-semibold uppercase tracking-wider mb-1">Your Rank</p>
-              <h3 className="text-4xl font-extrabold tracking-tight">#{currentUserRank}</h3>
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your Rank</p>
+              <h3 className="text-4xl font-extrabold tracking-tight text-foreground">#{currentUserRank}</h3>
             </div>
-            <div className="mt-4 relative z-10 self-start inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md shadow-sm border border-white/20">
+            <div className="relative z-10 mt-4 inline-flex self-start rounded-full border border-border bg-background/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground shadow-sm">
               School Leaderboard
             </div>
           </div>
@@ -208,7 +210,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                       </span>
                     </div>
                   )}
-                  <p className="text-xs text-muted-foreground mt-1">Class {entry.student_class}</p>
+                  {!compactClassRows && <p className="mt-1 text-xs text-muted-foreground">Class {entry.student_class}</p>}
                   <p className="text-xl font-bold text-primary mt-1.5 tabular-nums">{entry.points.toLocaleString()}</p>
                   <p className="text-[11px] text-muted-foreground">points</p>
                   {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[11px]">You</Badge>}
@@ -222,6 +224,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
       {/* Others */}
       {others.length > 0 && (
         <div className="rounded-xl border border-border/50 overflow-hidden divide-y divide-border/30">
+          {compactClassRows && <div className="px-4 pb-1 pt-3 text-right text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Points</div>}
           {others.map((entry) => {
             const titleMeta = getTitleMeta(entry.active_title);
             const nameStyle = getNameStyleClass(entry.active_name_style);
@@ -249,11 +252,11 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                     )}
                     {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
                   </div>
-                  <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>
+                  {!compactClassRows && <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>}
                 </div>
                 <div className="text-right shrink-0 tabular-nums">
                   <span className="text-sm font-bold text-primary">{entry.points.toLocaleString()}</span>
-                  <p className="text-[10px] text-muted-foreground">pts</p>
+                  {!compactClassRows && <p className="text-[10px] text-muted-foreground">pts</p>}
                 </div>
               </div>
             );

@@ -113,7 +113,7 @@ const Rankings = ({ user }: RankingsProps) => {
               </CardTitle>
               <CardDescription>See how you rank among your classmates and school</CardDescription>
             </div>
-            <div className="w-full sm:w-auto grid grid-cols-2 gap-1.5 bg-muted/80 p-1.5 rounded-xl border border-primary/20 shadow-sm">
+            <div role="group" aria-label="Ranking period" className="w-full sm:w-auto grid grid-cols-2 gap-0.5 bg-muted/80 p-1 rounded-xl border border-border shadow-sm">
               <Button
                 size="sm"
                 variant={period === "monthly" ? "default" : "ghost"}
@@ -180,6 +180,7 @@ const Rankings = ({ user }: RankingsProps) => {
                 onEntryClick={openProfile}
                 period={period}
                 classFilter={user?.student_class || null}
+                compactClassRows
               />
             </CardContent>
           </Card>
