@@ -15,7 +15,6 @@ import Recommendations from "./Recommendations";
 import ClassCompetitions from "@/components/student/ClassCompetitions";
 import { UpcomingQuizLeagueCard } from "@/components/quiz/UpcomingQuizLeagueCard";
 import { LiveQuizAlert } from "@/components/quiz/LiveQuizAlert";
-import { VacationOverviewBanner } from "@/features/vacation";
 import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
@@ -49,8 +48,6 @@ export interface OverviewProps {
   handleRespondFriendRequest?: (id: string, action: "accepted" | "rejected") => Promise<void>;
   bountyVisible?: boolean;
   activeBounty?: any;
-  uiReformVisible?: boolean;
-  activeReformCampaign?: any;
   capsuleEnabled?: boolean;
   setShowMemoryCapsule?: (show: boolean) => void;
   handleJoinQuizLeague?: (session: any) => Promise<void>;
@@ -75,8 +72,6 @@ export default function Overview({
   handleRespondFriendRequest,
   bountyVisible = false,
   activeBounty = null,
-  uiReformVisible = false,
-  activeReformCampaign = null,
   capsuleEnabled = false,
   setShowMemoryCapsule,
   handleJoinQuizLeague,
@@ -285,14 +280,7 @@ export default function Overview({
     activeBounty?.ends_at &&
     new Date(activeBounty.ends_at).getTime() > Date.now()
   );
-  const hasReformActive = Boolean(
-    uiReformVisible &&
-    activeReformCampaign &&
-    activeReformCampaign.status !== "ended" &&
-    activeReformCampaign?.ends_at &&
-    new Date(activeReformCampaign.ends_at).getTime() > Date.now()
-  );
-  const hasSecondaryCampaigns = hasWrapActive || hasBountyActive || hasReformActive;
+  const hasSecondaryCampaigns = hasWrapActive || hasBountyActive;
 
   // Monthly Capsule Data
   const nowDate = new Date();
@@ -540,7 +528,7 @@ export default function Overview({
       {/* Temporary XP Shop Launch Banner (flat emerald/blue accent, auto-hides after 2027-01-06) */}
       {Date.now() < new Date("2027-01-07T00:00:00+05:30").getTime() && (
         <div
-          onClick={() => setActiveTab("passport")}
+          onClick={() => setActiveTab("xp-shop")}
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 border-l-4 border-l-emerald-600 bg-card p-3.5 sm:px-4 sm:py-3 shadow-xs transition-colors hover:bg-muted/40 cursor-pointer dark:border-emerald-900 dark:border-l-emerald-500"
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -564,7 +552,7 @@ export default function Overview({
             size="sm"
             onClick={(e) => {
               e.stopPropagation();
-              setActiveTab("passport");
+              setActiveTab("xp-shop");
             }}
             className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 shrink-0 self-start sm:self-center"
           >
@@ -608,10 +596,7 @@ export default function Overview({
         </div>
       )}
 
-      {/* 5. ACTIVE CAMPAIGN SPOTLIGHT (Vacation Banner) */}
-      <VacationOverviewBanner onOpen={() => setActiveTab("vacation")} />
-
-      {/* 6. SECONDARY QUESTS & SPECIAL EVENTS (Wrap, Bug Bounty, UI Reform) */}
+      {/* 6. SECONDARY QUESTS & SPECIAL EVENTS (Wrap, Bug Bounty) */}
       {hasSecondaryCampaigns && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {/* Monthly Wrap Card */}
@@ -674,33 +659,6 @@ export default function Overview({
             </Card>
           )}
 
-          {/* UI Reform Challenge Card */}
-          {hasReformActive && (
-            <Card
-              className="rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-500/10 via-card to-card shadow-xs hover:shadow-md transition-all cursor-pointer group"
-              onClick={() => setActiveTab("ui-reform")}
-            >
-              <CardContent className="p-3.5 sm:p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                    <Palette className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-foreground truncate">UI Reform Challenge</span>
-                      <Badge variant="outline" className="text-[9px] font-bold border-purple-500/40 text-purple-600 bg-purple-500/10 px-1.5 py-0.2">
-                        +{activeReformCampaign.reward_points || 1000} XP
-                      </Badge>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate">Submit layout ideas & wireframes</p>
-                  </div>
-                </div>
-                <Button size="sm" className="h-8 px-3 text-xs rounded-xl font-bold bg-purple-600 hover:bg-purple-700 text-white shrink-0">
-                  <span>Submit →</span>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
         </div>
       )}
 
@@ -741,7 +699,7 @@ export default function Overview({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => { setActiveTab("houses"); navigate("?tab=houses"); }}
+                onClick={() => setActiveTab("quests")}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -749,8 +707,8 @@ export default function Overview({
                     <Shield className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-foreground truncate">House Wars & Duels</p>
-                    <p className="text-[11px] text-muted-foreground truncate">Classes 6–10 standings & 7-day duels</p>
+                    <p className="text-sm font-bold text-foreground truncate">Rewards & Engagement</p>
+                    <p className="text-[11px] text-muted-foreground truncate">Quests, House Wars & Passport</p>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
@@ -758,7 +716,7 @@ export default function Overview({
 
               <button
                 type="button"
-                onClick={() => setActiveTab("passport")}
+                onClick={() => setActiveTab("xp-shop")}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -766,8 +724,8 @@ export default function Overview({
                     <ShoppingBag className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-foreground truncate">Passport & XP Shop</p>
-                    <p className="text-[11px] text-muted-foreground truncate">Monthly stamps, freezes & frames</p>
+                    <p className="text-sm font-bold text-foreground truncate">XP Shop</p>
+                    <p className="text-[11px] text-muted-foreground truncate">Spend XP on perks and cosmetics</p>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
