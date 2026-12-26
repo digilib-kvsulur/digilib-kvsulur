@@ -133,7 +133,7 @@ export default function XpShopCard({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high">("featured");
+  const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high" | "rarity-high" | "name">("featured");
   const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
 
@@ -234,7 +234,16 @@ export default function XpShopCard({
     item.owned === (shopView === "inventory") &&
     (filter === "all" || item.category === filter) &&
     `${item.name} ${item.description} ${item.category} ${item.rarity || ""}`.toLowerCase().includes(searchQuery.trim().toLowerCase())
-  ).sort((a, b) => sortBy === "price-low" ? a.cost_xp - b.cost_xp : sortBy === "price-high" ? b.cost_xp - a.cost_xp : 0);
+  ).sort((a, b) => {
+    if (sortBy === "price-low") return a.cost_xp - b.cost_xp || a.name.localeCompare(b.name);
+    if (sortBy === "price-high") return b.cost_xp - a.cost_xp || a.name.localeCompare(b.name);
+    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "rarity-high") {
+      const rarityOrder: Record<string, number> = { legendary: 4, epic: 3, rare: 2, common: 1, legacy: 0 };
+      return (rarityOrder[b.rarity || "common"] || 0) - (rarityOrder[a.rarity || "common"] || 0) || a.name.localeCompare(b.name);
+    }
+    return 0;
+  });
 
   return (
     <Card className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
@@ -267,7 +276,7 @@ export default function XpShopCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-1">
+        <div role="group" aria-label="XP Shop views" className="grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-1">
           <button
             type="button"
             onClick={() => setShopView("shop")}
@@ -294,18 +303,19 @@ export default function XpShopCard({
           </button>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        {shopView !== "mystery" && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <label className="relative block">
             <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Find an item, style, or theme…" aria-label="Search XP shop items" className="h-10 rounded-xl pl-9 text-sm" />
+            <Input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Find an item, style, or theme…" aria-label={shopView === "inventory" ? "Search your cosmetic inventory" : "Search XP shop items"} className="h-10 rounded-xl pl-9 pr-16 text-sm" />
+            {searchQuery && <Button type="button" variant="ghost" size="sm" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-1 top-1/2 h-8 -translate-y-1/2 px-2 text-xs">Clear</Button>}
           </label>
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} aria-label="Sort shop items" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold text-foreground">
-            <option value="featured">Featured order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+          <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} aria-label="Sort items" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold text-foreground">
+            <option value="featured">Featured order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rarity-high">Rarity: highest first</option><option value="name">Name: A to Z</option>
           </select>
-        </div>
+        </div>}
 
         {/* Category Filter Chips */}
-        {shopView !== "mystery" && <div className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
+        {shopView !== "mystery" && <div role="group" className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
           {CATEGORIES.map((cat) => {
             const count = state.items.filter((item) => item.owned === (shopView === "inventory") && (cat.id === "all" || item.category === cat.id)).length;
             return (
@@ -313,6 +323,7 @@ export default function XpShopCard({
               key={cat.id}
               type="button"
               onClick={() => setFilter(cat.id)}
+              aria-pressed={filter === cat.id}
               className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition-colors border ${
                 filter === cat.id
                   ? "bg-primary text-primary-foreground border-primary"
@@ -335,6 +346,7 @@ export default function XpShopCard({
             }}
           />
         ) : <>
+        <div aria-live="polite" className="mb-2 text-[11px] text-muted-foreground">{visibleItems.length} {visibleItems.length === 1 ? "item" : "items"} {searchQuery ? `matching “${searchQuery}”` : shopView === "inventory" ? "in this view" : "available"}</div>
         <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
           {shopView === "inventory" ? "Your Inventory" : "Available to Buy"}
         </h3>
@@ -370,30 +382,33 @@ export default function XpShopCard({
               : Award;
 
           return (
-            <div
+            <article
               key={item.key}
+              aria-labelledby={`xp-item-${item.key}`}
+              aria-describedby={`xp-item-desc-${item.key}`}
               className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-all ${
                 item.equipped ? "border-emerald-500/50 bg-emerald-500/5 shadow-sm" : `${rarity === "legendary" ? "border-amber-300/70 bg-amber-500/[0.035]" : "border-border/60 bg-muted/20"}`
               }`}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
+                  <Badge variant="outline" aria-label={`${rarityName(rarity)} rarity`} className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
                     {rarityName(rarity)}
                   </Badge>
                   <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{itemSlot.replaceAll("_", " ")}</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <div
+                    aria-hidden="true"
                     className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-background to-muted border border-border/60 text-xl shadow-inner ${frameClass}`}
                   >
                     {itemGlyph(item, SLOT_GLYPH[itemSlot] || "✨")}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className={`text-xs font-bold truncate ${nameStyle || "text-foreground"}`}>
+                    <h3 id={`xp-item-${item.key}`} className={`text-sm font-bold leading-snug ${nameStyle || "text-foreground"}`}>
                       {item.name}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-3">
+                    </h3>
+                    <p id={`xp-item-desc-${item.key}`} className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-3">
                       {item.description}
                     </p>
                   </div>
@@ -416,7 +431,7 @@ export default function XpShopCard({
                 )}
                 {item.seasonal_note && (
                   <Badge variant="outline" className="border-fuchsia-400/30 bg-fuchsia-500/10 text-[10px] font-bold text-fuchsia-700 dark:text-fuchsia-300">
-                    Seasonal · {item.seasonal_note}
+                    Event-inspired · {item.seasonal_note}
                   </Badge>
                 )}
 
@@ -432,7 +447,7 @@ export default function XpShopCard({
                 {item.category !== "title" && item.category !== "frame" && item.category !== "name_style" && item.category !== "perk" && item.category !== "xp_boost" && (
                   <div className="pt-0.5">
                     <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-border/60 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
-                      <span className="font-semibold">Leaderboard badge</span>
+                      <span className="font-semibold">Profile style</span>
                       <span aria-hidden="true">·</span>
                       <span className="truncate font-bold text-foreground">{getCosmeticLabel(item.key)}</span>
                     </span>
@@ -467,6 +482,7 @@ export default function XpShopCard({
                     type="button"
                     size="sm"
                     variant="outline"
+                    aria-label={`Unequip ${item.name}`}
                     disabled={busyKey !== null}
                     onClick={() => void handleToggleEquip(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
@@ -478,6 +494,7 @@ export default function XpShopCard({
                     type="button"
                     size="sm"
                     variant="outline"
+                    aria-label={`Equip ${item.name}`}
                     disabled={busyKey !== null}
                     onClick={() => void handleToggleEquip(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5"
@@ -488,6 +505,7 @@ export default function XpShopCard({
                   <Button
                     type="button"
                     size="sm"
+                    aria-label={isMaxFreeze ? "Maximum of two Streak Freezes reached" : !reqMet ? `Unlock ${item.name} first` : `${boostActive ? "Extend" : "Buy"} ${item.name} for ${Number(item.cost_xp).toLocaleString()} XP`}
                     disabled={!reqMet || !canAfford || isMaxFreeze || busyKey !== null}
                     onClick={() => setConfirmItem(item)}
                     className="h-7 rounded-lg text-[11px] font-bold px-2.5"
@@ -496,7 +514,7 @@ export default function XpShopCard({
                   </Button>
                 )}
               </div>
-            </div>
+            </article>
           );
         })}
         </div>
