@@ -225,14 +225,14 @@ export default function XpShopCard({
               </span>
               <span>XP Perk Shop</span>
             </CardTitle>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted-foreground">
               Rankings use XP earned. Shop purchases and cosmetics never change your rank; active 2× boosts double new XP earned.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {state.active_xp_2x_until && new Date(state.active_xp_2x_until).getTime() > Date.now() && (
-              <Badge className="bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 text-[11px] font-black">
-                <Zap className="mr-1 h-3 w-3" /> 2× XP until {new Date(state.active_xp_2x_until).toLocaleString()}
+              <Badge className="whitespace-nowrap border border-violet-500/30 bg-violet-500/15 text-[10px] font-black text-violet-700 dark:text-violet-300">
+                <Zap className="mr-1 h-3 w-3" /> 2× XP active
               </Badge>
             )}
             <Badge variant="outline" className="text-[11px] font-bold gap-1">
@@ -265,7 +265,7 @@ export default function XpShopCard({
         </div>
 
         {/* Category Filter Chips */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Cosmetic categories">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
