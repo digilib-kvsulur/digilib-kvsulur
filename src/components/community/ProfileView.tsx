@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getUserActivityStats } from "@/lib/userActivityStatsCache";
 import { RotationalWinnerBadge } from "@/components/rewards/RotationalWinnerBadge";
 import { UserConnectionsDialog } from "./UserConnectionsDialog";
+import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
+import { getCosmeticIcon, getCosmeticPalette, getXpShopIconSrc } from "@/lib/cosmeticIcons";
 
 function nameOf(p: any) {
   return p ? `${p.first_name || ""} ${p.last_name || ""}`.trim() || p.username || "User" : "User";
@@ -41,6 +43,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const [badges, setBadges] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [cosmetics, setCosmetics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -82,6 +85,12 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
     const act: any = actStats || {};
     setProfile(p);
     setStats({ ...p, ...s, ...act });
+    try {
+      const { data: cosmeticRows } = await (supabase as any).rpc("get_profiles_cosmetics", { p_user_ids: [activeUserId] });
+      setCosmetics(Array.isArray(cosmeticRows) ? cosmeticRows[0] || null : null);
+    } catch {
+      setCosmetics(null);
+    }
     
     const manualAwards = new Set((awards || []).map((a: any) => a.badge_id));
     const getStatValue = (type?: string) => {
@@ -127,13 +136,19 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const isSelf = activeUserId === currentUserId;
   const status = currentFriendship?.status;
   const iSent = currentFriendship?.requester_id === currentUserId;
+  const activeCosmetics: Record<string, string> = cosmetics?.active_cosmetics || {};
+  const frameClass = getFrameClass(cosmetics?.active_frame || activeCosmetics.frame);
+  const nameStyleClass = getNameStyleClass(cosmetics?.active_name_style || activeCosmetics.name_style);
+  const titleKey = cosmetics?.active_title || activeCosmetics.title;
+  const titleMeta = getTitleMeta(titleKey);
+  const displayedCosmetics = Object.entries(activeCosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot));
 
   return (
     <div className="max-h-[85vh] overflow-y-auto">
       {/* Profile Header – no overlapping banner */}
       <div className="px-6 pt-6 pb-4">
         <div className="flex items-center gap-4 mb-4">
-          <Avatar className="h-20 w-20 ring-4 ring-primary/20 shadow-lg shrink-0">
+          <Avatar className={`h-20 w-20 ring-4 ring-primary/20 shadow-lg shrink-0 ${frameClass}`}>
             {avatarUrl && <AvatarImage src={avatarUrl} />}
             <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
           </Avatar>
@@ -162,8 +177,9 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
 
         <DialogHeader className="text-left space-y-1 mb-3">
           <DialogTitle className="text-lg flex items-center gap-2 flex-wrap">
-            <span>{nameOf(profile)}</span>
+            <span className={nameStyleClass}>{nameOf(profile)}</span>
             <RotationalWinnerBadge userId={activeUserId} size="sm" />
+            {titleMeta && <Badge variant="outline" className={`text-[10px] ${titleMeta.className}`}>{titleMeta.label}</Badge>}
           </DialogTitle>
           <div className="flex flex-wrap items-center gap-1.5">
             {profile.username && <span className="text-xs text-muted-foreground">@{profile.username}</span>}
@@ -172,6 +188,25 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
           </div>
           {profile.bio && <p className="text-sm text-foreground/80 pt-1">{profile.bio}</p>}
         </DialogHeader>
+
+        {displayedCosmetics.length > 0 && (
+          <div className="mb-4 rounded-xl border border-border/60 bg-muted/30 p-3">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Equipped cosmetics</p>
+            <div className="flex flex-wrap gap-2">
+              {displayedCosmetics.map(([slot, key]) => {
+                const label = getCosmeticLabel(key);
+                const CosmeticIcon = getCosmeticIcon(key, slot);
+                const iconSrc = getXpShopIconSrc(label, slot);
+                const [iconColor, colorA, colorB] = getCosmeticPalette(key);
+                return (
+                  <span key={slot} role="img" aria-label={label} title={label} style={{ background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="inline-grid h-9 w-9 place-items-center overflow-hidden rounded-xl border-2 shadow-sm">
+                    {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover" /> : <CosmeticIcon aria-hidden="true" className="h-[18px] w-[18px]" style={{ color: iconColor }} strokeWidth={2} />}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {!isSelf && (
           <div className="mb-4">
