@@ -74,15 +74,51 @@ export const NAME_STYLE_CLASSES: Record<string, string> = {
 
 export function getFrameClass(frameKey?: string | null): string {
   if (!frameKey) return "";
-  return FRAME_RING_CLASSES[frameKey] || "";
+  if (FRAME_RING_CLASSES[frameKey]) return FRAME_RING_CLASSES[frameKey];
+  if (frameKey.startsWith("catalog_frame_")) {
+    const palette = frameKey.includes("gold") || frameKey.includes("banyan") || frameKey.includes("laurel")
+      ? "ring-amber-400 shadow-amber-400/40"
+      : frameKey.includes("neon") || frameKey.includes("lightning") || frameKey.includes("circuit")
+        ? "ring-violet-400 shadow-violet-400/40"
+        : frameKey.includes("leaf") || frameKey.includes("lotus") || frameKey.includes("banyan")
+          ? "ring-emerald-400 shadow-emerald-400/40"
+          : "ring-sky-400 shadow-sky-400/40";
+    return `ring-[3px] ${palette} ring-offset-2 ring-offset-background shadow-md`;
+  }
+  return "";
 }
 
 export function getTitleMeta(titleKey?: string | null): CosmeticTitleMeta | null {
   if (!titleKey) return null;
-  return TITLE_META[titleKey] || null;
+  if (TITLE_META[titleKey]) return TITLE_META[titleKey];
+  if (!titleKey.startsWith("catalog_title_")) return null;
+  return {
+    label: getCosmeticLabel(titleKey),
+    className: "bg-violet-500/15 text-violet-100 border-violet-300/35",
+  };
 }
 
 export function getNameStyleClass(styleKey?: string | null): string {
   if (!styleKey) return "";
-  return NAME_STYLE_CLASSES[styleKey] || "";
+  if (NAME_STYLE_CLASSES[styleKey]) return NAME_STYLE_CLASSES[styleKey];
+  if (!styleKey.startsWith("catalog_name_style_")) return "";
+  if (styleKey.includes("gold") || styleKey.includes("ember")) return "text-amber-300 font-extrabold";
+  if (styleKey.includes("plum") || styleKey.includes("candy")) return "text-fuchsia-300 font-bold";
+  if (styleKey.includes("coral") || styleKey.includes("sunset")) return "text-orange-300 font-bold";
+  if (styleKey.includes("emerald") || styleKey.includes("forest")) return "text-emerald-300 font-bold";
+  if (styleKey.includes("indigo") || styleKey.includes("aurora")) return "text-indigo-200 font-extrabold";
+  return "text-sky-300 font-bold";
+}
+
+const CATALOG_SLOTS = [
+  "card_background", "entry_effect", "progress_bar", "streak_icon", "subject_icon",
+  "showcase_slot", "name_style", "bookshelf", "companion", "highlighter", "avatar",
+  "bookmark", "banner", "theme", "stats_card", "frame", "title",
+];
+
+export function getCosmeticLabel(key?: string | null): string {
+  if (!key) return "";
+  const slot = CATALOG_SLOTS.find((candidate) => key.startsWith(`catalog_${candidate}_`));
+  const label = slot ? key.slice(`catalog_${slot}_`.length) : key;
+  return label.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

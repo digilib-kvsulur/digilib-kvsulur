@@ -62,13 +62,15 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
     if (!userId || claimedToday || claiming || currentStreak === 0) return;
     setClaiming(true);
     try {
+      const { data: boostUntil } = await (supabase as any).rpc("active_xp_boost_until");
+      const doubleXpApplied = Boolean(boostUntil && new Date(boostUntil).getTime() > Date.now());
       const { data: earned, error: claimError } = await supabase.rpc("claim_streak_points");
       if (claimError) throw claimError;
 
       setClaimedToday(true);
       toast({
         title: `🔥 Day ${currentStreak} Streak Bonus Claimed!`,
-        description: `+${earned || effectivePoints} XP earned${multiplier > 1 ? ` (${multiplierLabel} multiplier)` : ""}`,
+        description: `+${earned || effectivePoints} XP earned${multiplier > 1 ? ` (${multiplierLabel} streak)` : ""}${doubleXpApplied ? " · 2× applied" : ""}`,
       });
       onPointsClaimed?.();
     } catch (e: any) {

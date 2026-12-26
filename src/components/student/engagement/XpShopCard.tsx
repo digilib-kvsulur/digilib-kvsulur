@@ -29,7 +29,7 @@ import {
   Zap,
 } from "lucide-react";
 
-type CategoryFilter = "all" | "perk" | "xp_boost" | "frame" | "title" | "name_style";
+type CategoryFilter = string;
 
 interface ShopItem {
   key: string;
@@ -39,6 +39,9 @@ interface ShopItem {
   cost_xp: number;
   xp_multiplier?: number;
   duration_hours?: number;
+  rarity?: string;
+  cosmetic_slot?: string | null;
+  seasonal_note?: string | null;
   owned: boolean;
   equipped: boolean;
   req_type?: string;
@@ -54,18 +57,50 @@ interface ShopState {
   active_frame: string | null;
   active_title: string | null;
   active_name_style: string | null;
+  active_cosmetics?: Record<string, string>;
   active_xp_2x_until: string | null;
   items: ShopItem[];
 }
 
 const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "perk", label: "Perks" },
-  { id: "xp_boost", label: "XP Boosts" },
+  { id: "avatar", label: "Avatars" },
   { id: "frame", label: "Rings" },
-  { id: "title", label: "Title Tags" },
-  { id: "name_style", label: "Name Colors" },
+  { id: "banner", label: "Banners" },
+  { id: "theme", label: "Themes" },
+  { id: "name_style", label: "Name colours" },
+  { id: "title", label: "Titles" },
+  { id: "card_background", label: "Card art" },
+  { id: "entry_effect", label: "Entry effects" },
+  { id: "companion", label: "Companions" },
+  { id: "bookmark", label: "Bookmarks" },
+  { id: "highlighter", label: "Highlighters" },
+  { id: "progress_bar", label: "Progress bars" },
+  { id: "streak_icon", label: "Streak icons" },
+  { id: "bookshelf", label: "Bookshelves" },
+  { id: "stats_card", label: "Stats cards" },
+  { id: "subject_icon", label: "Subject icons" },
+  { id: "showcase_slot", label: "Showcase slots" },
+  { id: "perk", label: "Perks" },
+  { id: "xp_boost", label: "XP boosts" },
 ];
+
+const RARITY_STYLE: Record<string, string> = {
+  common: "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
+  rare: "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200",
+  epic: "border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-200",
+  legendary: "border-amber-300 bg-gradient-to-r from-amber-100 to-yellow-50 text-amber-900 dark:border-amber-700 dark:from-amber-950/50 dark:to-yellow-950/40 dark:text-amber-200",
+  legacy: "border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
+};
+
+const SLOT_GLYPH: Record<string, string> = {
+  avatar: "🧑‍🚀", frame: "✨", banner: "🌄", theme: "🎨", name_style: "Aa", title: "🏷️",
+  card_background: "🗂️", entry_effect: "💫", companion: "🐾", bookmark: "🔖", highlighter: "🖍️",
+  progress_bar: "📈", streak_icon: "🔥", bookshelf: "📚", stats_card: "📊", subject_icon: "🔬",
+  showcase_slot: "🏅", perk: "🛡️", xp_boost: "⚡",
+};
+
+const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
 
 export default function XpShopCard({
   userId,
@@ -228,13 +263,13 @@ export default function XpShopCard({
         </div>
 
         {/* Category Filter Chips */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Cosmetic categories">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => setFilter(cat.id)}
-              className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors border ${
+              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition-colors border ${
                 filter === cat.id
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-muted/40 text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
@@ -267,6 +302,9 @@ export default function XpShopCard({
           const titleMeta = item.category === "title" ? getTitleMeta(item.key) : null;
           const nameStyle = item.category === "name_style" ? getNameStyleClass(item.key) : "";
           const frameClass = item.category === "frame" ? getFrameClass(item.key) : "";
+          const itemSlot = item.cosmetic_slot || item.category;
+          const rarity = item.rarity || "common";
+          const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
           const Icon =
             item.category === "perk"
               ? Shield
@@ -281,18 +319,22 @@ export default function XpShopCard({
           return (
             <div
               key={item.key}
-              className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
-                item.equipped
-                  ? "border-emerald-500/40 bg-emerald-500/5"
-                  : "border-border/60 bg-muted/20"
+              className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-all ${
+                item.equipped ? "border-emerald-500/50 bg-emerald-500/5 shadow-sm" : `${rarity === "legendary" ? "border-amber-300/70 bg-amber-500/[0.035]" : "border-border/60 bg-muted/20"}`
               }`}
             >
               <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant="outline" className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
+                    {rarityName(rarity)}
+                  </Badge>
+                  <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{itemSlot.replaceAll("_", " ")}</span>
+                </div>
                 <div className="flex items-start gap-2.5">
                   <div
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-background border border-border/60 text-primary ${frameClass}`}
+                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-background to-muted border border-border/60 text-xl shadow-inner ${frameClass}`}
                   >
-                    <Icon className="h-4 w-4" />
+                    {SLOT_GLYPH[itemSlot] || <Icon className="h-4 w-4" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`text-xs font-bold truncate ${nameStyle || "text-foreground"}`}>
@@ -313,6 +355,16 @@ export default function XpShopCard({
                     </Badge>
                     {boostActive && <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Extends active boost</span>}
                   </div>
+                )}
+                {item.category === "perk" && item.key === "streak_renew" && (
+                  <Badge variant="outline" className="border-orange-400/30 bg-orange-500/10 text-[10px] font-bold text-orange-700 dark:text-orange-300">
+                    24h restore window · once every 30 days
+                  </Badge>
+                )}
+                {item.seasonal_note && (
+                  <Badge variant="outline" className="border-fuchsia-400/30 bg-fuchsia-500/10 text-[10px] font-bold text-fuchsia-700 dark:text-fuchsia-300">
+                    Seasonal · {item.seasonal_note}
+                  </Badge>
                 )}
 
                 {/* Live Leaderboard Preview */}
