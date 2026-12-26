@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { getAvatarUrl } from "@/lib/utils";
 import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
+import { getCosmeticIcon } from "@/lib/cosmeticIcons";
 
 interface SchoolLeaderboardEntry {
   id: string;
@@ -210,7 +211,6 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                         {entry.first_name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
-                    {entry.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-xl leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
                   </div>
                   <h4 className={`break-words text-sm font-semibold ${nameStyle || "text-foreground"}`}>{entry.full_name}</h4>
                   {titleMeta && (
@@ -223,9 +223,15 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                   {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).length > 0 && (
                     <div className="mt-1.5 flex flex-wrap justify-center gap-1">
                       {Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 2).map(([slot, key]) => (
-                        <Badge key={slot} variant="outline" className="h-5 max-w-32 border-primary/20 bg-primary/5 px-1.5 text-[9px] font-semibold">
-                          <span className="truncate">{getCosmeticLabel(key)}</span>
-                        </Badge>
+                        (() => {
+                          const CosmeticIcon = getCosmeticIcon(key, slot);
+                          const label = getCosmeticLabel(key);
+                          return (
+                            <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-7 w-7 place-items-center rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-fuchsia-500/10 text-primary shadow-sm">
+                              <CosmeticIcon aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+                            </span>
+                          );
+                        })()
                       ))}
                     </div>
                   )}
@@ -262,7 +268,6 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                     {entry.avatar_url && <AvatarImage src={getAvatarUrl(entry.avatar_url)} className="object-cover" />}
                     <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
                   </Avatar>
-                  {entry.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-base leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -273,9 +278,15 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                       </span>
                     )}
                     {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 1).map(([slot, key]) => (
-                      <span key={slot} className="max-w-28 truncate rounded-full border border-primary/20 bg-primary/5 px-1.5 text-[9px] font-semibold text-muted-foreground">
-                        {getCosmeticLabel(key)}
-                      </span>
+                      (() => {
+                        const CosmeticIcon = getCosmeticIcon(key, slot);
+                        const label = getCosmeticLabel(key);
+                        return (
+                          <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-primary/20 bg-gradient-to-br from-primary/10 to-fuchsia-500/10 text-primary">
+                            <CosmeticIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          </span>
+                        );
+                      })()
                     ))}
                     {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
                   </div>
