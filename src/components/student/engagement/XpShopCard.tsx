@@ -32,7 +32,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-import { getCosmeticIcon } from "@/lib/cosmeticIcons";
+import { getCosmeticIcon, getCosmeticPalette } from "@/lib/cosmeticIcons";
 
 type CategoryFilter = string;
 
@@ -97,21 +97,6 @@ const RARITY_STYLE: Record<string, string> = {
   legendary: "border-amber-300 bg-gradient-to-r from-amber-100 to-yellow-50 text-amber-900 dark:border-amber-700 dark:from-amber-950/50 dark:to-yellow-950/40 dark:text-amber-200",
   legacy: "border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
 };
-
-const ITEM_PALETTES: Record<string, Array<[string, string]>> = {
-  common: [["#38bdf8", "#818cf8"], ["#2dd4bf", "#38bdf8"], ["#4ade80", "#2dd4bf"], ["#facc15", "#fb923c"], ["#a3e635", "#34d399"]],
-  rare: [["#0ea5e9", "#2563eb"], ["#14b8a6", "#0ea5e9"], ["#8b5cf6", "#3b82f6"], ["#f472b6", "#8b5cf6"], ["#f97316", "#ec4899"]],
-  epic: [["#a855f7", "#ec4899"], ["#7c3aed", "#06b6d4"], ["#db2777", "#f97316"], ["#4f46e5", "#a855f7"], ["#0f766e", "#8b5cf6"]],
-  legendary: [["#f59e0b", "#f43f5e"], ["#eab308", "#f97316"], ["#fbbf24", "#d946ef"], ["#fb7185", "#facc15"], ["#c2410c", "#f59e0b"]],
-  legacy: [["#64748b", "#94a3b8"], ["#71717a", "#a1a1aa"], ["#475569", "#a8a29e"]],
-};
-
-function itemPalette(item: ShopItem): [string, string] {
-  const key = `${item.key}:${item.name}`;
-  const variations = ITEM_PALETTES[item.rarity || "common"] || ITEM_PALETTES.common;
-  const offset = [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % variations.length;
-  return variations[offset];
-}
 
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
 
@@ -366,7 +351,7 @@ export default function XpShopCard({
           const itemSlot = item.cosmetic_slot || item.category;
           const rarity = item.rarity || "common";
           const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
-          const [accentA, accentB] = itemPalette(item);
+          const [accentA, accentB, accentSoft] = getCosmeticPalette(item.key);
           const Icon = getCosmeticIcon(item.key, item.cosmetic_slot || item.category);
 
           return (
@@ -377,12 +362,12 @@ export default function XpShopCard({
               style={{
                 background: item.equipped
                   ? "linear-gradient(145deg, rgba(16,185,129,.12), rgba(16,185,129,.035))"
-                  : `linear-gradient(145deg, ${accentA}18, ${accentB}11 55%, transparent)`,
-                borderColor: item.equipped ? "rgba(16,185,129,.42)" : `${accentA}55`,
+                  : `linear-gradient(145deg, ${accentB}2e, ${accentSoft}73 55%, transparent)`,
+                borderColor: item.equipped ? "rgba(16,185,129,.52)" : `${accentA}70`,
               }}
               className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-950/10 dark:bg-slate-950/50"
             >
-              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 opacity-80" style={{ background: `linear-gradient(90deg, ${accentA}, ${accentB})` }} />
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${accentA}, ${accentB}, ${accentA})` }} />
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="outline" aria-label={`${rarityName(rarity)} rarity`} className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
@@ -393,8 +378,8 @@ export default function XpShopCard({
                 <div className="flex items-start gap-2.5">
                   <div
                     aria-hidden="true"
-                    style={{ background: `linear-gradient(145deg, ${accentA}3a, ${accentB}29, rgba(255,255,255,.72))`, borderColor: `${accentA}75` }}
-                    className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
+                    style={{ background: `linear-gradient(145deg, ${accentB}, ${accentSoft})`, borderColor: `${accentA}90`, boxShadow: `0 7px 18px -12px ${accentA}cc` }}
+                    className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border-2 text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
                   >
                     <Icon className="h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
                   </div>
