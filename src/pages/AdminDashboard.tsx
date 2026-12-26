@@ -11,7 +11,7 @@ import {
   Calendar, RefreshCw, Star, AlertTriangle, Barcode, HardDrive, Server,
   Gamepad2, AlertCircle, FileSpreadsheet, LifeBuoy, Library as LibraryIcon,
   ClipboardList, IndianRupee, ShieldAlert, HardDriveDownload, Image as ImageIcon, BookmarkCheck, Lightbulb,
-  Newspaper, Users as UsersIcon, Crown, Sparkles, Zap, Mail, Palette, Sun
+  Newspaper, Users as UsersIcon, Crown, Sparkles, Zap, Mail, Palette, Sun, ShoppingBag, Medal
 } from "lucide-react";
 import NotificationBell from "@/components/dashboard/NotificationBell";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,8 +76,10 @@ const SuggestionManager = lazy(() => import("@/components/admin/SuggestionManage
 const KVSComplianceDossier = lazy(() => import("@/components/admin/KVSComplianceDossier"));
 const StockVerificationScanner = lazy(() => import("@/components/admin/StockVerificationScanner"));
 const OverdueEmailDispatcher = lazy(() => import("@/components/admin/OverdueEmailDispatcher"));
+const XpShopAnalytics = lazy(() => import("@/components/admin/XpShopAnalytics"));
+const AdminRankings = lazy(() => import("@/components/admin/AdminRankings"));
 
-type Tab = "overview" | "catalog" | "users" | "academic-rollover" | "books" | "express-circulation" | "metadata-hub" | "book-requests" | "book-issues" | "overdue" | "renewals" | "reviews" | "book-of-the-week" | "points" | "quizzes" | "badges" | "wishlist" | "levels" | "events" | "event-winners" | "analytics" | "notifications" | "email" | "community" | "chat" | "materials" | "profile" | "circulation" | "audit" | "reports" | "gallery" | "shelf-data" | "cover-data" | "condemnation" | "barcodes" | "student-barcodes" | "support" | "settings" | "certificates" | "fines" | "lost-books" | "periodicals" | "clubs" | "games" | "feedback" | "book-suggestions" | "reservations" | "bug-bounty" | "ui-reform" | "vacation" | "branding" | "home-editor" | "invite-instagram" | "kvs-dossier" | "stock-audit" | "overdue-dispatcher" | "exam-schedule";
+type Tab = "overview" | "catalog" | "users" | "academic-rollover" | "books" | "express-circulation" | "metadata-hub" | "book-requests" | "book-issues" | "overdue" | "renewals" | "reviews" | "book-of-the-week" | "points" | "quizzes" | "badges" | "wishlist" | "levels" | "events" | "event-winners" | "analytics" | "notifications" | "email" | "community" | "chat" | "materials" | "profile" | "circulation" | "audit" | "reports" | "gallery" | "shelf-data" | "cover-data" | "condemnation" | "barcodes" | "student-barcodes" | "support" | "settings" | "certificates" | "fines" | "lost-books" | "periodicals" | "clubs" | "games" | "feedback" | "book-suggestions" | "reservations" | "bug-bounty" | "ui-reform" | "vacation" | "branding" | "home-editor" | "invite-instagram" | "kvs-dossier" | "stock-audit" | "overdue-dispatcher" | "exam-schedule" | "xp-shop-analytics" | "rankings";
 
 const SYSTEM_SIZE_CACHE_KEY = "dlms_admin_system_sizes_v1";
 const SYSTEM_SIZE_CACHE_TTL_MS = 60 * 60 * 1000;
@@ -102,6 +104,8 @@ const navSections = [
       { id: "users" as Tab, label: "User Approval", icon: Users },
       { id: "academic-rollover" as Tab, label: "Academic Year Rollover", icon: RefreshCw },
       { id: "points" as Tab, label: "Award Points", icon: Award },
+      { id: "rankings" as Tab, label: "Student Rankings", icon: Medal },
+      { id: "xp-shop-analytics" as Tab, label: "XP Shop Analytics", icon: ShoppingBag },
       { id: "student-barcodes" as Tab, label: "Student Barcodes", icon: Barcode },
     ],
   },
@@ -542,7 +546,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Main Content */}
-      <main className="min-w-0 w-full flex-1 lg:ml-64 pt-16 lg:pt-0">
+      <main className="min-w-0 w-full flex-1 lg:ml-64 pt-16 pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+1rem)] lg:pb-0 lg:pt-0">
         <Suspense fallback={<div className="max-w-6xl mx-auto p-8 text-center text-sm text-muted-foreground">Loading this admin section…</div>}>
         <div key={activeTab} data-admin-content className="admin-dashboard-content w-full min-w-0 max-w-6xl mx-auto p-3 sm:p-6 lg:p-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
 
@@ -700,6 +704,8 @@ const AdminDashboard = () => {
           {activeTab === "wishlist" && <WishlistView />}
           {activeTab === "levels" && <LevelManager />}
           {activeTab === "analytics" && <ClassAnalytics />}
+          {activeTab === "xp-shop-analytics" && <XpShopAnalytics />}
+          {activeTab === "rankings" && <AdminRankings />}
           {activeTab === "notifications" && <NotificationSender />}
           {activeTab === "email" && <EmailCampaignManager />}
           {FEATURE_FLAGS.communityAndFriendsChat && activeTab === "community" && user?.id && <Community currentUserId={user.id} isAdmin={true} />}
@@ -719,6 +725,11 @@ const AdminDashboard = () => {
         </div>
         </Suspense>
       </main>
+
+      <nav aria-label="Admin primary" className="fixed inset-x-0 bottom-0 z-40 grid h-[var(--bottom-nav-h)] grid-cols-5 border-t border-border/70 bg-card/95 pb-[var(--safe-bottom)] shadow-[0_-10px_30px_-16px_rgba(15,23,42,0.28)] backdrop-blur-xl lg:hidden">
+        {([['overview', 'Home', Home], ['analytics', 'Analytics', BarChart3], ['xp-shop-analytics', 'XP Shop', ShoppingBag], ['rankings', 'Ranks', Medal]] as const).map(([id, label, Icon]) => <button key={id} type="button" onClick={() => setActiveTab(id)} aria-current={activeTab === id ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeTab === id ? 'text-primary' : 'text-muted-foreground'}`}><Icon className="h-5 w-5" /><span>{label}</span></button>)}
+        <button type="button" onClick={() => setMobileNavOpen(true)} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${mobileNavOpen || !['overview', 'analytics', 'xp-shop-analytics', 'rankings'].includes(activeTab) ? 'text-primary' : 'text-muted-foreground'}`}><Menu className="h-5 w-5" /><span>More</span></button>
+      </nav>
     </div>
   );
 };

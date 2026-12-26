@@ -21,16 +21,82 @@ import {
   getTitleMeta,
 } from "@/lib/cosmetics";
 import {
+  Activity,
   Award,
+  Atom,
+  BadgeCheck,
+  BookMarked,
+  BookOpen,
+  Bookmark,
+  Building2,
+  Calculator,
+  CalendarDays,
+  Cat,
+  ChartLine,
+  ChartNoAxesCombined,
+  ChefHat,
   CheckCircle2,
+  CircleDashed,
+  CircleDot,
+  CloudRain,
+  Code2,
+  Compass,
+  Cog,
+  Crown,
+  Dna,
+  Dog,
+  Feather,
+  Fish,
+  Flame,
+  Flower2,
+  FlaskConical,
+  Gem,
+  Globe,
+  GraduationCap,
+  Heart,
+  Lamp,
+  Landmark,
+  Leaf,
+  Library,
+  Lightbulb,
   Lock,
+  Map,
+  Medal,
+  Microscope,
+  Moon,
+  Mountain,
+  Music2,
+  Notebook,
+  Orbit,
   Palette,
+  PawPrint,
+  Pencil,
+  Pi,
+  Plane,
+  Puzzle,
+  Rabbit,
+  Rocket,
+  Ruler,
+  Scroll,
   Search,
   Shield,
   ShoppingBag,
-  Sparkles,
   Snowflake,
+  Sparkles,
+  Star,
+  Stethoscope,
+  Sun,
+  Squirrel,
+  TableProperties,
+  Telescope,
+  Timer,
+  TreePine,
+  Trophy,
+  Turtle,
   Zap,
+  Waves,
+  Wheat,
+  type LucideIcon,
 } from "lucide-react";
 
 type CategoryFilter = string;
@@ -97,13 +163,6 @@ const RARITY_STYLE: Record<string, string> = {
   legacy: "border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
 };
 
-const SLOT_GLYPH: Record<string, string> = {
-  avatar: "🧑‍🚀", frame: "✨", banner: "🌄", theme: "🎨", name_style: "Aa", title: "🏷️",
-  card_background: "🗂️", entry_effect: "💫", companion: "🐾", bookmark: "🔖", highlighter: "🖍️",
-  progress_bar: "📈", streak_icon: "🔥", bookshelf: "📚", stats_card: "📊", subject_icon: "🔬",
-  showcase_slot: "🏅", perk: "🛡️", xp_boost: "⚡",
-};
-
 const ITEM_PALETTES: Record<string, Array<[string, string]>> = {
   common: [["#38bdf8", "#818cf8"], ["#2dd4bf", "#38bdf8"], ["#4ade80", "#2dd4bf"], ["#facc15", "#fb923c"], ["#a3e635", "#34d399"]],
   rare: [["#0ea5e9", "#2563eb"], ["#14b8a6", "#0ea5e9"], ["#8b5cf6", "#3b82f6"], ["#f472b6", "#8b5cf6"], ["#f97316", "#ec4899"]],
@@ -121,18 +180,51 @@ function itemPalette(item: ShopItem): [string, string] {
 
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
 
-function itemGlyph(item: ShopItem, fallback: string) {
+const SLOT_ICON: Record<string, LucideIcon> = {
+  avatar: BadgeCheck, frame: CircleDashed, banner: Mountain, theme: Palette,
+  name_style: Palette, title: Medal, card_background: TableProperties,
+  entry_effect: Sparkles, companion: Heart, bookmark: Bookmark,
+  highlighter: Pencil, progress_bar: ChartLine, streak_icon: Flame,
+  bookshelf: Library, stats_card: ChartNoAxesCombined, subject_icon: Atom,
+  showcase_slot: Trophy, perk: Shield, xp_boost: Zap,
+};
+
+const ITEM_ICON_RULES: Array<[RegExp, LucideIcon]> = [
+  [/owl|parrot|sparrow|peacock|phoenix|bird/, Feather], [/cat|kitten|tiger|leopard|panda|koala/, Cat],
+  [/rabbit|bunny/, Rabbit], [/turtle/, Turtle], [/dolphin|fish|coral|reef|deep sea|ocean/, Fish],
+  [/squirrel/, Squirrel], [/puppy|dog/, Dog], [/elephant/, PawPrint], [/frog|snail|butterfly|dragon/, Puzzle],
+  [/scientist|science|laboratory|lab|microscope|goggles/, Microscope], [/astronaut|space|mars|rocket|chandrayaan/, Rocket],
+  [/explorer|journey|compass/, Compass], [/painter|paint|palette/, Palette], [/musician|music|notes/, Music2],
+  [/athlete|sports/, Activity], [/coder|code|terminal|cyber/, Code2], [/chef|cooking/, ChefHat],
+  [/doctor|health/, Stethoscope], [/pilot|aircraft|plane/, Plane], [/robot|android/, Cog],
+  [/wizard|magic/, Lightbulb], [/owl/, Feather], [/pencil/, Pencil], [/leaf|forest|banyan|nature|garden/, Leaf],
+  [/chalk|circle/, CircleDashed], [/spiral|notebook/, Notebook], [/rope|knot|link/, Bookmark], [/polka|dot/, CircleDot],
+  [/wood|tree|shelf/, TreePine], [/kolam|lotus|flower|petal/, Flower2], [/circuit|gear|wheel/, Cog],
+  [/periodic|table/, TableProperties], [/protractor|ruler|arc/, Ruler], [/neon|lightning|pulse|electric/, Zap],
+  [/dna|helix/, Dna], [/orbit|planet/, Orbit], [/fire|flame|ember/, Sparkles], [/aurora|prism|crystal|gem/, Gem],
+  [/gold|golden|royal|crown/, Crown], [/ruled page|paper|page/, Notebook], [/graph|grid|math/, Calculator],
+  [/blackboard|whiteboard|chalkboard/, Pencil], [/sky|sunrise|sunset|sun/, Sun], [/field|grass|banyan/, TreePine],
+  [/nilgiri|himalaya|mountain|ghats/, Mountain], [/monsoon|rain|umbrella|rain drops/, CloudRain],
+  [/city|lights/, Building2], [/gopuram|landmark/, Landmark], [/university|knowledge|scholar|graduation/, GraduationCap],
+  [/desert|dune/, Wheat], [/map|world|globe|history/, Map], [/cherry|blossom/, Flower2],
+  [/midnight|night|moon|owl/, Moon], [/ocean|wave|river|water|bubble/, Waves], [/space|galaxy|cosmic|comet|star/, Telescope],
+  [/book|library|worm|page turner|story|shelf/, BookOpen], [/bookmark|ribbon|crane|quill/, BookMarked],
+  [/sepia|retro|terminal|blueprint/, Scroll], [/candy|citrus|coral|sunset/, Palette],
+  [/dots|stripes|grid|pattern|doodle|constellation|symbol/, CircleDot], [/fade|slide|pop|entry/, Sparkles],
+  [/paper planes|plane/, Plane], [/bubble|water/, CircleDot], [/firework|burst|comet trail/, Star],
+  [/snail/, Timer], [/butterfly/, Flower2], [/companion|buddy|puppy|kitten/, Heart],
+  [/rocket launch|progress/, Rocket], [/train|track/, Activity], [/river flow/, Waves],
+  [/spark|diya|lantern|streak|flame/, Flame], [/wooden|metal|glass|floating shelf|bookshelf/, Library],
+  [/treasure|chest/, Gem], [/sticky note|plain paper|library card/, BookMarked],
+  [/scoreboard|stats|holographic/, ChartNoAxesCombined], [/atom|physics/, Atom], [/flask|chemistry/, FlaskConical],
+  [/biology|leaf/, Leaf], [/pi|maths|formula|infinity/, Pi], [/english|quill|word|story/, Feather],
+  [/hindi|lamp/, Lamp], [/social science|globe/, Globe], [/badge pin|showcase|pin/, BadgeCheck],
+  [/freeze|snow|winter/, Snowflake], [/renew|streak/, CalendarDays], [/boost|xp|energy/, Zap],
+];
+
+function getItemIcon(item: ShopItem): LucideIcon {
   const name = item.name.toLowerCase();
-  const matches: Array<[RegExp, string]> = [
-    [/owl/, "🦉"], [/cat|kitten/, "🐈"], [/panda|koala/, "🐼"], [/parrot|sparrow|peacock|bird/, "🦜"], [/rabbit|bunny/, "🐇"], [/deer/, "🦌"], [/turtle/, "🐢"], [/penguin/, "🐧"], [/fox/, "🦊"], [/tiger|leopard/, "🐅"], [/dolphin/, "🐬"], [/squirrel/, "🐿️"], [/puppy|dog/, "🐕"], [/elephant/, "🐘"], [/frog/, "🐸"], [/snail/, "🐌"], [/butterfly/, "🦋"], [/dragon|phoenix/, "🐉"],
-    [/astronaut|space|planet|galaxy|cosmic|comet|mars|rocket|orbit/, "🚀"], [/book|page|shelf|library|bookmark|paper|quill|reading|worm/, "📚"],
-    [/science|atom|chemistry|biology|physics|lab|dna|flask|goggle/, "🔬"], [/math|formula|infinity|pi|protractor|grid/, "➗"],
-    [/leaf|forest|banyan|nature|tree|garden|lotus/, "🌿"], [/sun|sunset|gold|golden|diya|lantern|ember|fire|flame/, "✨"],
-    [/ocean|sea|wave|rain|monsoon|coral|river|water|bubble/, "🌊"], [/kite|freedom|tricolour|india|gopuram|sugarcane/, "🪁"],
-    [/music|note/, "🎵"], [/code|terminal|robot|cyber/, "🤖"], [/map|globe|world|history|university/, "🗺️"],
-    [/star|spark|aurora|lightning|neon|holographic|prism/, "🌟"], [/chalk|blackboard|whiteboard|school|class/, "✏️"],
-  ];
-  return matches.find(([pattern]) => pattern.test(name))?.[1] || fallback;
+  return ITEM_ICON_RULES.find(([pattern]) => pattern.test(name))?.[1] || SLOT_ICON[item.cosmetic_slot || item.category] || Award;
 }
 
 export default function XpShopCard({
@@ -387,16 +479,7 @@ export default function XpShopCard({
           const rarity = item.rarity || "common";
           const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
           const [accentA, accentB] = itemPalette(item);
-          const Icon =
-            item.category === "perk"
-              ? Shield
-              : item.category === "xp_boost"
-              ? Zap
-              : item.category === "frame"
-              ? Sparkles
-              : item.category === "name_style"
-              ? Palette
-              : Award;
+          const Icon = getItemIcon(item);
 
           return (
             <article
@@ -425,7 +508,7 @@ export default function XpShopCard({
                     style={{ background: `linear-gradient(145deg, ${accentA}3a, ${accentB}29, rgba(255,255,255,.72))`, borderColor: `${accentA}75` }}
                     className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
                   >
-                    {itemGlyph(item, SLOT_GLYPH[itemSlot] || "✨")}
+                    <Icon className="h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 id={`xp-item-${item.key}`} className={`text-sm font-bold leading-snug ${nameStyle || "text-foreground"}`}>
