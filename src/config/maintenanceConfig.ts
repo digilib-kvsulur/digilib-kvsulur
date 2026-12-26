@@ -14,13 +14,13 @@ export interface MaintenanceConfig {
 export const MAINTENANCE_CONFIG: MaintenanceConfig = {
   enabled: true,
   idle: false,
-  until: "2026-11-15T08:00:00.000Z",
-  displayUntil: "today, 1:30 PM IST",
+  until: "2026-12-26T09:30:00.000Z",
+  displayUntil: "today, 3:00 PM IST",
   heading: "Site Under Maintenance",
   subheading:
-    "DLMS is currently undergoing scheduled maintenance for essential system updates and improvements. We'll be back online by: today, 1:30 PM IST.",
+    "DLMS is currently undergoing scheduled maintenance for essential system updates and improvements. We'll be back online by: today, 3:00 PM IST.",
   modalBody:
-    "DLMS is currently undergoing scheduled maintenance for essential system updates and improvements.\n\nThe site will be back online smoothly by today, 1:30 PM IST.\n\nThank you for your patience and cooperation. 🙏",
+    "DLMS is currently undergoing scheduled maintenance for essential system updates and improvements.\n\nThe site will be back online smoothly by today, 3:00 PM IST.\n\nThank you for your patience and cooperation. 🙏",
   author: "G V Tanish Vettrivel",
   authorRole: "Developer · PM SHRI KV AFS Sulur",
   supportEmail: "dlms@kvsulur.in",
