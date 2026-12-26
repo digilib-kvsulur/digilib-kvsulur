@@ -15,6 +15,7 @@ interface SchoolLeaderboardEntry {
   full_name: string;
   student_class: string;
   points: number;
+  rank_points: number;
   rank: number;
   avatar_url?: string;
   active_frame?: string | null;
@@ -76,9 +77,10 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
       let currentRank = 1;
       validStudents.forEach((student: any, index: number) => {
         const pts = Number(student.points) || 0;
-        if (index > 0 && pts !== Number(validStudents[index - 1].points || 0)) currentRank = index + 1;
+        const rankPoints = Number(student.rank_points) || 0;
+        if (index > 0 && rankPoints !== Number(validStudents[index - 1].rank_points || 0)) currentRank = index + 1;
         const fullName = `${student.first_name || ""} ${student.last_name || ""}`.trim() || student.first_name || "Student";
-        ranked.push({ ...student, full_name: fullName, points: pts, rank: currentRank });
+        ranked.push({ ...student, full_name: fullName, points: pts, rank_points: rankPoints, rank: currentRank });
       });
 
       // Fetch equipped XP Shop cosmetics (rings, title tags, name colors) in one batch RPC

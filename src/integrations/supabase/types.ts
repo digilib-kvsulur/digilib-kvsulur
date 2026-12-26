@@ -3406,6 +3406,7 @@ export type Database = {
           id: string
           last_name: string
           points: number
+          rank_points: number
           student_class: string
         }[]
       }
