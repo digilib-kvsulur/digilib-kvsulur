@@ -68,8 +68,8 @@ interface ShopState {
 
 const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "avatar", label: "Avatars" },
-  { id: "frame", label: "Rings" },
+  { id: "avatar", label: "Identity" },
+  { id: "frame", label: "Avatar rings" },
   { id: "banner", label: "Banners" },
   { id: "theme", label: "Themes" },
   { id: "name_style", label: "Name colours" },
@@ -104,12 +104,31 @@ const SLOT_GLYPH: Record<string, string> = {
   showcase_slot: "🏅", perk: "🛡️", xp_boost: "⚡",
 };
 
+const ITEM_PALETTES: Record<string, [string, string]> = {
+  common: ["#38bdf8", "#a78bfa"],
+  rare: ["#2dd4bf", "#60a5fa"],
+  epic: ["#c084fc", "#f472b6"],
+  legendary: ["#fbbf24", "#fb7185"],
+  legacy: ["#94a3b8", "#cbd5e1"],
+};
+
+function itemPalette(item: ShopItem): [string, string] {
+  const palette = ITEM_PALETTES[item.rarity || "common"] || ITEM_PALETTES.common;
+  const key = `${item.key}:${item.name}`;
+  const offset = [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
+  const variations: [string, string][] = [
+    palette,
+    ["#34d399", "#38bdf8"], ["#fb7185", "#fbbf24"], ["#818cf8", "#2dd4bf"], ["#f472b6", "#a78bfa"],
+  ];
+  return variations[offset];
+}
+
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
 
 function itemGlyph(item: ShopItem, fallback: string) {
   const name = item.name.toLowerCase();
   const matches: Array<[RegExp, string]> = [
-    [/owl|bird|sparrow|parrot|peacock|phoenix/, "🦉"], [/cat|kitten|tiger|leopard|panda|fox|deer|rabbit|turtle|koala|squirrel|puppy|elephant|frog|snail|butterfly|dragon/, "🐾"],
+    [/owl/, "🦉"], [/cat|kitten/, "🐈"], [/panda|koala/, "🐼"], [/parrot|sparrow|peacock|bird/, "🦜"], [/rabbit|bunny/, "🐇"], [/deer/, "🦌"], [/turtle/, "🐢"], [/penguin/, "🐧"], [/fox/, "🦊"], [/tiger|leopard/, "🐅"], [/dolphin/, "🐬"], [/squirrel/, "🐿️"], [/puppy|dog/, "🐕"], [/elephant/, "🐘"], [/frog/, "🐸"], [/snail/, "🐌"], [/butterfly/, "🦋"], [/dragon|phoenix/, "🐉"],
     [/astronaut|space|planet|galaxy|cosmic|comet|mars|rocket|orbit/, "🚀"], [/book|page|shelf|library|bookmark|paper|quill|reading|worm/, "📚"],
     [/science|atom|chemistry|biology|physics|lab|dna|flask|goggle/, "🔬"], [/math|formula|infinity|pi|protractor|grid/, "➗"],
     [/leaf|forest|banyan|nature|tree|garden|lotus/, "🌿"], [/sun|sunset|gold|golden|diya|lantern|ember|fire|flame/, "✨"],
@@ -246,33 +265,34 @@ export default function XpShopCard({
   });
 
   return (
-    <Card className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
+    <Card className="overflow-hidden rounded-[1.75rem] border border-indigo-200/70 bg-gradient-to-br from-white via-violet-50/35 to-amber-50/50 shadow-[0_18px_55px_-38px_rgba(79,70,229,0.4)] dark:border-indigo-900/60 dark:from-slate-950 dark:via-indigo-950/20 dark:to-amber-950/10">
       <CardHeader className="p-4 sm:p-5 pb-3 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-sm sm:text-base font-black tracking-tight text-foreground">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                <ShoppingBag className="h-4 w-4" />
-              </span>
-              <span>XP Perk Shop</span>
-            </CardTitle>
-              <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted-foreground">
-              Rankings use XP earned. Shop purchases and cosmetics never change your rank; active 2× boosts double new XP earned.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="relative isolate overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 p-4 text-white shadow-lg shadow-violet-950/10 sm:p-5 dark:border-white/10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-36 w-36 rounded-full bg-amber-300/25 blur-2xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-32 w-48 rounded-full bg-cyan-300/20 blur-2xl" />
+          <div className="relative flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-xl">
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-white/90">
+                <ShoppingBag className="h-3.5 w-3.5" /> Your little corner of the library
+              </div>
+              <CardTitle className="text-xl font-black tracking-tight text-white sm:text-2xl">Make your profile feel like you.</CardTitle>
+              <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-white/80 sm:text-sm">
+                You earned this XP by showing up and learning. Spend a little on a look you love, or save it for a bigger treat.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
             {state.active_xp_2x_until && new Date(state.active_xp_2x_until).getTime() > Date.now() && (
-              <Badge className="whitespace-nowrap border border-violet-500/30 bg-violet-500/15 text-[10px] font-black text-violet-700 dark:text-violet-300">
+              <Badge className="whitespace-nowrap border border-white/20 bg-white/15 text-[10px] font-black text-white">
                 <Zap className="mr-1 h-3 w-3" /> 2× XP active
               </Badge>
             )}
-            <Badge variant="outline" className="text-[11px] font-bold gap-1">
-              <Snowflake className="h-3 w-3 text-sky-500" />
-              {state.streak_freezes}/2 Freezes
+            <Badge className="gap-1 border border-white/20 bg-white/10 text-[11px] font-bold text-white">
+              <Snowflake className="h-3 w-3 text-cyan-200" /> {state.streak_freezes}/2 streak shields
             </Badge>
-            <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[11px] font-black tabular-nums">
-              {Number(state.points).toLocaleString()} XP
+            <Badge className="gap-1 border border-amber-200/30 bg-amber-300 text-amber-950 text-[12px] font-black tabular-nums shadow-sm">
+              <Sparkles className="h-3.5 w-3.5" /> {Number(state.points).toLocaleString()} XP
             </Badge>
+            </div>
           </div>
         </div>
 
@@ -281,7 +301,7 @@ export default function XpShopCard({
             type="button"
             onClick={() => setShopView("shop")}
             aria-pressed={shopView === "shop"}
-            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "shop" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "shop" ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/20" : "text-muted-foreground hover:text-foreground"}`}
           >
             Shop
           </button>
@@ -289,7 +309,7 @@ export default function XpShopCard({
             type="button"
             onClick={() => setShopView("inventory")}
             aria-pressed={shopView === "inventory"}
-            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "inventory" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${shopView === "inventory" ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/20" : "text-muted-foreground hover:text-foreground"}`}
           >
             My Inventory ({ownedItems.length})
           </button>
@@ -297,7 +317,7 @@ export default function XpShopCard({
             type="button"
             onClick={() => setShopView("mystery")}
             aria-pressed={shopView === "mystery"}
-            className={`rounded-lg px-2 py-2 text-xs font-bold transition-colors ${shopView === "mystery" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-lg px-2 py-2 text-xs font-bold transition-colors ${shopView === "mystery" ? "bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-md shadow-rose-500/20" : "text-muted-foreground hover:text-foreground"}`}
           >
             Mystery Gift
           </button>
@@ -348,7 +368,7 @@ export default function XpShopCard({
         ) : <>
         <div aria-live="polite" className="mb-2 text-[11px] text-muted-foreground">{visibleItems.length} {visibleItems.length === 1 ? "item" : "items"} {searchQuery ? `matching “${searchQuery}”` : shopView === "inventory" ? "in this view" : "available"}</div>
         <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
-          {shopView === "inventory" ? "Your Inventory" : "Available to Buy"}
+          {shopView === "inventory" ? "Your collection" : "Find your next favourite"}
         </h3>
         {visibleItems.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -370,6 +390,7 @@ export default function XpShopCard({
           const itemSlot = item.cosmetic_slot || item.category;
           const rarity = item.rarity || "common";
           const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
+          const [accentA, accentB] = itemPalette(item);
           const Icon =
             item.category === "perk"
               ? Shield
@@ -386,10 +407,15 @@ export default function XpShopCard({
               key={item.key}
               aria-labelledby={`xp-item-${item.key}`}
               aria-describedby={`xp-item-desc-${item.key}`}
-              className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-all ${
-                item.equipped ? "border-emerald-500/50 bg-emerald-500/5 shadow-sm" : `${rarity === "legendary" ? "border-amber-300/70 bg-amber-500/[0.035]" : "border-border/60 bg-muted/20"}`
-              }`}
+              style={{
+                background: item.equipped
+                  ? "linear-gradient(145deg, rgba(16,185,129,.11), rgba(255,255,255,.6))"
+                  : `linear-gradient(145deg, ${accentA}13, ${accentB}0d 55%, rgba(255,255,255,.5))`,
+                borderColor: item.equipped ? "rgba(16,185,129,.42)" : `${accentA}55`,
+              }}
+              className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-950/10 dark:bg-slate-950/50"
             >
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 opacity-80" style={{ background: `linear-gradient(90deg, ${accentA}, ${accentB})` }} />
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="outline" aria-label={`${rarityName(rarity)} rarity`} className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
@@ -400,7 +426,8 @@ export default function XpShopCard({
                 <div className="flex items-start gap-2.5">
                   <div
                     aria-hidden="true"
-                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-background to-muted border border-border/60 text-xl shadow-inner ${frameClass}`}
+                    style={{ background: `linear-gradient(145deg, ${accentA}3a, ${accentB}29, rgba(255,255,255,.72))`, borderColor: `${accentA}75` }}
+                    className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
                   >
                     {itemGlyph(item, SLOT_GLYPH[itemSlot] || "✨")}
                   </div>
@@ -446,8 +473,8 @@ export default function XpShopCard({
 
                 {item.category !== "title" && item.category !== "frame" && item.category !== "name_style" && item.category !== "perk" && item.category !== "xp_boost" && (
                   <div className="pt-0.5">
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-border/60 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
-                      <span className="font-semibold">Profile style</span>
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-white/60 bg-white/70 px-2 py-1 text-[10px] text-muted-foreground shadow-sm dark:border-white/10 dark:bg-slate-950/50">
+                      <span className="font-semibold">On your leaderboard</span>
                       <span aria-hidden="true">·</span>
                       <span className="truncate font-bold text-foreground">{getCosmeticLabel(item.key)}</span>
                     </span>
