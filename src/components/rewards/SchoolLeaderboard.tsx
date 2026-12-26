@@ -6,7 +6,7 @@ import { Crown, Medal, Award, Trophy, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { getAvatarUrl } from "@/lib/utils";
-import { getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
+import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
 
 interface SchoolLeaderboardEntry {
   id: string;
@@ -20,6 +20,7 @@ interface SchoolLeaderboardEntry {
   active_frame?: string | null;
   active_title?: string | null;
   active_name_style?: string | null;
+  active_cosmetics?: Record<string, string>;
 }
 
 interface SchoolLeaderboardProps {
@@ -94,6 +95,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 entry.active_frame = c.active_frame;
                 entry.active_title = c.active_title;
                 entry.active_name_style = c.active_name_style;
+                entry.active_cosmetics = c.active_cosmetics || {};
               }
             }
           }
@@ -216,6 +218,15 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                       </span>
                     </div>
                   )}
+                  {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap justify-center gap-1">
+                      {Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 2).map(([slot, key]) => (
+                        <Badge key={slot} variant="outline" className="h-5 max-w-32 border-primary/20 bg-primary/5 px-1.5 text-[9px] font-semibold">
+                          <span className="truncate">{getCosmeticLabel(key)}</span>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                   {!compactClassRows && <p className="mt-1 text-xs text-muted-foreground">Class {entry.student_class}</p>}
                   <p className="text-xl font-bold text-primary mt-1.5 tabular-nums">{entry.points.toLocaleString()}</p>
                   <p className="text-[11px] text-muted-foreground">points</p>
@@ -259,6 +270,11 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                         {titleMeta.label}
                       </span>
                     )}
+                    {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 1).map(([slot, key]) => (
+                      <span key={slot} className="max-w-28 truncate rounded-full border border-primary/20 bg-primary/5 px-1.5 text-[9px] font-semibold text-muted-foreground">
+                        {getCosmeticLabel(key)}
+                      </span>
+                    ))}
                     {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
                   </div>
                   {!compactClassRows && <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>}

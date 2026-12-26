@@ -18,7 +18,7 @@ import { LiveQuizAlert } from "@/components/quiz/LiveQuizAlert";
 import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
-import { getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
+import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
@@ -112,6 +112,8 @@ export default function Overview({
       ? displayName.toLocaleLowerCase().replace(/(^|\s)\p{L}/gu, (letter) => letter.toLocaleUpperCase())
       : displayName;
   }, [user?.first_name, user?.last_name, user?.name]);
+  const activeCosmetics = Object.entries(user?.active_cosmetics || {})
+    .filter(([slot, key]) => Boolean(key) && !["frame", "title", "name_style"].includes(slot));
 
   // Format relative time helper
   const formatTimeAgo = (dateStr: string) => {
@@ -433,6 +435,11 @@ export default function Overview({
                 </AvatarFallback>
               </Avatar>
               {user?.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-2xl leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
+              {activeCosmetics.some(([slot]) => slot === "avatar") && (
+                <span className="absolute -top-2 -left-2 z-10 rounded-full border border-white/30 bg-indigo-700 px-1.5 py-0.5 text-[10px] shadow" title={getCosmeticLabel(activeCosmetics.find(([slot]) => slot === "avatar")?.[1])}>
+                  ✨
+                </span>
+              )}
               <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>
 
@@ -465,6 +472,17 @@ export default function Overview({
                   ) : null;
                 })()}
               </div>
+              {activeCosmetics.length > 0 && (
+                <div className="flex max-w-[min(74vw,34rem)] flex-wrap gap-1 pt-1" aria-label="Equipped cosmetics">
+                  {activeCosmetics.slice(0, 5).map(([slot, key]) => (
+                    <span key={slot} className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9px] font-semibold text-white/85">
+                      <span className="uppercase tracking-wide text-white/55">{slot.replaceAll("_", " ")}</span>
+                      <span className="max-w-24 truncate">{getCosmeticLabel(key)}</span>
+                    </span>
+                  ))}
+                  {activeCosmetics.length > 5 && <span className="self-center text-[9px] text-white/60">+{activeCosmetics.length - 5} more</span>}
+                </div>
+              )}
             </div>
           </div>
 
