@@ -94,7 +94,7 @@ export function getTitleMeta(titleKey?: string | null): CosmeticTitleMeta | null
   if (!titleKey.startsWith("catalog_title_")) return null;
   return {
     label: getCosmeticLabel(titleKey),
-    className: "bg-violet-500/15 text-violet-100 border-violet-300/35",
+    className: "bg-violet-500/15 text-violet-800 border-violet-300/35 dark:text-violet-300",
   };
 }
 

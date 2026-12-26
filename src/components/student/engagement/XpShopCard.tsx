@@ -33,7 +33,7 @@ type CategoryFilter = string;
 
 interface ShopItem {
   key: string;
-  category: "perk" | "xp_boost" | "frame" | "title" | "name_style";
+  category: string;
   name: string;
   description: string;
   cost_xp: number;
@@ -153,6 +153,8 @@ export default function XpShopCard({
         title: item.category === "xp_boost" ? "2× XP boost activated!" : `Unlocked: ${item.name}!`,
         description: item.category === "xp_boost"
           ? `Your boost is active through ${new Date(data.boost_ends_at).toLocaleString()}. Any active boost was extended.`
+          : item.key === "streak_renew"
+            ? "Your streak has been restored. You can renew once every 30 days."
           : `Spent ${Number(item.cost_xp).toLocaleString()} XP. Your earned-XP rank is unchanged.`,
       });
       if (item.category === "xp_boost") {

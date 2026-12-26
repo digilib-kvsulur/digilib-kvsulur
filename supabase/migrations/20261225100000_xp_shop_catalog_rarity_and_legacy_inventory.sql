@@ -18,6 +18,8 @@ ALTER TABLE public.xp_shop_items ADD CONSTRAINT xp_shop_items_rarity_check CHECK
 UPDATE public.xp_shop_items SET is_shop_active = false, rarity = 'legacy'
 WHERE category IN ('frame','title','name_style');
 UPDATE public.xp_shop_items SET cosmetic_slot = category WHERE cosmetic_slot IS NULL AND category IN ('frame','title','name_style');
+UPDATE public.xp_shop_items SET rarity = 'epic' WHERE category = 'xp_boost';
+UPDATE public.xp_shop_items SET rarity = 'rare' WHERE key IN ('streak_freeze', 'streak_renew');
 
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS active_cosmetics jsonb NOT NULL DEFAULT '{}'::jsonb;
@@ -269,6 +271,9 @@ DECLARE
   v_total integer;
   v_freezes integer := 0;
 BEGIN
+  IF auth.uid() IS NOT NULL AND auth.uid() <> p_user_id THEN
+    RAISE EXCEPTION 'Cannot update another student''s streak';
+  END IF;
   SELECT ls.last_login_date, ls.current_streak, ls.longest_streak, ls.total_login_days
   INTO v_last_login, v_current, v_longest, v_total
   FROM public.login_streaks ls
@@ -324,6 +329,7 @@ BEGIN
   RETURN QUERY SELECT v_current, v_longest, v_total;
 END;
 $$;
+REVOKE ALL ON FUNCTION public.record_login_streak(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.record_login_streak(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.xp_shop_state()
