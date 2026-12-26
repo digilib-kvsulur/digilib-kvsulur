@@ -112,7 +112,7 @@ export default function MysteryGiftSpin({
             <Badge variant="outline" className="border-amber-400/40 bg-amber-500/10 font-bold text-amber-800 dark:text-amber-200">200 XP per gift</Badge>
             <Badge variant="outline" className="border-border/70 bg-background/70 font-semibold">{status?.available_cosmetics ?? "…"} cosmetics left to collect</Badge>
           </div>
-          <p className="text-[11px] text-muted-foreground">Base chances: Common 52% · Rare 28% · Epic 13% · Legendary 4% · 2× XP boost 3%. If a rarity is fully collected, its chance shifts to remaining rewards.</p>
+          <p className="text-[11px] text-muted-foreground">Base chances: Common 48% · Rare 25% · Epic 12% · Legendary 5% · 2× XP boost 10%. If a rarity is fully collected, its chance shifts to remaining rewards.</p>
         </div>
 
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/50 bg-background/65 p-4 text-center shadow-inner dark:border-white/10">
