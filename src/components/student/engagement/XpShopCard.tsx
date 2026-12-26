@@ -118,8 +118,11 @@ export default function XpShopCard({
         title: item.category === "xp_boost" ? "2× XP boost activated!" : `Unlocked: ${item.name}!`,
         description: item.category === "xp_boost"
           ? `Your boost is active through ${new Date(data.boost_ends_at).toLocaleString()}. Any active boost was extended.`
-          : `Spent ${Number(item.cost_xp).toLocaleString()} XP. Visible on the leaderboard!`,
+          : `Spent ${Number(item.cost_xp).toLocaleString()} XP. Your earned-XP rank is unchanged.`,
       });
+      if (item.category === "xp_boost") {
+        window.dispatchEvent(new Event("xp-boost-changed"));
+      }
       setConfirmItem(null);
       await load();
       onBalanceChanged?.();
@@ -186,7 +189,7 @@ export default function XpShopCard({
               <span>XP Perk Shop</span>
             </CardTitle>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Equipped cosmetics count 1.5× and other owned items 0.5× toward rank. Buy timed 2× XP boosts below.
+              Rankings use XP earned. Shop purchases and cosmetics never change your rank; active 2× boosts double new XP earned.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

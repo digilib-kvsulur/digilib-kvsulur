@@ -18,6 +18,7 @@ import { GlobalNotificationsProvider } from "@/components/global/GlobalNotificat
 import { CommandPalette } from "@/components/global/CommandPalette";
 import DomainMigrationBanner from "@/components/global/DomainMigrationBanner";
 import MigrationInstallGuide from "@/components/global/MigrationInstallGuide";
+import XpBoostTimer from "@/components/global/XpBoostTimer";
 import { LibraryLoader, GlobalLibraryLoaderOverlay } from "@/components/global/LibraryLoader";
 
 // Lean Cache Memory Configuration: 5-minute data freshness, 30-minute memory retention,
@@ -375,6 +376,7 @@ const App = () => {
             <ErrorBoundary>
               <GlobalLibraryLoaderOverlay />
               <GlobalNotificationsProvider>
+                <XpBoostTimer />
                 <CommandPalette />
                 <Seo />
                 {!isPaused && <UpdateBanner />}

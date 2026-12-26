@@ -1409,7 +1409,7 @@ const StudentDashboard = () => {
                   </div>
                   <h2 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-foreground">XP Shop</h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
-                    Use XP for streak freezes, avatar rings, titles, and name styles. Equipped items add to your leaderboard score.
+                    Use XP for streak freezes, avatar rings, titles, and name styles. Purchases do not affect your earned-XP rank.
                   </p>
                 </div>
                 <XpShopCard userId={user.id} onBalanceChanged={checkAuth} />
