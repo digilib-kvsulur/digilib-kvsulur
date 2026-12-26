@@ -21,6 +21,8 @@ UPDATE public.xp_shop_items SET cosmetic_slot = category WHERE cosmetic_slot IS 
 UPDATE public.xp_shop_items SET rarity = 'epic' WHERE category = 'xp_boost';
 UPDATE public.xp_shop_items SET rarity = 'rare' WHERE key IN ('streak_freeze', 'streak_renew');
 
+CREATE UNIQUE INDEX IF NOT EXISTS xp_shop_items_key_unique_idx ON public.xp_shop_items (key);
+
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS active_cosmetics jsonb NOT NULL DEFAULT '{}'::jsonb;
 
