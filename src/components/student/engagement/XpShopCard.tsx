@@ -32,7 +32,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-import { getCosmeticIcon, getCosmeticPalette } from "@/lib/cosmeticIcons";
+import { getCosmeticIcon, getCosmeticPalette, getXpShopIconSrc } from "@/lib/cosmeticIcons";
 
 type CategoryFilter = string;
 
@@ -353,6 +353,7 @@ export default function XpShopCard({
           const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
           const [accentA, accentB, accentSoft] = getCosmeticPalette(item.key);
           const Icon = getCosmeticIcon(item.key, item.cosmetic_slot || item.category);
+          const iconSrc = getXpShopIconSrc(item.name, item.category);
 
           return (
             <article
@@ -381,7 +382,18 @@ export default function XpShopCard({
                     style={{ background: `linear-gradient(145deg, ${accentB}, ${accentSoft})`, borderColor: `${accentA}90`, boxShadow: `0 7px 18px -12px ${accentA}cc` }}
                     className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border-2 text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
                   >
-                    <Icon className="h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
+                    {iconSrc ? (
+                      <img
+                        src={iconSrc}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        className="h-full w-full rounded-[inherit] object-cover"
+                        onError={(event) => { event.currentTarget.style.display = "none"; }}
+                      />
+                    ) : (
+                      <Icon className="h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 id={`xp-item-${item.key}`} className={`text-sm font-bold leading-snug ${nameStyle || "text-foreground"}`}>

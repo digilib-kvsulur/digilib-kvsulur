@@ -11,6 +11,37 @@ import {
 } from "lucide-react";
 import { getCosmeticLabel } from "@/lib/cosmetics";
 
+const SHOP_ICON_DIRECTORY: Record<string, string> = {
+  avatar: "avatar",
+  frame: "frame",
+  banner: "banner",
+  theme: "theme",
+  name_style: "name-colour",
+  card_background: "card-background",
+  entry_effect: "entry-effect",
+  companion: "companion",
+  bookmark: "bookmark",
+  highlighter: "highlighter",
+  progress_bar: "progress-bar",
+  streak_icon: "streak-icon",
+  bookshelf: "book-shelf",
+  stats_card: "stats-card",
+  subject_icon: "subject-icon",
+  showcase_slot: "showcase-slot",
+};
+
+export function getXpShopIconSrc(name: string, category: string): string | null {
+  const directory = SHOP_ICON_DIRECTORY[category];
+  if (!directory) return null;
+  const filename = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `/dlms-icons-handmade/${directory}/${filename}.webp`;
+}
+
 const SLOT_ICON: Record<string, LucideIcon> = {
   avatar: BadgeCheck, frame: CircleDashed, banner: Mountain, theme: Palette,
   name_style: Palette, title: Medal, card_background: TableProperties,
