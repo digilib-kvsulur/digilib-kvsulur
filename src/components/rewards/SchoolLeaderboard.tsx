@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { getAvatarUrl } from "@/lib/utils";
 import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
-import { getCosmeticIcon } from "@/lib/cosmeticIcons";
+import { getCosmeticIcon, getCosmeticPalette } from "@/lib/cosmeticIcons";
 
 interface SchoolLeaderboardEntry {
   id: string;
@@ -226,9 +226,10 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                         (() => {
                           const CosmeticIcon = getCosmeticIcon(key, slot);
                           const label = getCosmeticLabel(key);
+                          const [iconColor, colorA, colorB] = getCosmeticPalette(key);
                           return (
-                            <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-7 w-7 place-items-center rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-fuchsia-500/10 text-primary shadow-sm">
-                              <CosmeticIcon aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+                            <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75`, boxShadow: `0 4px 10px -7px ${iconColor}cc` }} className="inline-grid h-8 w-8 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
+                              <CosmeticIcon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
                             </span>
                           );
                         })()
@@ -281,9 +282,10 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                       (() => {
                         const CosmeticIcon = getCosmeticIcon(key, slot);
                         const label = getCosmeticLabel(key);
+                        const [iconColor, colorA, colorB] = getCosmeticPalette(key);
                         return (
-                          <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-primary/20 bg-gradient-to-br from-primary/10 to-fuchsia-500/10 text-primary">
-                            <CosmeticIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="inline-grid h-7 w-7 shrink-0 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
+                            <CosmeticIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                           </span>
                         );
                       })()
