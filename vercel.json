@@ -16,7 +16,7 @@
     { "source": "/status", "destination": "/status.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|logos/|certificates/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -42,7 +42,7 @@
     {
       "source": "/(assets|logos|certificates)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {
