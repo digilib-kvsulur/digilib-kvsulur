@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import MysteryGiftSpin from "@/components/student/engagement/MysteryGiftSpin";
 import {
   getFrameClass,
   getNameStyleClass,
@@ -114,7 +115,7 @@ export default function XpShopCard({
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
-  const [shopView, setShopView] = useState<"shop" | "inventory">("shop");
+  const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
 
   const load = useCallback(async () => {
@@ -245,7 +246,7 @@ export default function XpShopCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-1">
+        <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-1">
           <button
             type="button"
             onClick={() => setShopView("shop")}
@@ -262,10 +263,18 @@ export default function XpShopCard({
           >
             My Inventory ({ownedItems.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setShopView("mystery")}
+            aria-pressed={shopView === "mystery"}
+            className={`rounded-lg px-2 py-2 text-xs font-bold transition-colors ${shopView === "mystery" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Mystery Gift
+          </button>
         </div>
 
         {/* Category Filter Chips */}
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
+        {shopView !== "mystery" && <div className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
@@ -280,10 +289,19 @@ export default function XpShopCard({
               {cat.label}
             </button>
           ))}
-        </div>
+        </div>}
       </CardHeader>
 
       <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
+        {shopView === "mystery" ? (
+          <MysteryGiftSpin
+            points={state.points}
+            onReward={async () => {
+              await load();
+              onBalanceChanged?.();
+            }}
+          />
+        ) : <>
         <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
           {shopView === "inventory" ? "Your Inventory" : "Available to Buy"}
         </h3>
@@ -440,6 +458,7 @@ export default function XpShopCard({
         })}
         </div>
         )}
+        </>}
       </CardContent>
 
       {/* Confirmation dialog to prevent accidental single-click XP spending */}
