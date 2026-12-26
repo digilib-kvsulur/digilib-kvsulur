@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import MysteryGiftSpin from "@/components/student/engagement/MysteryGiftSpin";
 import {
   getFrameClass,
+  getCosmeticLabel,
   getNameStyleClass,
   getTitleMeta,
 } from "@/lib/cosmetics";
@@ -23,6 +25,7 @@ import {
   CheckCircle2,
   Lock,
   Palette,
+  Search,
   Shield,
   ShoppingBag,
   Sparkles,
@@ -103,6 +106,20 @@ const SLOT_GLYPH: Record<string, string> = {
 
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
 
+function itemGlyph(item: ShopItem, fallback: string) {
+  const name = item.name.toLowerCase();
+  const matches: Array<[RegExp, string]> = [
+    [/owl|bird|sparrow|parrot|peacock|phoenix/, "🦉"], [/cat|kitten|tiger|leopard|panda|fox|deer|rabbit|turtle|koala|squirrel|puppy|elephant|frog|snail|butterfly|dragon/, "🐾"],
+    [/astronaut|space|planet|galaxy|cosmic|comet|mars|rocket|orbit/, "🚀"], [/book|page|shelf|library|bookmark|paper|quill|reading|worm/, "📚"],
+    [/science|atom|chemistry|biology|physics|lab|dna|flask|goggle/, "🔬"], [/math|formula|infinity|pi|protractor|grid/, "➗"],
+    [/leaf|forest|banyan|nature|tree|garden|lotus/, "🌿"], [/sun|sunset|gold|golden|diya|lantern|ember|fire|flame/, "✨"],
+    [/ocean|sea|wave|rain|monsoon|coral|river|water|bubble/, "🌊"], [/kite|freedom|tricolour|india|gopuram|sugarcane/, "🪁"],
+    [/music|note/, "🎵"], [/code|terminal|robot|cyber/, "🤖"], [/map|globe|world|history|university/, "🗺️"],
+    [/star|spark|aurora|lightning|neon|holographic|prism/, "🌟"], [/chalk|blackboard|whiteboard|school|class/, "✏️"],
+  ];
+  return matches.find(([pattern]) => pattern.test(name))?.[1] || fallback;
+}
+
 export default function XpShopCard({
   userId,
   onBalanceChanged,
@@ -115,6 +132,8 @@ export default function XpShopCard({
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<CategoryFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high">("featured");
   const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
 
@@ -211,9 +230,11 @@ export default function XpShopCard({
   if (loading || !state) return null;
 
   const ownedItems = state.items.filter((item) => item.owned);
-  const visibleItems = state.items.filter(
-    (item) => item.owned === (shopView === "inventory") && (filter === "all" || item.category === filter)
-  );
+  const visibleItems = state.items.filter((item) =>
+    item.owned === (shopView === "inventory") &&
+    (filter === "all" || item.category === filter) &&
+    `${item.name} ${item.description} ${item.category} ${item.rarity || ""}`.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  ).sort((a, b) => sortBy === "price-low" ? a.cost_xp - b.cost_xp : sortBy === "price-high" ? b.cost_xp - a.cost_xp : 0);
 
   return (
     <Card className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
@@ -273,9 +294,21 @@ export default function XpShopCard({
           </button>
         </div>
 
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="relative block">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Find an item, style, or theme…" aria-label="Search XP shop items" className="h-10 rounded-xl pl-9 text-sm" />
+          </label>
+          <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} aria-label="Sort shop items" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold text-foreground">
+            <option value="featured">Featured order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+          </select>
+        </div>
+
         {/* Category Filter Chips */}
         {shopView !== "mystery" && <div className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
-          {CATEGORIES.map((cat) => (
+          {CATEGORIES.map((cat) => {
+            const count = state.items.filter((item) => item.owned === (shopView === "inventory") && (cat.id === "all" || item.category === cat.id)).length;
+            return (
             <button
               key={cat.id}
               type="button"
@@ -286,9 +319,9 @@ export default function XpShopCard({
                   : "bg-muted/40 text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
               }`}
             >
-              {cat.label}
+              {cat.label}<span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[9px] ${filter === cat.id ? "bg-primary-foreground/20" : "bg-background/80"}`}>{count}</span>
             </button>
-          ))}
+          );})}
         </div>}
       </CardHeader>
 
@@ -307,7 +340,7 @@ export default function XpShopCard({
         </h3>
         {visibleItems.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            {shopView === "inventory" ? "Your inventory is empty. Buy an item from the Shop to see it here." : "No items match this category."}
+            {shopView === "inventory" ? "Your inventory is empty. Buy an item from the Shop to see it here." : searchQuery ? `No items found for “${searchQuery}”. Try another search or category.` : "No items match this category."}
           </div>
         ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -354,13 +387,13 @@ export default function XpShopCard({
                   <div
                     className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-background to-muted border border-border/60 text-xl shadow-inner ${frameClass}`}
                   >
-                    {SLOT_GLYPH[itemSlot] || <Icon className="h-4 w-4" />}
+                    {itemGlyph(item, SLOT_GLYPH[itemSlot] || "✨")}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`text-xs font-bold truncate ${nameStyle || "text-foreground"}`}>
                       {item.name}
                     </p>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-3">
                       {item.description}
                     </p>
                   </div>
@@ -392,6 +425,16 @@ export default function XpShopCard({
                   <div className="pt-0.5">
                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${titleMeta.className}`}>
                       Preview: {titleMeta.label}
+                    </span>
+                  </div>
+                )}
+
+                {item.category !== "title" && item.category !== "frame" && item.category !== "name_style" && item.category !== "perk" && item.category !== "xp_boost" && (
+                  <div className="pt-0.5">
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-border/60 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
+                      <span className="font-semibold">Leaderboard badge</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate font-bold text-foreground">{getCosmeticLabel(item.key)}</span>
                     </span>
                   </div>
                 )}

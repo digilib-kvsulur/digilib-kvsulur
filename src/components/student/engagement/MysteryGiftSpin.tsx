@@ -3,7 +3,6 @@ import { Clock3, Gift, Sparkles, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { getCosmeticLabel } from "@/lib/cosmetics";
 
 interface SpinStatus {
   cost_xp: number;
@@ -66,7 +65,7 @@ export default function MysteryGiftSpin({
 
   const nextAt = status?.next_spin_at ? new Date(status.next_spin_at).getTime() : 0;
   const waitMs = Math.max(0, nextAt - now);
-  const isCooling = waitMs > 0;
+  const isCooling = status === null || waitMs > 0;
   const canAfford = points >= (status?.cost_xp || 200);
 
   const openGift = async () => {
@@ -113,7 +112,7 @@ export default function MysteryGiftSpin({
             <Badge variant="outline" className="border-amber-400/40 bg-amber-500/10 font-bold text-amber-800 dark:text-amber-200">200 XP per gift</Badge>
             <Badge variant="outline" className="border-border/70 bg-background/70 font-semibold">{status?.available_cosmetics ?? "…"} cosmetics left to collect</Badge>
           </div>
-          <p className="text-[11px] text-muted-foreground">Rarity chances: Common 52% · Rare 28% · Epic 13% · Legendary 4% · 2× XP boost 3%.</p>
+          <p className="text-[11px] text-muted-foreground">Base chances: Common 52% · Rare 28% · Epic 13% · Legendary 4% · 2× XP boost 3%. If a rarity is fully collected, its chance shifts to remaining rewards.</p>
         </div>
 
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/50 bg-background/65 p-4 text-center shadow-inner dark:border-white/10">
@@ -122,7 +121,7 @@ export default function MysteryGiftSpin({
             <Gift className={`h-12 w-12 text-violet-700 transition-transform dark:text-violet-300 ${opening ? "rotate-6 scale-110" : ""}`} />
           </div>
           <Button type="button" onClick={() => void openGift()} disabled={opening || isCooling || !canAfford} className="w-full rounded-xl font-black">
-            {opening ? "Opening your gift…" : isCooling ? `Ready in ${formatWait(waitMs)}` : !canAfford ? "Need 200 XP" : "Open mystery gift"}
+            {opening ? "Opening your gift…" : status === null ? "Loading gift…" : isCooling ? `Ready in ${formatWait(waitMs)}` : !canAfford ? "Need 200 XP" : "Open mystery gift"}
           </Button>
           {isCooling && !opening && <p className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground"><Clock3 className="h-3 w-3" /> One gift every five hours</p>}
         </div>
@@ -133,7 +132,7 @@ export default function MysteryGiftSpin({
         <div className="mx-5 mb-5 animate-in fade-in slide-in-from-bottom-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 sm:mx-7 sm:mb-7 sm:p-5" aria-live="polite">
           <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">Gift opened</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <h4 className="text-lg font-black text-foreground">{reward.reward_type === "cosmetic" ? getCosmeticLabel(reward.item_key) || reward.item_name : reward.item_name}</h4>
+            <h4 className="text-lg font-black text-foreground">{reward.item_name}</h4>
             <Badge variant="outline" className={`font-black uppercase ${RARITY_STYLE[reward.rarity] || RARITY_STYLE.bonus}`}>
               {reward.rarity}
             </Badge>
