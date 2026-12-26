@@ -104,22 +104,18 @@ const SLOT_GLYPH: Record<string, string> = {
   showcase_slot: "🏅", perk: "🛡️", xp_boost: "⚡",
 };
 
-const ITEM_PALETTES: Record<string, [string, string]> = {
-  common: ["#38bdf8", "#a78bfa"],
-  rare: ["#2dd4bf", "#60a5fa"],
-  epic: ["#c084fc", "#f472b6"],
-  legendary: ["#fbbf24", "#fb7185"],
-  legacy: ["#94a3b8", "#cbd5e1"],
+const ITEM_PALETTES: Record<string, Array<[string, string]>> = {
+  common: [["#38bdf8", "#818cf8"], ["#2dd4bf", "#38bdf8"], ["#4ade80", "#2dd4bf"], ["#facc15", "#fb923c"], ["#a3e635", "#34d399"]],
+  rare: [["#0ea5e9", "#2563eb"], ["#14b8a6", "#0ea5e9"], ["#8b5cf6", "#3b82f6"], ["#f472b6", "#8b5cf6"], ["#f97316", "#ec4899"]],
+  epic: [["#a855f7", "#ec4899"], ["#7c3aed", "#06b6d4"], ["#db2777", "#f97316"], ["#4f46e5", "#a855f7"], ["#0f766e", "#8b5cf6"]],
+  legendary: [["#f59e0b", "#f43f5e"], ["#eab308", "#f97316"], ["#fbbf24", "#d946ef"], ["#fb7185", "#facc15"], ["#c2410c", "#f59e0b"]],
+  legacy: [["#64748b", "#94a3b8"], ["#71717a", "#a1a1aa"], ["#475569", "#a8a29e"]],
 };
 
 function itemPalette(item: ShopItem): [string, string] {
-  const palette = ITEM_PALETTES[item.rarity || "common"] || ITEM_PALETTES.common;
   const key = `${item.key}:${item.name}`;
-  const offset = [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
-  const variations: [string, string][] = [
-    palette,
-    ["#34d399", "#38bdf8"], ["#fb7185", "#fbbf24"], ["#818cf8", "#2dd4bf"], ["#f472b6", "#a78bfa"],
-  ];
+  const variations = ITEM_PALETTES[item.rarity || "common"] || ITEM_PALETTES.common;
+  const offset = [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % variations.length;
   return variations[offset];
 }
 
@@ -409,8 +405,8 @@ export default function XpShopCard({
               aria-describedby={`xp-item-desc-${item.key}`}
               style={{
                 background: item.equipped
-                  ? "linear-gradient(145deg, rgba(16,185,129,.11), rgba(255,255,255,.6))"
-                  : `linear-gradient(145deg, ${accentA}13, ${accentB}0d 55%, rgba(255,255,255,.5))`,
+                  ? "linear-gradient(145deg, rgba(16,185,129,.12), rgba(16,185,129,.035))"
+                  : `linear-gradient(145deg, ${accentA}18, ${accentB}11 55%, transparent)`,
                 borderColor: item.equipped ? "rgba(16,185,129,.42)" : `${accentA}55`,
               }}
               className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-950/10 dark:bg-slate-950/50"
