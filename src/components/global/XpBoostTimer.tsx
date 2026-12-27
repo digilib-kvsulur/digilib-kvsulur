@@ -6,6 +6,7 @@ export default function XpBoostTimer() {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [creditFlash, setCreditFlash] = useState<{ id: number; amount: number } | null>(null);
+  const expiresAtRef = useRef<number>(0);
 
   useEffect(() => {
     let alive = true;
@@ -58,7 +59,6 @@ export default function XpBoostTimer() {
     };
   }, []);
 
-  const expiresAtRef = useRef<number>(0);
   useEffect(() => { expiresAtRef.current = expiresAt || 0; }, [expiresAt]);
 
   const remaining = expiresAt ? Math.max(0, expiresAt - now) : 0;

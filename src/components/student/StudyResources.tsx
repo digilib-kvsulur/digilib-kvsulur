@@ -154,6 +154,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const [highlightColor, highlightSoft] = highlighterCosmetic ? getCosmeticPalette(highlighterCosmetic).slice(1) : ["#fde68a", "#fef3c7"];
   const equippedSubjectLabel = equippedCosmetics.subject_icon ? getCosmeticLabel(equippedCosmetics.subject_icon) : "";
   const equippedSubjectTarget = equippedSubjectLabel.match(/\(([^)]+)\)/)?.[1]?.toLowerCase() || "";
+  const equippedSubjectSrc = equippedSubjectLabel ? getXpShopIconSrc(equippedSubjectLabel, "subject_icon") : null;
 
   const scrollStudyToTop = (behavior: ScrollBehavior = "smooth") => {
     const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");

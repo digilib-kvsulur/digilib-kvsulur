@@ -55,6 +55,26 @@ const getRankBg = (rank: number) => {
   }
 };
 
+const cosmeticArt = (key: string, slot: string) => getXpShopIconSrc(key, slot);
+
+const CosmeticRail = ({ cosmetics }: { cosmetics?: Record<string, string> }) => {
+  const items = Object.entries(cosmetics || {}).filter(([slot]) => !["avatar", "frame", "companion", "title", "name_style", "banner", "theme"].includes(slot));
+  if (!items.length) return null;
+  return <div className="flex max-w-full flex-wrap items-center justify-center gap-0.5" aria-label="Equipped cosmetic icons">{items.map(([slot, key]) => {
+    const label = getCosmeticLabel(key);
+    const Icon = getCosmeticIcon(key, slot);
+    const art = cosmeticArt(key, slot);
+    const [color] = getCosmeticPalette(key);
+    return <span key={slot} title={label} role="img" aria-label={label} className="inline-grid h-6 w-6 place-items-center"><Icon aria-hidden="true" className="absolute h-4 w-4" style={{ color }} />{art && <img src={art} alt="" aria-hidden="true" loading="lazy" className="relative h-5 w-5 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>;
+  })}</div>;
+};
+
+const CosmeticCardArt = ({ cosmetics }: { cosmetics?: Record<string, string> }) => {
+  const art = cosmetics?.card_background ? cosmeticArt(cosmetics.card_background, "card_background") : null;
+  const effect = cosmetics?.entry_effect ? cosmeticArt(cosmetics.entry_effect, "entry_effect") : null;
+  return <>{art && <img src={art} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.08]" onError={(event) => { event.currentTarget.style.display = "none"; }} />}{effect && <img src={effect} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute right-2 top-2 z-10 h-10 w-10 object-contain xp-profile-entry-art" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</>;
+};
+
 const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", classFilter = null, compactClassRows = false }: SchoolLeaderboardProps) => {
   const [entries, setEntries] = useState<SchoolLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -194,11 +214,11 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
             const titleMeta = getTitleMeta(entry.active_title);
             const nameStyle = getNameStyleClass(entry.active_name_style);
             const frameClass = getFrameClass(entry.active_frame);
-            const frameCosmeticSrc = entry.active_frame ? getXpShopIconSrc(getCosmeticLabel(entry.active_frame), "frame") : null;
+            const frameCosmeticSrc = entry.active_frame ? getXpShopIconSrc(entry.active_frame, "frame") : null;
             const equippedAvatar = entry.active_cosmetics?.avatar;
-            const equippedAvatarSrc = equippedAvatar ? getXpShopIconSrc(getCosmeticLabel(equippedAvatar), "avatar") : null;
+            const equippedAvatarSrc = equippedAvatar ? getXpShopIconSrc(equippedAvatar, "avatar") : null;
             const companionKey = entry.active_cosmetics?.companion;
-            const companionSrc = companionKey ? getXpShopIconSrc(getCosmeticLabel(companionKey), "companion") : null;
+            const companionSrc = companionKey ? getXpShopIconSrc(companionKey, "companion") : null;
             return (
               <div
                 key={entry.id}
@@ -207,6 +227,8 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                   entry.id === currentUserId ? 'ring-2 ring-primary' : ''
                 } ${onEntryClick ? 'cursor-pointer' : ''}`}
               >
+                <CosmeticCardArt cosmetics={entry.active_cosmetics} />
+                <div className="relative z-[1]">
                 <div className="text-center">
                   <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
                   <div className="relative mx-auto mb-2 h-12 w-12">
@@ -227,28 +249,12 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                       </span>
                     </div>
                   )}
-                  {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap justify-center gap-1">
-                      {Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 2).map(([slot, key]) => (
-                        (() => {
-                          const CosmeticIcon = getCosmeticIcon(key, slot);
-                          const label = getCosmeticLabel(key);
-                          const iconSrc = getXpShopIconSrc(label, slot);
-                          const [iconColor, colorA, colorB] = getCosmeticPalette(key);
-                          return (
-                            <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75`, boxShadow: `0 4px 10px -7px ${iconColor}cc` }} className="relative inline-grid h-8 w-8 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
-                              <CosmeticIcon aria-hidden="true" className="absolute h-[18px] w-[18px]" strokeWidth={2} />
-                              {iconSrc && <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full rounded-[inherit] object-cover" />}
-                            </span>
-                          );
-                        })()
-                      ))}
-                    </div>
-                  )}
+                  <CosmeticRail cosmetics={entry.active_cosmetics} />
                   {!compactClassRows && <p className="mt-1 text-xs text-muted-foreground">Class {entry.student_class}</p>}
                   <p className="text-xl font-bold text-primary mt-1.5 tabular-nums">{entry.points.toLocaleString()}</p>
                   <p className="text-[11px] text-muted-foreground">points</p>
                   {entry.id === currentUserId && <Badge variant="secondary" className="mt-2 text-[11px]">You</Badge>}
+                </div>
                 </div>
               </div>
             );
@@ -264,11 +270,11 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
             const titleMeta = getTitleMeta(entry.active_title);
             const nameStyle = getNameStyleClass(entry.active_name_style);
             const frameClass = getFrameClass(entry.active_frame);
-            const frameCosmeticSrc = entry.active_frame ? getXpShopIconSrc(getCosmeticLabel(entry.active_frame), "frame") : null;
+            const frameCosmeticSrc = entry.active_frame ? getXpShopIconSrc(entry.active_frame, "frame") : null;
             const equippedAvatar = entry.active_cosmetics?.avatar;
-            const equippedAvatarSrc = equippedAvatar ? getXpShopIconSrc(getCosmeticLabel(equippedAvatar), "avatar") : null;
+            const equippedAvatarSrc = equippedAvatar ? getXpShopIconSrc(equippedAvatar, "avatar") : null;
             const companionKey = entry.active_cosmetics?.companion;
-            const companionSrc = companionKey ? getXpShopIconSrc(getCosmeticLabel(companionKey), "companion") : null;
+            const companionSrc = companionKey ? getXpShopIconSrc(companionKey, "companion") : null;
             return (
               <div
                 key={entry.id}
@@ -277,6 +283,8 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                   entry.id === currentUserId ? 'bg-primary/5 border-l-2 border-l-primary' : ''
                 } ${onEntryClick ? 'cursor-pointer' : ''}`}
               >
+                <CosmeticCardArt cosmetics={entry.active_cosmetics} />
+                <div className="relative z-[1] flex w-full items-center gap-3">
                 <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
                 <div className="relative h-9 w-9 shrink-0">
                   <Avatar className={`h-9 w-9 ${frameClass}`}>
@@ -294,20 +302,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                         {titleMeta.label}
                       </span>
                     )}
-                    {entry.active_cosmetics && Object.entries(entry.active_cosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot)).slice(0, 1).map(([slot, key]) => (
-                      (() => {
-                        const CosmeticIcon = getCosmeticIcon(key, slot);
-                        const label = getCosmeticLabel(key);
-                        const iconSrc = getXpShopIconSrc(label, slot);
-                        const [iconColor, colorA, colorB] = getCosmeticPalette(key);
-                        return (
-                          <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="relative inline-grid h-7 w-7 shrink-0 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
-                            <CosmeticIcon aria-hidden="true" className="absolute h-4 w-4" strokeWidth={2} />
-                            {iconSrc && <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full rounded-[inherit] object-cover" />}
-                          </span>
-                        );
-                      })()
-                    ))}
+                    <CosmeticRail cosmetics={entry.active_cosmetics} />
                     {entry.id === currentUserId && <Badge variant="secondary" className="text-[10px] px-1.5">You</Badge>}
                   </div>
                   {!compactClassRows && <p className="text-xs text-muted-foreground">Class {entry.student_class}</p>}
@@ -315,6 +310,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 <div className="text-right shrink-0 tabular-nums">
                   <span className="text-sm font-bold text-primary">{entry.points.toLocaleString()}</span>
                   {!compactClassRows && <p className="text-[10px] text-muted-foreground">pts</p>}
+                </div>
                 </div>
               </div>
             );

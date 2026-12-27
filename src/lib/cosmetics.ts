@@ -120,5 +120,5 @@ export function getCosmeticLabel(key?: string | null): string {
   if (!key) return "";
   const slot = CATALOG_SLOTS.find((candidate) => key.startsWith(`catalog_${candidate}_`));
   const label = slot ? key.slice(`catalog_${slot}_`.length) : key;
-  return label.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return label.replace(/_animated$/i, "").replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

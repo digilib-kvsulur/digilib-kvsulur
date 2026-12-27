@@ -416,7 +416,7 @@ export default function XpShopCard({
                   <Badge variant="outline" aria-label={`${rarityName(rarity)} rarity`} className={`h-5 px-2 text-[9px] font-black uppercase tracking-wide ${rarityStyle}`}>
                     {rarityName(rarity)}
                   </Badge>
-                  <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{itemSlot.replaceAll("_", " ")}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{itemSlot.replace(/_/g, " ")}</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <div

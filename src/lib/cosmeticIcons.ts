@@ -34,7 +34,9 @@ const SHOP_ICON_DIRECTORY: Record<string, string> = {
 export function getXpShopIconSrc(name: string, category: string): string | null {
   const directory = SHOP_ICON_DIRECTORY[category];
   if (!directory) return null;
-  const filename = name
+  const catalogPrefix = `catalog_${category}_`;
+  const rawName = name.startsWith(catalogPrefix) ? name.slice(catalogPrefix.length) : name;
+  const filename = rawName
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()

@@ -140,11 +140,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const displayedCosmetics = Object.entries(activeCosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot));
   const cosmeticSrc = (slot: string) => {
     const key = activeCosmetics[slot];
-    return key ? getXpShopIconSrc(getCosmeticLabel(key), slot) : null;
+    return key ? getXpShopIconSrc(key, slot) : null;
   };
   const avatarCosmeticSrc = cosmeticSrc("avatar");
   const frameKey = cosmetics?.active_frame || activeCosmetics.frame;
-  const frameCosmeticSrc = frameKey ? getXpShopIconSrc(getCosmeticLabel(frameKey), "frame") : null;
+  const frameCosmeticSrc = frameKey ? getXpShopIconSrc(frameKey, "frame") : null;
   const bannerCosmeticSrc = cosmeticSrc("banner");
   const companionCosmeticSrc = cosmeticSrc("companion");
   const cardBackgroundSrc = cosmeticSrc("card_background");
@@ -177,11 +177,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
         {bannerCosmeticSrc && <div aria-label={`${getCosmeticLabel(activeCosmetics.banner)} profile banner`} role="img" className="mb-3 h-24 rounded-2xl border border-white/40 bg-cover bg-center shadow-inner" style={{ backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.14), transparent), url("${bannerCosmeticSrc}")` }} />}
         <div className={`flex items-center gap-4 mb-4 ${bannerCosmeticSrc ? "-mt-7 pl-3" : ""}`}>
           <div className="relative shrink-0">
-            <Avatar className={`h-20 w-20 ring-4 ring-primary/20 shadow-lg ${frameClass}`}>
+            <Avatar className={`h-20 w-20 shadow-md ${frameClass}`}>
               {(avatarCosmeticSrc || avatarUrl) && <AvatarImage src={avatarCosmeticSrc || avatarUrl || undefined} />}
               <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
             </Avatar>
-            {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-2 z-10 h-24 w-24 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+            {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-[5.5rem] w-[5.5rem] object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
             {companionCosmeticSrc && <span className="absolute -bottom-2 -right-3 grid h-9 w-9 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-md" title={getCosmeticLabel(activeCosmetics.companion)}><img src={companionCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.companion)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
           </div>
           <div className="flex-1 grid grid-cols-2 gap-2 text-center">
@@ -228,11 +228,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
               {displayedCosmetics.map(([slot, key]) => {
                 const label = getCosmeticLabel(key);
                 const CosmeticIcon = getCosmeticIcon(key, slot);
-                const iconSrc = getXpShopIconSrc(label, slot);
+                const iconSrc = getXpShopIconSrc(key, slot);
                 const [iconColor, colorA, colorB] = getCosmeticPalette(key);
                 return (
-                  <span key={slot} role="img" aria-label={label} title={label} style={{ background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="inline-grid h-9 w-9 place-items-center overflow-hidden rounded-xl border-2 shadow-sm">
-                    {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover" /> : <CosmeticIcon aria-hidden="true" className="h-[18px] w-[18px]" style={{ color: iconColor }} strokeWidth={2} />}
+                  <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-8 w-8 place-items-center overflow-hidden">
+                    {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-7 w-7 object-contain" /> : <CosmeticIcon aria-hidden="true" className="h-5 w-5" style={{ color: iconColor }} strokeWidth={2} />}
                   </span>
                 );
               })}
