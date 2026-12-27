@@ -169,7 +169,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   return (
     <div className={`relative max-h-[85vh] overflow-y-auto rounded-2xl ${entryEffectClass}`} style={{ backgroundColor: themeColor ? `${themeColor}0a` : undefined }}>
       {entryEffectSrc && <img src={entryEffectSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute right-4 top-3 z-20 h-20 w-20 object-contain xp-profile-entry-art" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
-      {cardBackgroundSrc && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.09]" style={{ backgroundImage: `url("${cardBackgroundSrc}")` }} />}
+      {cardBackgroundSrc && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.035]" style={{ backgroundImage: `url("${cardBackgroundSrc}")` }} />}
       {themeColor && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: `linear-gradient(90deg, ${themeColor}, ${themeColor}66, transparent)` }} />}
       <div className="relative z-10">
       {/* Profile Header – no overlapping banner */}
@@ -177,7 +177,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
         {bannerCosmeticSrc && <div aria-label={`${getCosmeticLabel(activeCosmetics.banner)} profile banner`} role="img" className="mb-3 h-24 rounded-2xl border border-white/40 bg-cover bg-center shadow-inner" style={{ backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.14), transparent), url("${bannerCosmeticSrc}")` }} />}
         <div className={`flex items-center gap-4 mb-4 ${bannerCosmeticSrc ? "-mt-7 pl-3" : ""}`}>
           <div className="relative shrink-0">
-            <Avatar className={`h-20 w-20 shadow-md ${frameClass}`}>
+            <Avatar className={`h-20 w-20 shadow-md ${frameCosmeticSrc ? "" : frameClass}`}>
               {(avatarCosmeticSrc || avatarUrl) && <AvatarImage src={avatarCosmeticSrc || avatarUrl || undefined} />}
               <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
             </Avatar>
@@ -229,7 +229,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
                 const label = getCosmeticLabel(key);
                 const CosmeticIcon = getCosmeticIcon(key, slot);
                 const iconSrc = getXpShopIconSrc(key, slot);
-                const [iconColor, colorA, colorB] = getCosmeticPalette(key);
+                const [iconColor] = getCosmeticPalette(key);
                 return (
                   <span key={slot} role="img" aria-label={label} title={label} className="inline-grid h-8 w-8 place-items-center overflow-hidden">
                     {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-7 w-7 object-contain" /> : <CosmeticIcon aria-hidden="true" className="h-5 w-5" style={{ color: iconColor }} strokeWidth={2} />}

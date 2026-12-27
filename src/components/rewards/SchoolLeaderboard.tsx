@@ -232,7 +232,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 <div className="text-center">
                   <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
                   <div className="relative mx-auto mb-2 h-12 w-12">
-                    <Avatar className={`h-12 w-12 ${frameClass}`}>
+                    <Avatar className={`h-12 w-12 ${frameCosmeticSrc ? "" : frameClass}`}>
                       {(equippedAvatarSrc || entry.avatar_url) && <AvatarImage src={equippedAvatarSrc || getAvatarUrl(entry.avatar_url)} className="object-cover" />}
                       <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
                         {entry.first_name.charAt(0)}
@@ -279,7 +279,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
               <div
                 key={entry.id}
                 onClick={() => onEntryClick?.(entry.id)}
-                className={`flex items-center gap-3 px-3 sm:px-4 py-3 transition-all hover:bg-muted/30 ${
+                className={`relative flex items-center gap-3 overflow-hidden px-3 sm:px-4 py-3 transition-all hover:bg-muted/30 ${
                   entry.id === currentUserId ? 'bg-primary/5 border-l-2 border-l-primary' : ''
                 } ${onEntryClick ? 'cursor-pointer' : ''}`}
               >
@@ -287,7 +287,7 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 <div className="relative z-[1] flex w-full items-center gap-3">
                 <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
                 <div className="relative h-9 w-9 shrink-0">
-                  <Avatar className={`h-9 w-9 ${frameClass}`}>
+                  <Avatar className={`h-9 w-9 ${frameCosmeticSrc ? "" : frameClass}`}>
                     {(equippedAvatarSrc || entry.avatar_url) && <AvatarImage src={equippedAvatarSrc || getAvatarUrl(entry.avatar_url)} className="object-cover" />}
                     <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
                   </Avatar>

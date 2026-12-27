@@ -393,9 +393,15 @@ export default function XpShopCard({
           const itemSlot = item.cosmetic_slot || item.category;
           const rarity = item.rarity || "common";
           const rarityStyle = RARITY_STYLE[rarity] || RARITY_STYLE.common;
-          const [accentA, accentB, accentSoft] = getCosmeticPalette(item.key);
+          const rarityAccent: Record<string, [string, string, string]> = {
+            common: ["#64748b", "#e2e8f0", "#f8fafc"], rare: ["#0284c7", "#bae6fd", "#f0f9ff"],
+            epic: ["#7c3aed", "#ddd6fe", "#f5f3ff"], legendary: ["#d97706", "#fde68a", "#fffbeb"],
+            legacy: ["#71717a", "#e4e4e7", "#fafafa"],
+          };
+          const [accentA, accentB, accentSoft] = rarityAccent[rarity] || getCosmeticPalette(item.key);
           const Icon = getCosmeticIcon(item.key, item.cosmetic_slot || item.category);
-          const iconSrc = getXpShopIconSrc(item.name, item.category);
+          const iconSrc = getXpShopIconSrc(item.key, item.category) || getXpShopIconSrc(item.name, item.category);
+          const displayName = item.name.replace(/\s+animated$/i, "");
 
           return (
             <article
@@ -418,27 +424,27 @@ export default function XpShopCard({
                   </Badge>
                   <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{itemSlot.replace(/_/g, " ")}</span>
                 </div>
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-center gap-3">
                   <div
                     aria-hidden="true"
                     style={{ background: `linear-gradient(145deg, ${accentB}, ${accentSoft})`, borderColor: `${accentA}90`, boxShadow: `0 7px 18px -12px ${accentA}cc` }}
-                    className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border-2 text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
+                    className={`grid h-[5.25rem] w-[5.25rem] shrink-0 place-items-center rounded-2xl border text-2xl transition-transform duration-200 group-hover:scale-105 ${frameClass}`}
                   >
-                    <Icon className="absolute h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
+                    <Icon className="absolute h-9 w-9" strokeWidth={1.6} style={{ color: accentA }} />
                     {iconSrc ? (
                       <img
                         src={iconSrc}
                         alt=""
                         aria-hidden="true"
                         loading="lazy"
-                        className="relative h-full w-full rounded-[inherit] object-cover"
+                        className="relative h-full w-full rounded-[inherit] object-contain p-1"
                         onError={(event) => { event.currentTarget.style.display = "none"; }}
                       />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 id={`xp-item-${item.key}`} className={`text-sm font-bold leading-snug ${nameStyle || "text-foreground"}`}>
-                      {item.name}
+                    <h3 id={`xp-item-${item.key}`} className={`text-base font-bold leading-snug ${nameStyle || "text-foreground"}`}>
+                      {displayName}
                     </h3>
                     <p id={`xp-item-desc-${item.key}`} className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-3">
                       {item.description}
