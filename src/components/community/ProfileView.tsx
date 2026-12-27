@@ -178,11 +178,12 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
         <div className={`flex items-center gap-4 mb-4 ${bannerCosmeticSrc ? "-mt-7 pl-3" : ""}`}>
           <div className="relative shrink-0">
             <Avatar className={`h-20 w-20 shadow-md ${frameCosmeticSrc ? "" : frameClass}`}>
-              {(avatarCosmeticSrc || avatarUrl) && <AvatarImage src={avatarCosmeticSrc || avatarUrl || undefined} />}
+              {(avatarUrl || avatarCosmeticSrc) && <AvatarImage src={avatarUrl || avatarCosmeticSrc || undefined} />}
               <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
             </Avatar>
             {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-[5.5rem] w-[5.5rem] object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
-            {companionCosmeticSrc && <span className="absolute -bottom-2 -right-3 grid h-9 w-9 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-md" title={getCosmeticLabel(activeCosmetics.companion)}><img src={companionCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.companion)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
+            {avatarUrl && avatarCosmeticSrc && <span className="absolute -right-1 -top-1 z-20 grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-background/95 p-0.5 shadow-md" title={getCosmeticLabel(activeCosmetics.avatar)}><img src={avatarCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.avatar)} avatar cosmetic`} loading="lazy" className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} /></span>}
+            {companionCosmeticSrc && <img className="absolute -bottom-1 -right-2 z-20 h-6 w-6 object-contain drop-shadow-md" src={companionCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.companion)} companion`} title={getCosmeticLabel(activeCosmetics.companion)} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
           </div>
           <div className="flex-1 grid grid-cols-2 gap-2 text-center">
             <StatBlock

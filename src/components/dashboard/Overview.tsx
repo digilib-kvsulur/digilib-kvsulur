@@ -443,12 +443,13 @@ export default function Overview({
             {/* Student Avatar */}
             <div className="relative shrink-0">
               <Avatar className={`h-14 w-14 rounded-xl bg-slate-800 sm:h-16 sm:w-16 ${frameCosmeticSrc ? "" : (getFrameClass(user?.active_frame) || "ring-2 ring-slate-700")}`}>
-                {(avatarCosmeticSrc || user?.avatar_url) && <AvatarImage src={avatarCosmeticSrc || getAvatarUrl(user.avatar_url)} alt="Profile" className="h-full w-full object-cover" />}
+                {(user?.avatar_url || avatarCosmeticSrc) && <AvatarImage src={user?.avatar_url ? getAvatarUrl(user.avatar_url) : avatarCosmeticSrc || undefined} alt="Profile" className="h-full w-full object-cover" />}
                 <AvatarFallback className="rounded-xl bg-slate-800 text-xl font-black text-slate-200">
                   {fullName[0] || "S"}
                 </AvatarFallback>
               </Avatar>
               {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-[4.5rem] w-[4.5rem] object-contain sm:h-[5rem] sm:w-[5rem]" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+              {user?.avatar_url && avatarCosmeticSrc && <span className="absolute -right-1 -top-1 z-20 grid h-5 w-5 place-items-center overflow-hidden rounded-full bg-slate-900/90 p-0.5 shadow-md" title={getCosmeticLabel(cosmeticKey("avatar"))}><img src={avatarCosmeticSrc} alt={`${getCosmeticLabel(cosmeticKey("avatar"))} avatar cosmetic`} loading="lazy" className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} /></span>}
               {companionCosmeticSrc && <img src={companionCosmeticSrc} alt={`${getCosmeticLabel(cosmeticKey("companion"))} companion`} title={getCosmeticLabel(cosmeticKey("companion"))} loading="lazy" className="absolute -bottom-2 -right-3 z-20 h-7 w-7 object-contain drop-shadow-md" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
               <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>

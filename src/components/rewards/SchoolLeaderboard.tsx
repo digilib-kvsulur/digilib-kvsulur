@@ -233,13 +233,14 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                   <div className="flex justify-center mb-2">{getRankIcon(entry.rank)}</div>
                   <div className="relative mx-auto mb-2 h-12 w-12">
                     <Avatar className={`h-12 w-12 ${frameCosmeticSrc ? "" : frameClass}`}>
-                      {(equippedAvatarSrc || entry.avatar_url) && <AvatarImage src={equippedAvatarSrc || getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                      {(entry.avatar_url || equippedAvatarSrc) && <AvatarImage src={entry.avatar_url ? getAvatarUrl(entry.avatar_url) : equippedAvatarSrc || undefined} className="object-cover" />}
                       <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
                         {entry.first_name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-14 w-14 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
-                    {companionSrc && <span className="absolute -bottom-1 -right-3 z-10 grid h-7 w-7 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-sm" title={getCosmeticLabel(companionKey)}><img src={companionSrc} alt={`${getCosmeticLabel(companionKey)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
+                    {entry.avatar_url && equippedAvatarSrc && <span className="absolute -right-1 -top-1 z-20 h-4 w-4 overflow-hidden rounded-full bg-background p-0.5 shadow-sm" title={getCosmeticLabel(equippedAvatar)}><img src={equippedAvatarSrc} alt={`${getCosmeticLabel(equippedAvatar)} avatar cosmetic`} loading="lazy" className="h-full w-full object-contain" /></span>}
+                    {companionSrc && <img className="absolute -bottom-1 -right-2 z-20 h-4 w-4 object-contain drop-shadow" src={companionSrc} alt={`${getCosmeticLabel(companionKey)} companion`} title={getCosmeticLabel(companionKey)} loading="lazy" />}
                   </div>
                   <h4 className={`break-words text-sm font-semibold ${nameStyle || "text-foreground"}`}>{entry.full_name}</h4>
                   {titleMeta && (
@@ -288,11 +289,12 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                 <div className="w-7 flex items-center justify-center shrink-0">{getRankIcon(entry.rank)}</div>
                 <div className="relative h-9 w-9 shrink-0">
                   <Avatar className={`h-9 w-9 ${frameCosmeticSrc ? "" : frameClass}`}>
-                    {(equippedAvatarSrc || entry.avatar_url) && <AvatarImage src={equippedAvatarSrc || getAvatarUrl(entry.avatar_url)} className="object-cover" />}
+                    {(entry.avatar_url || equippedAvatarSrc) && <AvatarImage src={entry.avatar_url ? getAvatarUrl(entry.avatar_url) : equippedAvatarSrc || undefined} className="object-cover" />}
                     <AvatarFallback className="bg-muted text-muted-foreground text-xs">{entry.first_name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-11 w-11 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
-                  {companionSrc && <span className="absolute -bottom-1 -right-2 z-10 grid h-5 w-5 place-items-center overflow-hidden rounded-full border border-background bg-background shadow-sm" title={getCosmeticLabel(companionKey)}><img src={companionSrc} alt={`${getCosmeticLabel(companionKey)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
+                  {entry.avatar_url && equippedAvatarSrc && <span className="absolute -right-0.5 -top-0.5 z-20 h-3 w-3 overflow-hidden rounded-full bg-background p-px" title={getCosmeticLabel(equippedAvatar)}><img src={equippedAvatarSrc} alt={`${getCosmeticLabel(equippedAvatar)} avatar cosmetic`} loading="lazy" className="h-full w-full object-contain" /></span>}
+                  {companionSrc && <img className="absolute -bottom-0.5 -right-1.5 z-20 h-3.5 w-3.5 object-contain drop-shadow" src={companionSrc} alt={`${getCosmeticLabel(companionKey)} companion`} title={getCosmeticLabel(companionKey)} loading="lazy" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
