@@ -428,7 +428,7 @@ export default function XpShopCard({
                   <div
                     aria-hidden="true"
                     style={{ background: `linear-gradient(145deg, ${accentB}, ${accentSoft})`, borderColor: `${accentA}90`, boxShadow: `0 7px 18px -12px ${accentA}cc` }}
-                    className={`grid h-[5.25rem] w-[5.25rem] shrink-0 place-items-center rounded-2xl border text-2xl transition-transform duration-200 group-hover:scale-105 ${frameClass}`}
+                    className={`grid h-[5.25rem] w-[5.25rem] shrink-0 place-items-center rounded-2xl border text-2xl transition-transform duration-200 group-hover:scale-105 ${iconSrc ? "" : frameClass}`}
                   >
                     <Icon className="absolute h-9 w-9" strokeWidth={1.6} style={{ color: accentA }} />
                     {iconSrc ? (

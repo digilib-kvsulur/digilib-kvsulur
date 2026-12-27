@@ -19,6 +19,7 @@ import type { LearningTarget } from "@/features/learning/types";
 import StudentReadingAssignments from "@/components/student/StudentReadingAssignments";
 import StudyResumeCard, { type StudyChapterTarget } from "@/components/student/StudyResumeCard";
 import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
+import { getCosmeticIcon, getCosmeticPalette, getCosmeticThemeColor, getXpShopIconSrc } from "@/lib/cosmeticIcons";
 import {
   BookOpen, Brain, Target, Award, Zap, Trophy, TrendingUp, Sparkles,
   Calendar, CalendarDays, Gamepad2, Timer, FileText, BookCheck, Users,
@@ -114,6 +115,15 @@ export default function Overview({
   }, [user?.first_name, user?.last_name, user?.name]);
   const activeCosmetics = Object.entries(user?.active_cosmetics || {})
     .filter(([slot, key]) => Boolean(key) && !["frame", "title", "name_style"].includes(slot));
+  const cosmeticKey = (slot: string) => user?.active_cosmetics?.[slot] as string | undefined;
+  const cosmeticArt = (slot: string) => cosmeticKey(slot) ? getXpShopIconSrc(cosmeticKey(slot)!, slot) : null;
+  const avatarCosmeticSrc = cosmeticArt("avatar");
+  const frameCosmeticSrc = cosmeticArt("frame") || (user?.active_frame ? getXpShopIconSrc(user.active_frame, "frame") : null);
+  const companionCosmeticSrc = cosmeticArt("companion");
+  const bannerCosmeticSrc = cosmeticArt("banner");
+  const cardBackgroundSrc = cosmeticArt("card_background");
+  const entryEffectSrc = cosmeticArt("entry_effect");
+  const themeColor = getCosmeticThemeColor(cosmeticKey("theme"));
 
   // Format relative time helper
   const formatTimeAgo = (dateStr: string) => {
@@ -422,24 +432,24 @@ export default function Overview({
       )}
 
       {/* 2. CLEAN SOLID HERO CARD */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-3.5 text-white shadow-sm sm:p-5">
+      <div className="relative isolate overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 p-3.5 text-white shadow-sm sm:p-5" style={{ borderColor: themeColor ? `${themeColor}88` : undefined }}>
+        {bannerCosmeticSrc && <img src={bannerCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+        {cardBackgroundSrc && <img src={cardBackgroundSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.07]" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+        {themeColor && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${themeColor}, transparent)` }} />}
+        {entryEffectSrc && <img src={entryEffectSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute right-3 top-2 z-10 h-12 w-12 object-contain xp-profile-entry-art" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5">
           {/* Left: Avatar + Identity + Status */}
           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
             {/* Student Avatar */}
             <div className="relative shrink-0">
-              <Avatar className={`h-14 w-14 rounded-xl bg-slate-800 sm:h-16 sm:w-16 ${getFrameClass(user?.active_frame) || "ring-2 ring-slate-700"}`}>
-                {user?.avatar_url && <AvatarImage src={getAvatarUrl(user.avatar_url)} alt="Profile" className="h-full w-full object-cover" />}
+              <Avatar className={`h-14 w-14 rounded-xl bg-slate-800 sm:h-16 sm:w-16 ${frameCosmeticSrc ? "" : (getFrameClass(user?.active_frame) || "ring-2 ring-slate-700")}`}>
+                {(avatarCosmeticSrc || user?.avatar_url) && <AvatarImage src={avatarCosmeticSrc || getAvatarUrl(user.avatar_url)} alt="Profile" className="h-full w-full object-cover" />}
                 <AvatarFallback className="rounded-xl bg-slate-800 text-xl font-black text-slate-200">
                   {fullName[0] || "S"}
                 </AvatarFallback>
               </Avatar>
-              {user?.active_frame === "frame_santa_cap" && <span className="absolute -right-2 -top-3 z-10 text-2xl leading-none drop-shadow-sm" role="img" aria-label="Santa hat">🎅</span>}
-              {activeCosmetics.some(([slot]) => slot === "avatar") && (
-                <span className="absolute -top-2 -left-2 z-10 rounded-full border border-white/30 bg-indigo-700 px-1.5 py-0.5 text-[10px] shadow" title={getCosmeticLabel(activeCosmetics.find(([slot]) => slot === "avatar")?.[1])}>
-                  ✨
-                </span>
-              )}
+              {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-1 z-10 h-[4.5rem] w-[4.5rem] object-contain sm:h-[5rem] sm:w-[5rem]" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+              {companionCosmeticSrc && <img src={companionCosmeticSrc} alt={`${getCosmeticLabel(cosmeticKey("companion"))} companion`} title={getCosmeticLabel(cosmeticKey("companion"))} loading="lazy" className="absolute -bottom-2 -right-3 z-20 h-7 w-7 object-contain drop-shadow-md" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
               <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
             </div>
 
@@ -472,17 +482,17 @@ export default function Overview({
                   ) : null;
                 })()}
               </div>
-              {activeCosmetics.length > 0 && (
-                <div className="flex max-w-[min(74vw,34rem)] flex-wrap gap-1 pt-1" aria-label="Equipped cosmetics">
-                  {activeCosmetics.slice(0, 5).map(([slot, key]) => (
-                    <span key={slot} className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9px] font-semibold text-white/85">
-                      <span className="uppercase tracking-wide text-white/55">{slot.replaceAll("_", " ")}</span>
-                      <span className="max-w-24 truncate">{getCosmeticLabel(key)}</span>
-                    </span>
-                  ))}
-                  {activeCosmetics.length > 5 && <span className="self-center text-[9px] text-white/60">+{activeCosmetics.length - 5} more</span>}
-                </div>
-              )}
+              {activeCosmetics.length > 0 && <div className="flex max-w-[min(74vw,34rem)] flex-wrap items-center gap-1 pt-1" aria-label="Equipped cosmetic artwork">
+                {activeCosmetics.filter(([slot]) => !["avatar", "frame", "companion", "theme", "banner"].includes(slot)).map(([slot, key]) => {
+                  const src = getXpShopIconSrc(key, slot);
+                  const Icon = getCosmeticIcon(key, slot);
+                  const [iconColor, colorA, colorB] = getCosmeticPalette(key);
+                  return <span key={slot} role="img" aria-label={getCosmeticLabel(key)} title={`${slot.replace(/_/g, " ")}: ${getCosmeticLabel(key)}`} className="relative inline-grid h-7 w-7 place-items-center rounded-lg" style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}33, ${colorB}55)` }}>
+                    <Icon aria-hidden="true" className="absolute h-5 w-5" />
+                    {src && <img src={src} alt="" aria-hidden="true" loading="lazy" className="relative h-6 w-6 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+                  </span>;
+                })}
+              </div>}
             </div>
           </div>
 
