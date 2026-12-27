@@ -229,8 +229,9 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                           const iconSrc = getXpShopIconSrc(label, slot);
                           const [iconColor, colorA, colorB] = getCosmeticPalette(key);
                           return (
-                            <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75`, boxShadow: `0 4px 10px -7px ${iconColor}cc` }} className="inline-grid h-8 w-8 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
-                              {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-full w-full rounded-[inherit] object-cover" /> : <CosmeticIcon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />}
+                            <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75`, boxShadow: `0 4px 10px -7px ${iconColor}cc` }} className="relative inline-grid h-8 w-8 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
+                              <CosmeticIcon aria-hidden="true" className="absolute h-[18px] w-[18px]" strokeWidth={2} />
+                              {iconSrc && <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full rounded-[inherit] object-cover" />}
                             </span>
                           );
                         })()
@@ -286,8 +287,9 @@ const SchoolLeaderboard = ({ currentUserId, onEntryClick, period = "lifetime", c
                         const iconSrc = getXpShopIconSrc(label, slot);
                         const [iconColor, colorA, colorB] = getCosmeticPalette(key);
                         return (
-                          <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="inline-grid h-7 w-7 shrink-0 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
-                            {iconSrc ? <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="h-full w-full rounded-[inherit] object-cover" /> : <CosmeticIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />}
+                          <span key={slot} role="img" aria-label={label} title={label} style={{ color: iconColor, background: `linear-gradient(145deg, ${colorA}, ${colorB})`, borderColor: `${iconColor}75` }} className="relative inline-grid h-7 w-7 shrink-0 place-items-center rounded-xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 hover:scale-105">
+                            <CosmeticIcon aria-hidden="true" className="absolute h-4 w-4" strokeWidth={2} />
+                            {iconSrc && <img src={iconSrc} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full rounded-[inherit] object-cover" />}
                           </span>
                         );
                       })()

@@ -99,6 +99,13 @@ const RARITY_STYLE: Record<string, string> = {
 };
 
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
+const boostCost = (hours: number) => {
+  const tiers: Array<[number, number]> = [[1, 120], [6, 400], [24, 900], [72, 2200], [168, 4500]];
+  const index = tiers.findIndex(([limit]) => hours <= limit);
+  const [h1, c1] = tiers[Math.max(0, index - 1)];
+  const [h2, c2] = tiers[Math.max(0, index)];
+  return Math.round(c1 + ((hours - h1) / (h2 - h1 || 1)) * (c2 - c1));
+};
 
 export default function XpShopCard({
   userId,
@@ -116,6 +123,7 @@ export default function XpShopCard({
   const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high" | "rarity-high" | "name">("featured");
   const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
+  const [boostHours, setBoostHours] = useState(24);
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -137,9 +145,10 @@ export default function XpShopCard({
     if (busyKey) return;
     setBusyKey(item.key);
     try {
-      const { data, error } = await (supabase as any).rpc("buy_xp_shop_item", {
-        p_item_key: item.key,
-      });
+      const isBoost = item.category === "xp_boost";
+      const { data, error } = isBoost
+        ? await (supabase as any).rpc("buy_custom_xp_boost", { p_duration_hours: boostHours })
+        : await (supabase as any).rpc("buy_xp_shop_item", { p_item_key: item.key });
       if (error) throw error;
       if (!data?.ok) {
         toast({
@@ -157,7 +166,7 @@ export default function XpShopCard({
             ? "Your streak has been restored. You can renew once every 30 days."
           : `Spent ${Number(item.cost_xp).toLocaleString()} XP. Your earned-XP rank is unchanged.`,
       });
-      if (item.category === "xp_boost") {
+      if (isBoost) {
         window.dispatchEvent(new Event("xp-boost-changed"));
       }
       setConfirmItem(null);
@@ -211,6 +220,7 @@ export default function XpShopCard({
 
   const ownedItems = state.items.filter((item) => item.owned);
   const visibleItems = state.items.filter((item) =>
+    item.category !== "xp_boost" &&
     item.owned === (shopView === "inventory") &&
     (filter === "all" || item.category === filter) &&
     `${item.name} ${item.description} ${item.category} ${item.rarity || ""}`.toLowerCase().includes(searchQuery.trim().toLowerCase())
@@ -224,6 +234,9 @@ export default function XpShopCard({
     }
     return 0;
   });
+  const boostTemplate = state.items.find((item) => item.category === "xp_boost");
+  const showBoostCard = shopView === "shop" && Boolean(boostTemplate) && (filter === "all" || filter === "xp_boost") &&
+    "2× xp boost custom duration xp boosts".includes(searchQuery.trim().toLowerCase());
 
   return (
     <Card className="overflow-hidden rounded-[1.75rem] border border-indigo-200/70 bg-gradient-to-br from-white via-violet-50/35 to-amber-50/50 shadow-[0_18px_55px_-38px_rgba(79,70,229,0.4)] dark:border-indigo-900/60 dark:from-slate-950 dark:via-indigo-950/20 dark:to-amber-950/10">
@@ -327,16 +340,36 @@ export default function XpShopCard({
             }}
           />
         ) : <>
-        <div aria-live="polite" className="mb-2 text-[11px] text-muted-foreground">{visibleItems.length} {visibleItems.length === 1 ? "item" : "items"} {searchQuery ? `matching “${searchQuery}”` : shopView === "inventory" ? "in this view" : "available"}</div>
+        <div aria-live="polite" className="mb-2 text-[11px] text-muted-foreground">{visibleItems.length + (showBoostCard ? 1 : 0)} {visibleItems.length + (showBoostCard ? 1 : 0) === 1 ? "item" : "items"} {searchQuery ? `matching “${searchQuery}”` : shopView === "inventory" ? "in this view" : "available"}</div>
         <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
           {shopView === "inventory" ? "Your collection" : "Find your next favourite"}
         </h3>
-        {visibleItems.length === 0 ? (
+        {visibleItems.length === 0 && !showBoostCard ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {shopView === "inventory" ? "Your inventory is empty. Buy an item from the Shop to see it here." : searchQuery ? `No items found for “${searchQuery}”. Try another search or category.` : "No items match this category."}
           </div>
         ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {showBoostCard && boostTemplate && (() => {
+          const cost = boostCost(boostHours);
+          const active = Boolean(state.active_xp_2x_until && new Date(state.active_xp_2x_until).getTime() > Date.now());
+          return <article className="relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-violet-400/60 bg-gradient-to-br from-violet-500/15 via-fuchsia-500/5 to-amber-500/10 p-3.5 shadow-sm">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between"><Badge variant="outline" className="text-[9px] font-black uppercase">Custom</Badge><Zap className="h-5 w-5 text-violet-500" /></div>
+              <h3 className="text-sm font-bold">2× XP Boost</h3>
+              <p className="text-[11px] text-muted-foreground">Choose how long your boost lasts. It extends any active boost.</p>
+              <label className="block text-xs font-bold">Duration: {boostHours} hours
+                <input aria-label="2× XP boost duration in hours" type="range" min="1" max="168" value={boostHours} onChange={(event) => setBoostHours(Number(event.target.value))} className="mt-2 w-full accent-violet-600" />
+              </label>
+              <p className="text-[11px] text-muted-foreground">Estimated cost: <strong className="text-amber-600">{cost.toLocaleString()} XP</strong></p>
+              {active && <span className="text-[10px] font-semibold text-emerald-600">Extends active boost</span>}
+            </div>
+            <div className="flex items-center justify-between border-t border-border/40 pt-2"><span className="text-[11px] font-black text-amber-600">{cost.toLocaleString()} XP</span>
+              <Button type="button" size="sm" disabled={state.points < cost || busyKey !== null} onClick={() => setConfirmItem({ ...boostTemplate, key: "boost_2x_custom", name: `2× XP Boost · ${boostHours} hours`, duration_hours: boostHours, cost_xp: cost })} className="h-7 rounded-lg text-[11px] font-bold">{active ? "Extend" : "Buy"}</Button>
+            </div>
+          </article>;
+        })()}
         {visibleItems.map((item) => {
           const isMaxFreeze = item.key === "streak_freeze" && state.streak_freezes >= 2;
           const reqMet = item.req_met !== false;
@@ -382,18 +415,17 @@ export default function XpShopCard({
                     style={{ background: `linear-gradient(145deg, ${accentB}, ${accentSoft})`, borderColor: `${accentA}90`, boxShadow: `0 7px 18px -12px ${accentA}cc` }}
                     className={`grid h-14 w-14 shrink-0 place-items-center rounded-[1.15rem] border-2 text-2xl shadow-inner transition-transform duration-200 group-hover:rotate-[-3deg] group-hover:scale-105 ${frameClass}`}
                   >
+                    <Icon className="absolute h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
                     {iconSrc ? (
                       <img
                         src={iconSrc}
                         alt=""
                         aria-hidden="true"
                         loading="lazy"
-                        className="h-full w-full rounded-[inherit] object-cover"
+                        className="relative h-full w-full rounded-[inherit] object-cover"
                         onError={(event) => { event.currentTarget.style.display = "none"; }}
                       />
-                    ) : (
-                      <Icon className="h-7 w-7" strokeWidth={1.8} style={{ color: accentA }} />
-                    )}
+                    ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 id={`xp-item-${item.key}`} className={`text-sm font-bold leading-snug ${nameStyle || "text-foreground"}`}>

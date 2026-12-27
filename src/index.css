@@ -331,8 +331,19 @@
   from { transform: translate3d(0, -12px, 0); }
   to { transform: translate3d(24px, 105vh, 0); }
 }
+.santa-gift-drop { animation: santa-gift-drop 2.8s ease-in-out infinite; }
+.gift-box-bob { animation: gift-box-bob 1.8s ease-in-out infinite; }
+@keyframes santa-gift-drop {
+  0%, 100% { transform: translateY(-5px) rotate(-4deg); }
+  48% { transform: translateY(7px) rotate(5deg); }
+  62% { transform: translateY(1px) rotate(-2deg); }
+}
+@keyframes gift-box-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .christmas-snow span { animation-duration: 0s !important; }
+  .christmas-snow span, .santa-gift-drop, .gift-box-bob { animation-duration: 0s !important; }
 }
 
 /* Static Library Loader Keyframes (prevents animation resets on prop/text changes) */

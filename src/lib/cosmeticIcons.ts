@@ -28,6 +28,7 @@ const SHOP_ICON_DIRECTORY: Record<string, string> = {
   stats_card: "stats-card",
   subject_icon: "subject-icon",
   showcase_slot: "showcase-slot",
+  badge: "badge",
 };
 
 export function getXpShopIconSrc(name: string, category: string): string | null {
@@ -98,6 +99,19 @@ export function getCosmeticPalette(key?: string | null): [string, string, string
   const source = key || "default-cosmetic";
   const hash = [...source].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
   return COSMETIC_PALETTES[hash % COSMETIC_PALETTES.length];
+}
+
+const THEME_COLORS: Record<string, string> = {
+  mint: "#0d9488", lavender: "#8b5cf6", sunset: "#ea580c", sky: "#0284c7",
+  sandalwood: "#a16207", sepia: "#92734c", forest: "#15803d", ocean: "#0369a1",
+  midnight: "#4f46e5", cherry: "#db2777", blueprint: "#2563eb",
+  retro: "#16a34a", deep_space: "#7c3aed", comic_pop: "#e11d48", royal_gold: "#b45309",
+};
+
+export function getCosmeticThemeColor(key?: string | null): string | null {
+  if (!key) return null;
+  const label = getCosmeticLabel(key).toLowerCase().replace(/[ -]+/g, "_");
+  return THEME_COLORS[label] || null;
 }
 
 export function getCosmeticIcon(key?: string | null, slot?: string | null): LucideIcon {

@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getAvatarUrl } from "@/lib/utils";
+import { applyThemePrimaryColor, getAvatarUrl } from "@/lib/utils";
+import { getCosmeticThemeColor } from "@/lib/cosmeticIcons";
 import {
   BookOpen, LogOut, Target, User, BookPlus, Home, Brain, Bot,
   Flame, Medal, Search, ChevronRight, ChevronDown, Star, Calendar, TrendingUp, Menu, X,
@@ -100,6 +101,7 @@ const ReadingPassportCard = lazy(() => import("@/components/student/engagement/R
 const XpShopCard = lazy(() => import("@/components/student/engagement/XpShopCard"));
 import ChristmasSeasonCard from "@/components/student/engagement/ChristmasSeasonCard";
 import ChristmasDashboardEffects from "@/components/student/engagement/ChristmasDashboardEffects";
+import ChristmasGiftFloat from "@/components/student/engagement/ChristmasGiftFloat";
 
 type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "quests" | "xp-shop" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
 
@@ -291,6 +293,11 @@ const StudentDashboard = () => {
   const streakData = useLoginStreak(user?.id);
   usePushSubscription(user?.id);
   const { settings } = useSchoolSettings();
+
+  useEffect(() => {
+    const cosmeticTheme = getCosmeticThemeColor(user?.active_cosmetics?.theme);
+    applyThemePrimaryColor(cosmeticTheme || settings?.school_primary_color || "#4f46e5");
+  }, [user?.active_cosmetics?.theme, settings?.school_primary_color]);
 
   const handleJoinQuizLeague = async (session: any) => {
     if (!session?.id || !session?.quiz_id) {
@@ -1205,6 +1212,7 @@ const StudentDashboard = () => {
 
           {/* Overview Tab */}
           {activeTab === "overview" && (
+            <>
             <Overview
               user={user}
               classRank={classRank}
@@ -1229,6 +1237,8 @@ const StudentDashboard = () => {
               onResumeChapter={(target) => { setStudyResumeTarget(target); setActiveTab("study-resources"); }}
               onOpenLearning={openLearning}
             />
+            {user?.id && <ChristmasGiftFloat userId={user.id} onClaimed={checkAuth} />}
+            </>
           )}
 
           {activeTab === "events" && user?.id && <EventsList userId={user.id} />}
