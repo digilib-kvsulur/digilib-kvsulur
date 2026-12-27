@@ -29,6 +29,8 @@ import StudyEmptyState from "@/components/student/study/StudyEmptyState";
 import { displayChapterTitle, shortSubjectName, subjectTheme, writeLastStudy } from "@/lib/subjectTheme";
 import { chapterSortOrder, isGeneralResources, resolveChapterNumber } from "@/lib/chapterNumbering";
 import { fixMojibake, normalizeStudyMarkdown } from "@/lib/studyText";
+import { getCosmeticLabel } from "@/lib/cosmetics";
+import { getCosmeticPalette, getXpShopIconSrc } from "@/lib/cosmeticIcons";
 import { useSpeech } from "@/features/learning/useSpeech";
 import { toast } from "sonner";
 import { subjectMatchesStream } from "@/lib/subjectStream";
@@ -105,6 +107,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const [resources, setResources] = useState<Resource[]>([]);
   const [ncertChapters, setNcertChapters] = useState<NcertChapter[]>([]);
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
+  const [equippedCosmetics, setEquippedCosmetics] = useState<Record<string, string>>({});
   const [chapterProgress, setChapterProgress] = useState<Record<string, ChapterProgress>>({});
   const [progressError, setProgressError] = useState("");
   const [savingProgress, setSavingProgress] = useState(false);
@@ -128,6 +131,29 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const activeSubjectRef = useRef<HTMLButtonElement>(null);
   const activeTabRef = useRef<HTMLButtonElement>(null);
   const { speak, stop, speaking, supported } = useSpeech();
+
+  useEffect(() => {
+    let active = true;
+    if (!userId) {
+      setEquippedCosmetics({});
+      return;
+    }
+    void (async () => {
+      const { data, error } = await (supabase as any).rpc("get_profiles_cosmetics", { p_user_ids: [userId] });
+      if (!active) return;
+      setEquippedCosmetics(!error && Array.isArray(data) ? data[0]?.active_cosmetics || {} : {});
+    })();
+    return () => { active = false; };
+  }, [userId]);
+
+  const bookmarkCosmetic = equippedCosmetics.bookmark;
+  const progressCosmetic = equippedCosmetics.progress_bar;
+  const highlighterCosmetic = equippedCosmetics.highlighter;
+  const bookmarkCosmeticSrc = bookmarkCosmetic ? getXpShopIconSrc(getCosmeticLabel(bookmarkCosmetic), "bookmark") : null;
+  const progressCosmeticSrc = progressCosmetic ? getXpShopIconSrc(getCosmeticLabel(progressCosmetic), "progress_bar") : null;
+  const [highlightColor, highlightSoft] = highlighterCosmetic ? getCosmeticPalette(highlighterCosmetic).slice(1) : ["#fde68a", "#fef3c7"];
+  const equippedSubjectLabel = equippedCosmetics.subject_icon ? getCosmeticLabel(equippedCosmetics.subject_icon) : "";
+  const equippedSubjectTarget = equippedSubjectLabel.match(/\(([^)]+)\)/)?.[1]?.toLowerCase() || "";
 
   const scrollStudyToTop = (behavior: ScrollBehavior = "smooth") => {
     const scroller = document.querySelector<HTMLElement>("[data-dashboard-scroll]");
