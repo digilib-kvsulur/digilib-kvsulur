@@ -737,6 +737,21 @@
   color: #172554;
   background: var(--study-highlight-color, #fde68a);
 }
+
+.xp-profile-entry-art {
+  animation: xp-profile-entry 1.8s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes xp-profile-entry {
+  0% { opacity: 0; transform: translate3d(1.25rem, -.5rem, 0) rotate(12deg) scale(.65); }
+  35% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-5deg) scale(1.08); }
+  70% { opacity: .95; transform: translate3d(-.25rem, .15rem, 0) rotate(3deg) scale(1); }
+  100% { opacity: 0; transform: translate3d(-.5rem, .25rem, 0) rotate(0) scale(.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-profile-entry-art { animation-duration: 1ms; }
+}
 }
 
 @media (prefers-reduced-motion: reduce) {

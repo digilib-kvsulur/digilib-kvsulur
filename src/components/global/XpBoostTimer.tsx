@@ -1,17 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function XpBoostTimer() {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [creditFlash, setCreditFlash] = useState<{ id: number; amount: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
+    let knownPoints: number | null = null;
+    let activeUserId: string | null = null;
+    let flashId = 0;
+    let hideFlash: number | undefined;
     const refresh = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (alive) setExpiresAt(null); return; }
-      const { data, error } = await (supabase as any).rpc("active_xp_boost_until");
+      activeUserId = user.id;
+      const [{ data, error }, profileResult] = await Promise.all([
+        (supabase as any).rpc("active_xp_boost_until"),
+        supabase.from("profiles").select("points").eq("id", user.id).maybeSingle(),
+      ]);
+      if (profileResult.data && knownPoints === null) knownPoints = Number(profileResult.data.points || 0);
       if (alive && !error) setExpiresAt(data ? new Date(data).getTime() : null);
     };
     void refresh();
@@ -19,6 +29,21 @@ export default function XpBoostTimer() {
     const tickId = window.setInterval(() => setNow(Date.now()), 1000);
     const onBoostChanged = () => void refresh();
     window.addEventListener("xp-boost-changed", onBoostChanged);
+    const profileChannel = supabase
+      .channel(`xp-credit-flash:${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, (payload) => {
+        if (!activeUserId || (payload.new as { id?: string }).id !== activeUserId) return;
+        const nextPoints = Number((payload.new as { points?: number }).points || 0);
+        if (knownPoints !== null && nextPoints > knownPoints && expiresAtRef.current > Date.now()) {
+          const amount = nextPoints - knownPoints;
+          flashId += 1;
+          setCreditFlash({ id: flashId, amount });
+          if (hideFlash !== undefined) window.clearTimeout(hideFlash);
+          hideFlash = window.setTimeout(() => setCreditFlash(null), 1900);
+        }
+        knownPoints = nextPoints;
+      })
+      .subscribe();
     const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
       window.setTimeout(() => void refresh(), 0);
     });
@@ -27,9 +52,14 @@ export default function XpBoostTimer() {
       window.clearInterval(refreshId);
       window.clearInterval(tickId);
       window.removeEventListener("xp-boost-changed", onBoostChanged);
+      void supabase.removeChannel(profileChannel);
+      if (hideFlash !== undefined) window.clearTimeout(hideFlash);
       subscription.unsubscribe();
     };
   }, []);
+
+  const expiresAtRef = useRef<number>(0);
+  useEffect(() => { expiresAtRef.current = expiresAt || 0; }, [expiresAt]);
 
   const remaining = expiresAt ? Math.max(0, expiresAt - now) : 0;
   useEffect(() => { if (expiresAt && remaining === 0) setExpiresAt(null); }, [expiresAt, remaining]);
@@ -47,6 +77,10 @@ export default function XpBoostTimer() {
       : `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 
   return (
+    <>
+    {creditFlash && <div key={creditFlash.id} aria-live="polite" className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+82px)] left-1/2 z-[var(--z-fab)] -translate-x-1/2 rounded-full border border-amber-200/40 bg-gradient-to-r from-violet-700 via-fuchsia-600 to-amber-500 px-4 py-2 text-sm font-black text-white shadow-xl animate-in fade-in slide-in-from-bottom-3 duration-200 sm:bottom-32 sm:left-auto sm:right-5 sm:translate-x-0">
+      <span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 fill-amber-200 text-amber-200" />2× XP added <span className="tabular-nums">+{creditFlash.amount.toLocaleString()} XP</span></span>
+    </div>}
     <div
       role="status"
       aria-live="off"
@@ -59,5 +93,6 @@ export default function XpBoostTimer() {
       <span className="h-5 w-px shrink-0 bg-white/20" aria-hidden="true" />
       <span className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold tabular-nums text-violet-100">{clock}</span>
     </div>
+    </>
   );
 }

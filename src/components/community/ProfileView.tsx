@@ -4,10 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   UserPlus, Check, X, Clock, UserCheck, UserX, Trophy, Flame, BookOpen,
-  Sparkles, Award, MessageCircle, Heart, FileText, Users as UsersIcon
+  Sparkles, Award
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getUserActivityStats } from "@/lib/userActivityStatsCache";
@@ -41,7 +40,6 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   const [badges, setBadges] = useState<any[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [cosmetics, setCosmetics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -72,12 +70,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const load = async () => {
     if (!activeUserId) return;
     setLoading(true);
-    const [{ data: full }, { data: extraStats }, { data: allBadges }, { data: awards }, { data: userPosts }, actStats] = await Promise.all([
+    const [{ data: full }, { data: extraStats }, { data: allBadges }, { data: awards }, actStats] = await Promise.all([
       supabase.rpc("get_public_profile_full", { _id: activeUserId }),
       supabase.rpc("get_public_profile_stats", { _id: activeUserId }),
       supabase.from("badges").select("id, name, icon_name, color, criteria_type, criteria_value, is_active").eq("is_active", true),
       supabase.from("badge_awards").select("badge_id").eq("user_id", activeUserId),
-      supabase.rpc("get_public_posts_by_user", { _id: activeUserId, _limit: 20 }),
       getUserActivityStats(activeUserId),
     ]);
     const p: any = (full || [])[0] || null;
@@ -113,7 +110,6 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
     });
 
     setBadges(unlockedBadges);
-    setPosts(userPosts || []);
     if (p?.avatar_url) {
       if (p.avatar_url.startsWith("http")) {
         setAvatarUrl(p.avatar_url);
@@ -188,8 +184,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
             {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-2 z-10 h-24 w-24 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
             {companionCosmeticSrc && <span className="absolute -bottom-2 -right-3 grid h-9 w-9 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-md" title={getCosmeticLabel(activeCosmetics.companion)}><img src={companionCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.companion)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
           </div>
-          <div className="flex-1 grid grid-cols-3 gap-2 text-center">
-            <StatBlock value={profile.posts_count} label="Posts" />
+          <div className="flex-1 grid grid-cols-2 gap-2 text-center">
             <StatBlock
               value={profile.followers_count}
               label="Followers"
@@ -269,30 +264,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
           </div>
         )}
 
-        <Tabs defaultValue="posts" className="space-y-3">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="posts" className="text-xs"><FileText className="h-3.5 w-3.5 mr-1" />Posts</TabsTrigger>
+        <Tabs defaultValue="stats" className="space-y-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="stats" className="text-xs"><Trophy className="h-3.5 w-3.5 mr-1" />Stats</TabsTrigger>
             <TabsTrigger value="badges" className="text-xs"><Award className="h-3.5 w-3.5 mr-1" />Badges</TabsTrigger>
           </TabsList>
-
-          <TabsContent value="posts" className="space-y-2">
-            {posts.length === 0 ? (
-              <p className="text-center py-10 text-sm text-muted-foreground">No posts yet.</p>
-            ) : posts.map((p: any) => (
-              <Card key={p.id} className="border-border/60">
-                <CardContent className="p-3">
-                  <p className="text-sm font-semibold">{p.title}</p>
-                  <p className="text-xs text-foreground/80 mt-1 whitespace-pre-wrap line-clamp-4">{p.content}</p>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Heart className="h-3 w-3" />{p.likes_count}</span>
-                    <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3" />{p.comments_count}</span>
-                    <span className="ml-auto">{new Date(p.created_at).toLocaleDateString()}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </TabsContent>
 
           <TabsContent value="stats">
             <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-2">
@@ -321,7 +297,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
                 {badges.slice(0, visibleBadgeCount).map((b: any, i: number) => {
                   const badgeArt = getXpShopIconSrc(b.name, "badge");
                   return <Badge key={i} variant="secondary" className="gap-1.5 py-1 text-xs"><span className="relative grid h-6 w-6 place-items-center overflow-hidden rounded-md bg-background/80"><Award className="absolute h-4 w-4 text-primary" />{badgeArt && <img src={badgeArt} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>{b.name}</Badge>;
-                ))}
+                })}
               </div>
               </div>
             )}
