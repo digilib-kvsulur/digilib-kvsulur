@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Flame, Sparkles, Zap, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { getCosmeticLabel } from "@/lib/cosmetics";
+import { getXpShopIconSrc } from "@/lib/cosmeticIcons";
 
 interface LoginStreakCardProps {
   currentStreak: number;
@@ -25,12 +27,17 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
   const [claimedToday, setClaimedToday] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [pointsPerStreak, setPointsPerStreak] = useState(10);
+  const [streakIconSrc, setStreakIconSrc] = useState<string | null>(null);
 
   useEffect(() => {
     const init = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       setUserId(user.id);
+
+      const { data: cosmetics } = await (supabase as any).rpc("get_profiles_cosmetics", { p_user_ids: [user.id] });
+      const streakIconKey = Array.isArray(cosmetics) ? cosmetics[0]?.active_cosmetics?.streak_icon : null;
+      setStreakIconSrc(streakIconKey ? getXpShopIconSrc(getCosmeticLabel(streakIconKey), "streak_icon") : null);
 
       const { data: profile } = await supabase
         .from("profiles")
@@ -69,7 +76,7 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
 
       setClaimedToday(true);
       toast({
-        title: `🔥 Day ${currentStreak} Streak Bonus Claimed!`,
+        title: `Day ${currentStreak} Streak Bonus Claimed!`,
         description: `+${earned || effectivePoints} XP earned${multiplier > 1 ? ` (${multiplierLabel} streak)` : ""}${doubleXpApplied ? " · 2× applied" : ""}`,
       });
       onPointsClaimed?.();
@@ -90,8 +97,9 @@ const LoginStreakCard = ({ currentStreak, longestStreak, totalLoginDays, onPoint
       <div className="flex items-center justify-between gap-2.5">
         {/* Left: flame icon + streak details */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
-            <Flame className="h-[18px] w-[18px] fill-amber-500" />
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
+            <Flame className="absolute h-[18px] w-[18px] fill-amber-500" />
+            {streakIconSrc && <img src={streakIconSrc} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full rounded-xl object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
           </span>
 
           <div className="min-w-0">

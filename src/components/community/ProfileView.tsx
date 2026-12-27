@@ -14,7 +14,7 @@ import { getUserActivityStats } from "@/lib/userActivityStatsCache";
 import { RotationalWinnerBadge } from "@/components/rewards/RotationalWinnerBadge";
 import { UserConnectionsDialog } from "./UserConnectionsDialog";
 import { getCosmeticLabel, getFrameClass, getNameStyleClass, getTitleMeta } from "@/lib/cosmetics";
-import { getCosmeticIcon, getCosmeticPalette, getXpShopIconSrc } from "@/lib/cosmeticIcons";
+import { getCosmeticIcon, getCosmeticPalette, getCosmeticThemeColor, getXpShopIconSrc } from "@/lib/cosmeticIcons";
 
 function nameOf(p: any) {
   return p ? `${p.first_name || ""} ${p.last_name || ""}`.trim() || p.username || "User" : "User";
@@ -142,16 +142,52 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
   const titleKey = cosmetics?.active_title || activeCosmetics.title;
   const titleMeta = getTitleMeta(titleKey);
   const displayedCosmetics = Object.entries(activeCosmetics).filter(([slot]) => !["frame", "title", "name_style"].includes(slot));
+  const cosmeticSrc = (slot: string) => {
+    const key = activeCosmetics[slot];
+    return key ? getXpShopIconSrc(getCosmeticLabel(key), slot) : null;
+  };
+  const avatarCosmeticSrc = cosmeticSrc("avatar");
+  const frameKey = cosmetics?.active_frame || activeCosmetics.frame;
+  const frameCosmeticSrc = frameKey ? getXpShopIconSrc(getCosmeticLabel(frameKey), "frame") : null;
+  const bannerCosmeticSrc = cosmeticSrc("banner");
+  const companionCosmeticSrc = cosmeticSrc("companion");
+  const cardBackgroundSrc = cosmeticSrc("card_background");
+  const themeColor = getCosmeticThemeColor(activeCosmetics.theme);
+  const entryEffectName = getCosmeticLabel(activeCosmetics.entry_effect).toLowerCase();
+  const entryEffectSrc = cosmeticSrc("entry_effect");
+  const entryEffectClass = entryEffectName.includes("slide")
+    ? "animate-in fade-in slide-in-from-right-3 duration-500"
+    : entryEffectName.includes("pop")
+      ? "animate-in fade-in zoom-in-95 duration-500"
+      : "animate-in fade-in duration-700";
+  const subjectLabel = getCosmeticLabel(activeCosmetics.subject_icon);
+  const subjectIconSrc = cosmeticSrc("subject_icon");
+  const statsCardSrc = cosmeticSrc("stats_card");
+  const streakIconSrc = cosmeticSrc("streak_icon");
+  const bookShelfSrc = cosmeticSrc("bookshelf");
+  const highlighterPalette = activeCosmetics.highlighter ? getCosmeticPalette(activeCosmetics.highlighter) : null;
+  const showcaseLabel = getCosmeticLabel(activeCosmetics.showcase_slot).toLowerCase();
+  const extraBadgeSlots = Number(showcaseLabel.match(/(third|fourth|fifth|sixth)/)?.[1] === "third" ? 3 : showcaseLabel.includes("fourth") ? 4 : showcaseLabel.includes("fifth") ? 5 : showcaseLabel.includes("sixth") ? 6 : 2);
+  const visibleBadgeCount = Math.min(badges.length, extraBadgeSlots);
 
   return (
-    <div className="max-h-[85vh] overflow-y-auto">
+    <div className={`relative max-h-[85vh] overflow-y-auto rounded-2xl ${entryEffectClass}`} style={{ backgroundColor: themeColor ? `${themeColor}0a` : undefined }}>
+      {entryEffectSrc && <img src={entryEffectSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute right-4 top-3 z-20 h-20 w-20 object-contain xp-profile-entry-art" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+      {cardBackgroundSrc && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.09]" style={{ backgroundImage: `url("${cardBackgroundSrc}")` }} />}
+      {themeColor && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: `linear-gradient(90deg, ${themeColor}, ${themeColor}66, transparent)` }} />}
+      <div className="relative z-10">
       {/* Profile Header – no overlapping banner */}
       <div className="px-6 pt-6 pb-4">
-        <div className="flex items-center gap-4 mb-4">
-          <Avatar className={`h-20 w-20 ring-4 ring-primary/20 shadow-lg shrink-0 ${frameClass}`}>
-            {avatarUrl && <AvatarImage src={avatarUrl} />}
-            <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
-          </Avatar>
+        {bannerCosmeticSrc && <div aria-label={`${getCosmeticLabel(activeCosmetics.banner)} profile banner`} role="img" className="mb-3 h-24 rounded-2xl border border-white/40 bg-cover bg-center shadow-inner" style={{ backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.14), transparent), url("${bannerCosmeticSrc}")` }} />}
+        <div className={`flex items-center gap-4 mb-4 ${bannerCosmeticSrc ? "-mt-7 pl-3" : ""}`}>
+          <div className="relative shrink-0">
+            <Avatar className={`h-20 w-20 ring-4 ring-primary/20 shadow-lg ${frameClass}`}>
+              {(avatarCosmeticSrc || avatarUrl) && <AvatarImage src={avatarCosmeticSrc || avatarUrl || undefined} />}
+              <AvatarFallback className="gradient-primary text-primary-foreground font-bold text-2xl">{initials(profile)}</AvatarFallback>
+            </Avatar>
+            {frameCosmeticSrc && <img src={frameCosmeticSrc} alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -inset-2 z-10 h-24 w-24 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+            {companionCosmeticSrc && <span className="absolute -bottom-2 -right-3 grid h-9 w-9 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-md" title={getCosmeticLabel(activeCosmetics.companion)}><img src={companionCosmeticSrc} alt={`${getCosmeticLabel(activeCosmetics.companion)} companion`} loading="lazy" className="h-full w-full object-cover" /></span>}
+          </div>
           <div className="flex-1 grid grid-cols-3 gap-2 text-center">
             <StatBlock value={profile.posts_count} label="Posts" />
             <StatBlock
@@ -177,10 +213,11 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
 
         <DialogHeader className="text-left space-y-1 mb-3">
           <DialogTitle className="text-lg flex items-center gap-2 flex-wrap">
-            <span className={nameStyleClass}>{nameOf(profile)}</span>
+            <span className={nameStyleClass} style={highlighterPalette ? { backgroundImage: `linear-gradient(transparent 56%, ${highlighterPalette[1]} 56%, ${highlighterPalette[2]} 94%, transparent 94%)`, paddingInline: "0.15rem", borderRadius: "0.2rem" } : undefined}>{nameOf(profile)}</span>
             <RotationalWinnerBadge userId={activeUserId} size="sm" />
-            {titleMeta && <Badge variant="outline" className={`text-[10px] ${titleMeta.className}`}>{titleMeta.label}</Badge>}
           </DialogTitle>
+          {titleMeta && <Badge variant="outline" className={`w-fit text-[10px] ${titleMeta.className}`}>{titleMeta.label}</Badge>}
+          {subjectIconSrc && <span title={`Favourite subject: ${subjectLabel}`} className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-2 py-1 text-[10px] font-semibold text-muted-foreground"><img src={subjectIconSrc} alt="" aria-hidden="true" className="h-4 w-4 rounded object-cover" />Favourite subject · {subjectLabel.replace(/\s*\([^)]*\)/, "")}</span>}
           <div className="flex flex-wrap items-center gap-1.5">
             {profile.username && <span className="text-xs text-muted-foreground">@{profile.username}</span>}
             {profile.role && <Badge variant="secondary" className="capitalize text-[10px]">{profile.role}</Badge>}
@@ -258,15 +295,19 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
           </TabsContent>
 
           <TabsContent value="stats">
-            <div className="grid grid-cols-4 gap-2">
+            <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-2">
+            {statsCardSrc && <img aria-hidden="true" src={statsCardSrc} alt="" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.13]" />}
+            <div className="relative grid grid-cols-2 gap-2 sm:grid-cols-4">
               <BigStat icon={<Trophy className="h-4 w-4 text-yellow-500" />} value={profile.points || 0} label="Points" />
-              <BigStat icon={<Flame className="h-4 w-4 text-orange-500" />} value={stats?.current_streak || 0} label="Streak" />
-              <BigStat icon={<BookOpen className="h-4 w-4 text-blue-500" />} value={stats?.books_read || 0} label="Books" />
+              <BigStat icon={streakIconSrc ? <img src={streakIconSrc} alt="" aria-hidden="true" loading="lazy" className="h-5 w-5 rounded object-cover" /> : <Flame className="h-4 w-4 text-orange-500" />} value={stats?.current_streak || 0} label="Streak" />
+              <BigStat icon={bookShelfSrc ? <img src={bookShelfSrc} alt="" aria-hidden="true" loading="lazy" className="h-5 w-5 rounded object-cover" /> : <BookOpen className="h-4 w-4 text-blue-500" />} value={stats?.books_read || 0} label="Books read" />
               <BigStat icon={<Sparkles className="h-4 w-4 text-purple-500" />} value={stats?.quizzes || 0} label="Quizzes" />
             </div>
+            {bookShelfSrc && <div className="relative mt-2 flex items-center gap-2 rounded-xl border border-border/50 bg-background/75 px-3 py-2"><img src={bookShelfSrc} alt="" aria-hidden="true" loading="lazy" className="h-10 w-12 rounded-lg object-cover" /><p className="text-xs text-muted-foreground"><span className="font-bold text-foreground">Reading shelf</span><br />{stats?.books_read || 0} books in your reading story</p></div>}
             <div className="mt-3 rounded-md bg-muted/30 p-3 text-xs space-y-1">
               <p><span className="font-semibold">Longest streak:</span> {stats?.longest_streak || 0} days</p>
               <p><span className="font-semibold">Friends:</span> {profile.friends_count}</p>
+            </div>
             </div>
           </TabsContent>
 
@@ -274,10 +315,14 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
             {badges.length === 0 ? (
               <p className="text-center py-10 text-sm text-muted-foreground">No badges earned yet.</p>
             ) : (
+              <div className="space-y-2">
+              {extraBadgeSlots > 2 && <p className="text-[11px] text-muted-foreground">Showcasing {visibleBadgeCount} of {badges.length} earned badges · {extraBadgeSlots} pins unlocked</p>}
               <div className="flex flex-wrap gap-1.5">
-                {badges.map((b: any, i: number) => (
-                  <Badge key={i} variant="secondary" className="text-xs"><Award className="h-3 w-3 mr-1" />{b.name}</Badge>
+                {badges.slice(0, visibleBadgeCount).map((b: any, i: number) => {
+                  const badgeArt = getXpShopIconSrc(b.name, "badge");
+                  return <Badge key={i} variant="secondary" className="gap-1.5 py-1 text-xs"><span className="relative grid h-6 w-6 place-items-center overflow-hidden rounded-md bg-background/80"><Award className="absolute h-4 w-4 text-primary" />{badgeArt && <img src={badgeArt} alt="" aria-hidden="true" loading="lazy" className="relative h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span>{b.name}</Badge>;
                 ))}
+              </div>
               </div>
             )}
           </TabsContent>
@@ -299,6 +344,7 @@ export const ProfileView = ({ userId: initialUserId, currentUserId, friendship: 
           load();
         }}
       />
+      </div>
     </div>
   );
 };

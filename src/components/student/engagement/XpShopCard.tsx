@@ -99,6 +99,15 @@ const RARITY_STYLE: Record<string, string> = {
 };
 
 const rarityName = (value?: string) => value ? `${value[0].toUpperCase()}${value.slice(1)}` : "Common";
+
+const ITEM_PLACEMENT: Record<string, string> = {
+  avatar: "Your avatar", frame: "Avatar ring", banner: "Profile header", title: "Under your name",
+  companion: "Beside your avatar", theme: "Student dashboard", card_background: "Profile card",
+  entry_effect: "Profile opening", name_style: "Your name", bookmark: "Study bookmarks",
+  bookshelf: "Reading stats", stats_card: "Profile stats", highlighter: "Selected study text",
+  progress_bar: "Chapter progress", streak_icon: "Daily streak", subject_icon: "Subject tab",
+  showcase_slot: "Earned badges",
+};
 const boostCost = (hours: number) => {
   const tiers: Array<[number, number]> = [[1, 120], [6, 400], [24, 900], [72, 2200], [168, 4500]];
   const index = tiers.findIndex(([limit]) => hours <= limit);
@@ -470,9 +479,9 @@ export default function XpShopCard({
                 {item.category !== "title" && item.category !== "frame" && item.category !== "name_style" && item.category !== "perk" && item.category !== "xp_boost" && (
                   <div className="pt-0.5">
                     <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-white/60 bg-white/70 px-2 py-1 text-[10px] text-muted-foreground shadow-sm dark:border-white/10 dark:bg-slate-950/50">
-                      <span className="font-semibold">On your leaderboard</span>
+                      <span className="font-semibold">Shows in</span>
                       <span aria-hidden="true">·</span>
-                      <span className="truncate font-bold text-foreground">{getCosmeticLabel(item.key)}</span>
+                      <span className="truncate font-bold text-foreground">{ITEM_PLACEMENT[item.category] || getCosmeticLabel(item.key)}</span>
                     </span>
                   </div>
                 )}

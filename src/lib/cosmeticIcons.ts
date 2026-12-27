@@ -103,9 +103,9 @@ export function getCosmeticPalette(key?: string | null): [string, string, string
 
 const THEME_COLORS: Record<string, string> = {
   mint: "#0d9488", lavender: "#8b5cf6", sunset: "#ea580c", sky: "#0284c7",
-  sandalwood: "#a16207", sepia: "#92734c", forest: "#15803d", ocean: "#0369a1",
+  sandalwood: "#a16207", sepia: "#92734c", sepia_reader: "#92734c", forest: "#15803d", ocean: "#0369a1",
   midnight: "#4f46e5", cherry: "#db2777", blueprint: "#2563eb",
-  retro: "#16a34a", deep_space: "#7c3aed", comic_pop: "#e11d48", royal_gold: "#b45309",
+  retro: "#16a34a", retro_terminal: "#16a34a", deep_space: "#7c3aed", comic_pop: "#e11d48", royal_gold: "#b45309",
 };
 
 export function getCosmeticThemeColor(key?: string | null): string | null {

@@ -350,7 +350,7 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
             </div>
             {activeBoostMultiplier > 1 && <p className="text-xs text-muted-foreground">Base reward {totalPointsAwarded} XP × 2 = <strong className="text-foreground">{displayedTotal} XP</strong></p>}
 
-            <Button onClick={() => { onComplete(quizResult); onBack(); }} className="w-full rounded-xl gradient-primary border-0">
+            <Button onClick={() => { onComplete({ ...quizResult, boostMultiplier: activeBoostMultiplier, boostBonusPoints: boostBonus }); onBack(); }} className="w-full rounded-xl gradient-primary border-0">
               <Home className="h-4 w-4 mr-2" /> Back to Quizzes
             </Button>
           </div>

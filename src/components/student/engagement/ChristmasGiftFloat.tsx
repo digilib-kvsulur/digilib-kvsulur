@@ -76,7 +76,7 @@ export default function ChristmasGiftFloat({ userId, onClaimed }: { userId: stri
               {status.claimed
                 ? `Claimed: +${status.xp_awarded} XP and ${status.cosmetic_name}.`
                 : opened
-                  ? "Santa’s gift is open! Claim it before midnight (IST)."
+                  ? "Santa’s gift is open! Claim by 12:00 AM IST tonight."
                   : `Santa is on the way · opens in ${countdown(OPEN_AT - now)}`}
             </p>
           </div>
@@ -91,7 +91,7 @@ export default function ChristmasGiftFloat({ userId, onClaimed }: { userId: stri
             <Gift className="mr-2 h-4 w-4" />{claiming ? "Claiming…" : status.claimable ? "Claim 500 XP + surprise" : "Gift window closed"}
           </Button>
         ) : (
-          <div className="rounded-lg bg-white/70 px-3 py-2 text-center text-xs font-semibold text-emerald-800 dark:bg-black/20 dark:text-emerald-200">Opens at 7:00 PM · claim by 12:00 AM IST</div>
+          <div className="rounded-lg bg-white/70 px-3 py-2 text-center text-xs font-semibold text-emerald-800 dark:bg-black/20 dark:text-emerald-200">Opens at 7:00 PM IST</div>
         )}
       </div>
     </aside>

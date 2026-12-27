@@ -727,10 +727,13 @@ const StudentDashboard = () => {
     checkAuth();
   };
 
-  const handleQuizComplete = async (result: { score: number; pointsEarned: number; totalPointsAwarded?: number; completionBonus?: number }) => {
+  const handleQuizComplete = async (result: { score: number; pointsEarned: number; totalPointsAwarded?: number; completionBonus?: number; boostMultiplier?: number; boostBonusPoints?: number }) => {
     await Promise.all([checkAuth(), fetchQuizResults(), fetchChallenges(), fetchBadgesCount()]);
-    const total = result.totalPointsAwarded ?? result.pointsEarned;
-    toast({ title: "Quiz Completed! 🎉", description: `Score: ${result.score}% · Earned ${total} points!` });
+    const baseTotal = result.totalPointsAwarded ?? result.pointsEarned;
+    const total = baseTotal + (result.boostBonusPoints ?? 0);
+    toast({ title: "Quiz Completed! 🎉", description: result.boostMultiplier && result.boostMultiplier > 1
+      ? `Score: ${result.score}% · ${baseTotal} base XP + ${result.boostBonusPoints} 2× boost = ${total} XP added!`
+      : `Score: ${result.score}% · Earned ${total} points!` });
     setSelectedQuiz(null);
   };
 
