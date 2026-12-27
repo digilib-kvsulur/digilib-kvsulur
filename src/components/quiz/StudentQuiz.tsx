@@ -32,6 +32,7 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
   const [alreadyTakenData, setAlreadyTakenData] = useState<{ score: number; completed_at: string } | null>(null);
   const [checkingAttempt, setCheckingAttempt] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [activeBoostMultiplier, setActiveBoostMultiplier] = useState(1);
   const [showSubmitWarning, setShowSubmitWarning] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [tabSwitches, setTabSwitches] = useState(0);
@@ -208,6 +209,10 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
 
       if (existing?.some((row) => row.answers?.league !== true && row.answers?.league !== 'true')) { setAlreadyTaken(true); setSubmitting(false); return; }
 
+      const { data: boostUntil } = await (supabase as any).rpc("active_xp_boost_until");
+      const boostActive = Boolean(boostUntil && new Date(boostUntil).getTime() > Date.now());
+      setActiveBoostMultiplier(boostActive ? 2 : 1);
+
       // Save result
       const { error: insertErr } = await supabase.from('quiz_results').insert({
         quiz_id: quiz.id,
@@ -284,6 +289,8 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
   // ─── Result Screen ─────────────────────────────────────
   if (showResult && quizResult) {
     const { score, correctAnswers, totalQuestions, pointsEarned, completionBonus, totalPointsAwarded, timeSpent, questionResults } = quizResult;
+    const boostBonus = activeBoostMultiplier > 1 ? totalPointsAwarded : 0;
+    const displayedTotal = totalPointsAwarded + boostBonus;
     const grade = score >= 90 ? { label: "Excellent!", color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-950/30" }
       : score >= 70 ? { label: "Good Job!", color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-950/30" }
       : score >= 50 ? { label: "Passed!", color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-950/30" }
@@ -323,20 +330,25 @@ export const StudentQuiz = ({ quiz, onComplete, onBack }: StudentQuizProps) => {
             )}
 
             {/* Points Breakdown */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className={`grid gap-3 ${activeBoostMultiplier > 1 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
               <div className={`rounded-2xl p-3 ${grade.bg}`}>
                 <p className={`text-xl font-bold ${grade.color}`}>{pointsEarned}</p>
                 <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Score Pts</p>
               </div>
               <div className="rounded-2xl p-3 bg-violet-50 dark:bg-violet-950/30">
                 <p className="text-xl font-bold text-violet-600">+{completionBonus}</p>
-                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Bonus</p>
+                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Finish bonus</p>
               </div>
+              {activeBoostMultiplier > 1 && <div className="relative overflow-hidden rounded-2xl p-3 bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white">
+                <p className="text-xl font-black animate-pulse">+{boostBonus}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-white/80">2× XP boost</p>
+              </div>}
               <div className="rounded-2xl p-3 bg-amber-50 dark:bg-amber-950/30">
-                <p className="text-xl font-bold text-amber-600">{totalPointsAwarded}</p>
-                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Total Pts</p>
+                <p className="text-xl font-bold text-amber-600">{displayedTotal}</p>
+                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Total XP added</p>
               </div>
             </div>
+            {activeBoostMultiplier > 1 && <p className="text-xs text-muted-foreground">Base reward {totalPointsAwarded} XP × 2 = <strong className="text-foreground">{displayedTotal} XP</strong></p>}
 
             <Button onClick={() => { onComplete(quizResult); onBack(); }} className="w-full rounded-xl gradient-primary border-0">
               <Home className="h-4 w-4 mr-2" /> Back to Quizzes

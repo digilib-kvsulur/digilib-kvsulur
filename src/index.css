@@ -732,6 +732,11 @@
 @media (min-width: 1024px) {
   .study-v2-coming-soon { padding-inline: 0; }
   .study-v2-coming-soon-banner { margin-bottom: var(--space-4); padding: var(--space-4); }
+
+.study-cosmetic-highlight ::selection {
+  color: #172554;
+  background: var(--study-highlight-color, #fde68a);
+}
 }
 
 @media (prefers-reduced-motion: reduce) {

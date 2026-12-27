@@ -44,6 +44,8 @@ export interface QuizResult {
   pointsEarned: number;
   completionBonus: number;
   totalPointsAwarded: number;
+  boostMultiplier?: number;
+  boostBonusPoints?: number;
   completedAt: string;
   timeSpent: number;
   answers: number[];
