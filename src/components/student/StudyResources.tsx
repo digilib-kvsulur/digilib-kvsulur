@@ -258,14 +258,14 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
   const chapters = useMemo<Chapter[]>(() => {
     if (!selectedSubject) return [];
     const byNumberOrTitle = new Map<string, Chapter>();
-    const keyFor = (title: string, chapterNumber?: number | null) => {
-      const resolved = resolveChapterNumber(selectedSubject, title, chapterNumber);
-      return resolved ? `num:${resolved}` : `title:${normalizeChapter(title)}`;
-    };
+    // Chapter numbers restart in each NCERT book part (and across Social
+    // Science books). Use the chapter title as the identity so Chapter 1 from
+    // History cannot inherit another book's title or PDF link.
+    const keyFor = (title: string) => `title:${normalizeChapter(title)}`;
 
     ncertChapters.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && mapSubject(item.subject)?.toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const resolved = resolveChapterNumber(selectedSubject, item.chapter_title, item.chapter_number);
-      const key = keyFor(item.chapter_title, item.chapter_number);
+      const key = keyFor(item.chapter_title);
       const chapter = byNumberOrTitle.get(key) || { title: item.chapter_title, chapterNumber: resolved, resources: [] };
       chapter.chapterNumber = chapter.chapterNumber ?? resolved;
       chapter.textbookUrl = chapter.textbookUrl || item.file_url;
@@ -276,7 +276,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
     resources.filter((item) => (!streamFilterActive || subjectMatchesStream(item.subject, subjectStream)) && mapSubject(item.subject || "General")?.toLowerCase() === selectedSubject.toLowerCase()).forEach((item) => {
       const title = item.chapter_title?.trim() || "General Resources";
       const resolved = resolveChapterNumber(selectedSubject, title, null);
-      const key = keyFor(title, resolved);
+      const key = keyFor(title);
       const chapter = byNumberOrTitle.get(key) || { title, chapterNumber: resolved, resources: [] };
       chapter.resources.push(item);
       byNumberOrTitle.set(key, chapter);
