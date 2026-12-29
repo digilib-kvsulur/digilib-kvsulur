@@ -880,11 +880,10 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-bold text-foreground">
-                  {shortSubjectName(selectedSubject)} resources are being prepared
+                  {shortSubjectName(selectedSubject)} has no approved resources yet
                 </p>
                 <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                  Chapters are listed below. Notes, formulas, PYQs and revision cards will be added{" "}
-                  <strong className="text-foreground">within a week</strong>. Tap any chapter to see its status.
+                  Chapter links are listed below. New lessons and practice sets appear here after a teacher reviews and approves them. You can still open the NCERT chapter from its chapter page.
                 </p>
               </div>
             </div>
@@ -914,7 +913,7 @@ export default function StudyResources({ studentClass, subjectStream, userId, on
                             {cleanTitle}
                           </span>
                           <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                            <Clock3 className="h-3 w-3" /> Resources coming this week
+                            <Clock3 className="h-3 w-3" /> {chapter.textbookUrl ? "NCERT chapter available · study materials under review" : "Study materials under review"}
                           </span>
                         </span>
                         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" />
