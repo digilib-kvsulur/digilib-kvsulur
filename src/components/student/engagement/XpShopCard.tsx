@@ -14,6 +14,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import MysteryGiftSpin from "@/components/student/engagement/MysteryGiftSpin";
+import FriendTradesPanel from "@/features/trading/FriendTradesPanel";
+import CreateTradeDialog from "@/features/trading/CreateTradeDialog";
+import { listFriendTrades } from "@/features/trading/api";
 import {
   getFrameClass,
   getCosmeticLabel,
@@ -21,6 +24,7 @@ import {
   getTitleMeta,
 } from "@/lib/cosmetics";
 import {
+  ArrowLeftRight,
   Award,
   CheckCircle2,
   Lock,
@@ -130,8 +134,10 @@ export default function XpShopCard({
   const [filter, setFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"featured" | "price-low" | "price-high" | "rarity-high" | "name">("featured");
-  const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery">("shop");
+  const [shopView, setShopView] = useState<"shop" | "inventory" | "mystery" | "trades">("shop");
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
+  const [tradeItemKey, setTradeItemKey] = useState<string | null>(null);
+  const [pendingTradeCount, setPendingTradeCount] = useState(0);
   const [boostHours, setBoostHours] = useState(24);
 
   const load = useCallback(async () => {
@@ -146,9 +152,20 @@ export default function XpShopCard({
     }
   }, [userId]);
 
+  const loadPendingTrades = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const res = await listFriendTrades("incoming", 20);
+      setPendingTradeCount(res.incoming_pending || 0);
+    } catch {
+      // Ignore if trading migration not yet applied
+    }
+  }, [userId]);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadPendingTrades();
+  }, [load, loadPendingTrades]);
 
   const handleBuy = async (item: ShopItem) => {
     if (busyKey) return;
@@ -279,7 +296,7 @@ export default function XpShopCard({
           </div>
         </div>
 
-        <div role="group" aria-label="XP Shop views" className="grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-1">
+        <div role="group" aria-label="XP Shop views" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-muted/50 p-1">
           <button
             type="button"
             onClick={() => setShopView("shop")}
@@ -304,9 +321,23 @@ export default function XpShopCard({
           >
             Mystery Gift
           </button>
+          <button
+            type="button"
+            onClick={() => setShopView("trades")}
+            aria-pressed={shopView === "trades"}
+            className={`flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-bold transition-colors ${shopView === "trades" ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
+            <span>Trades</span>
+            {pendingTradeCount > 0 && (
+              <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${shopView === "trades" ? "bg-white/25 text-white" : "bg-emerald-600 text-white"}`}>
+                {pendingTradeCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        {shopView !== "mystery" && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        {shopView !== "mystery" && shopView !== "trades" && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <label className="relative block">
             <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Find an item, style, or theme…" aria-label={shopView === "inventory" ? "Search your cosmetic inventory" : "Search XP shop items"} className="h-10 rounded-xl pl-9 pr-16 text-sm" />
@@ -318,7 +349,7 @@ export default function XpShopCard({
         </div>}
 
         {/* Category Filter Chips */}
-        {shopView !== "mystery" && <div role="group" className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
+        {shopView !== "mystery" && shopView !== "trades" && <div role="group" className="no-scrollbar flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1" aria-label="Cosmetic categories">
           {CATEGORIES.map((cat) => {
             const count = state.items.filter((item) => item.owned === (shopView === "inventory") && (cat.id === "all" || item.category === cat.id)).length;
             return (
@@ -340,7 +371,17 @@ export default function XpShopCard({
       </CardHeader>
 
       <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
-        {shopView === "mystery" ? (
+        {shopView === "trades" ? (
+          <FriendTradesPanel
+            currentPoints={state.points}
+            onPendingCountChange={setPendingTradeCount}
+            onTradeChanged={() => {
+              void load();
+              void loadPendingTrades();
+              onBalanceChanged?.();
+            }}
+          />
+        ) : shopView === "mystery" ? (
           <MysteryGiftSpin
             points={state.points}
             onReward={async () => {
@@ -516,29 +557,59 @@ export default function XpShopCard({
                   {item.owned ? "Owned" : `${Number(item.cost_xp).toLocaleString()} XP`}
                 </span>
                 {item.equipped ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label={`Unequip ${item.name}`}
-                    disabled={busyKey !== null}
-                    onClick={() => void handleToggleEquip(item)}
-                    className="h-7 rounded-lg text-[11px] font-bold px-2.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
-                  >
-                    <CheckCircle2 className="mr-1 h-3 w-3" /> Equipped
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    {item.category !== "perk" && item.category !== "xp_boost" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Trade ${item.name} with a friend`}
+                        disabled={busyKey !== null}
+                        onClick={() => setTradeItemKey(item.key)}
+                        className="h-7 rounded-lg px-2 text-[11px] font-bold text-muted-foreground hover:text-primary"
+                      >
+                        <ArrowLeftRight className="h-3 w-3" />
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Unequip ${item.name}`}
+                      disabled={busyKey !== null}
+                      onClick={() => void handleToggleEquip(item)}
+                      className="h-7 rounded-lg text-[11px] font-bold px-2.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                    >
+                      <CheckCircle2 className="mr-1 h-3 w-3" /> Equipped
+                    </Button>
+                  </div>
                 ) : item.owned ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-label={`Equip ${item.name}`}
-                    disabled={busyKey !== null}
-                    onClick={() => void handleToggleEquip(item)}
-                    className="h-7 rounded-lg text-[11px] font-bold px-2.5"
-                  >
-                    Equip
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    {item.category !== "perk" && item.category !== "xp_boost" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Trade ${item.name} with a friend`}
+                        disabled={busyKey !== null}
+                        onClick={() => setTradeItemKey(item.key)}
+                        className="h-7 rounded-lg px-2 text-[11px] font-bold text-muted-foreground hover:text-primary"
+                      >
+                        <ArrowLeftRight className="mr-1 h-3 w-3" /> Trade
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Equip ${item.name}`}
+                      disabled={busyKey !== null}
+                      onClick={() => void handleToggleEquip(item)}
+                      className="h-7 rounded-lg text-[11px] font-bold px-2.5"
+                    >
+                      Equip
+                    </Button>
+                  </div>
                 ) : (
                   <Button
                     type="button"
@@ -661,6 +732,21 @@ export default function XpShopCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CreateTradeDialog
+        open={Boolean(tradeItemKey)}
+        onOpenChange={(open) => {
+          if (!open) setTradeItemKey(null);
+        }}
+        currentPoints={state.points}
+        initialItemKey={tradeItemKey}
+        onTradeCreated={() => {
+          void load();
+          void loadPendingTrades();
+          onBalanceChanged?.();
+          setShopView("trades");
+        }}
+      />
     </Card>
   );
 }

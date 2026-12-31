@@ -5,14 +5,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, History, Loader2, RefreshCw, ShieldCheck, User as UserIcon, Zap } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, History, Loader2, RefreshCw, ShieldCheck, User as UserIcon, Zap } from "lucide-react";
+import FriendTradesPanel from "@/features/trading/FriendTradesPanel";
+import { listFriendTrades } from "@/features/trading/api";
 
 type LedgerRow = {
   id: string;
   actor_id: string | null;
   delta: number;
   balance_after: number;
-  event_type: "opening_balance" | "credit" | "debit";
+  event_type: "opening_balance" | "credit" | "debit" | "trade_in" | "trade_out";
   description: string;
   created_at: string;
 };
@@ -21,6 +23,8 @@ type HistoryResponse = {
   balance: number;
   earned: number;
   deducted: number;
+  traded_in?: number;
+  traded_out?: number;
   event_count: number;
   events: LedgerRow[];
 };
@@ -38,7 +42,9 @@ const PointsHistoryPage = () => {
   const [isStaff, setIsStaff] = useState(false);
   const [rows, setRows] = useState<LedgerRow[]>([]);
   const [summary, setSummary] = useState<HistoryResponse>({ balance: 0, earned: 0, deducted: 0, event_count: 0, events: [] });
-  const [filter, setFilter] = useState<"all" | "credit" | "debit">("all");
+  const [filter, setFilter] = useState<"all" | "credit" | "debit" | "trade">("all");
+  const [showTrades, setShowTrades] = useState(false);
+  const [pendingTradeCount, setPendingTradeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
@@ -93,6 +99,11 @@ const PointsHistoryPage = () => {
       if (cancelled) return;
       setUserId(targetId);
       await fetchHistory(targetId);
+      if (!staff) {
+        listFriendTrades("incoming", 20)
+          .then((res) => { if (!cancelled) setPendingTradeCount(res.incoming_pending || 0); })
+          .catch(() => { /* trading migration optional */ });
+      }
     };
     void init();
     return () => { cancelled = true; };
@@ -104,7 +115,11 @@ const PointsHistoryPage = () => {
     setRows([]);
     historyOffset.current = 0;
   };
-  const filteredRows = rows.filter(row => filter === "all" || (filter === "credit" ? row.delta > 0 : row.delta < 0));
+  const filteredRows = rows.filter(row => {
+    if (filter === "all") return true;
+    if (filter === "trade") return row.event_type === "trade_in" || row.event_type === "trade_out";
+    return filter === "credit" ? row.delta > 0 : row.delta < 0;
+  });
   const hasMore = rows.length < summary.event_count;
 
   return (
@@ -118,6 +133,23 @@ const PointsHistoryPage = () => {
               <p className="text-xs sm:text-sm text-muted-foreground">A clear record of every change to the account balance.</p>
             </div>
           </div>
+          {!isStaff && profile && (
+            <Button
+              type="button"
+              variant={showTrades ? "default" : "outline"}
+              size="sm"
+              className="gap-1.5 rounded-xl font-bold w-full sm:w-auto"
+              onClick={() => setShowTrades((prev) => !prev)}
+            >
+              <ArrowLeftRight className="h-4 w-4" />
+              {showTrades ? "Hide Trades" : "Trade with Friends"}
+              {pendingTradeCount > 0 && (
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${showTrades ? "bg-primary-foreground/25 text-primary-foreground" : "bg-emerald-600 text-white"}`}>
+                  {pendingTradeCount}
+                </span>
+              )}
+            </Button>
+          )}
           {isStaff && students.length > 0 && (
             <div className="flex items-center gap-2 rounded-xl border bg-card p-1.5 sm:p-2 w-full sm:w-auto">
               <UserIcon className="ml-1.5 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -164,6 +196,21 @@ const PointsHistoryPage = () => {
         </section>
         <p className="-mt-2 text-[11px] sm:text-xs text-muted-foreground leading-relaxed">For accounts that existed before point tracking, credited totals include the starting balance recorded at setup.</p>
 
+        {!isStaff && showTrades && profile && (
+          <Card className="border-emerald-500/30">
+            <CardContent className="p-4 sm:p-5">
+              <FriendTradesPanel
+                currentPoints={summary.balance}
+                onPendingCountChange={setPendingTradeCount}
+                onTradeChanged={() => {
+                  historyOffset.current = 0;
+                  void fetchHistory(userId);
+                }}
+              />
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader className="p-4 sm:p-6 pb-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -172,7 +219,7 @@ const PointsHistoryPage = () => {
                 <CardDescription className="text-xs sm:text-sm">Each entry shows the change and the balance after it was applied.</CardDescription>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                {(["all", "credit", "debit"] as const).map(value => (
+                {(["all", "credit", "debit", "trade"] as const).map(value => (
                   <Button
                     key={value}
                     size="sm"
@@ -180,7 +227,7 @@ const PointsHistoryPage = () => {
                     className="h-8 px-2.5 sm:px-3 text-xs flex-1 sm:flex-none"
                     onClick={() => setFilter(value)}
                   >
-                    {value === "all" ? "All" : value === "credit" ? "Added" : "Deducted"}
+                    {value === "all" ? "All" : value === "credit" ? "Added" : value === "debit" ? "Deducted" : "Trades"}
                   </Button>
                 ))}
                 <Button size="icon" variant="outline" className="h-8 w-8 shrink-0" aria-label="Refresh history" onClick={() => void fetchHistory(userId)}>
@@ -203,10 +250,11 @@ const PointsHistoryPage = () => {
             ) : filteredRows.map(row => {
               const positive = row.delta >= 0;
               const opening = row.event_type === "opening_balance";
+              const isTrade = row.event_type === "trade_in" || row.event_type === "trade_out";
               return (
                 <div key={row.id} className="flex items-start sm:items-center gap-2.5 sm:gap-3 rounded-xl border bg-card p-3 sm:p-4">
-                  <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${positive ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"}`}>
-                    {positive ? <ArrowDownLeft className="h-4 w-4 sm:h-5 sm:w-5" /> : <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />}
+                  <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${isTrade ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300" : positive ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"}`}>
+                    {isTrade ? <ArrowLeftRight className="h-4 w-4 sm:h-5 sm:w-5" /> : positive ? <ArrowDownLeft className="h-4 w-4 sm:h-5 sm:w-5" /> : <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
@@ -219,8 +267,18 @@ const PointsHistoryPage = () => {
                       </div>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5">{opening ? "Starting balance" : positive ? "Credit" : "Deduction"}</Badge>
-                      {row.actor_id && row.actor_id !== userId && (
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5">
+                        {opening
+                          ? "Starting balance"
+                          : row.event_type === "trade_in"
+                            ? "Trade received"
+                            : row.event_type === "trade_out"
+                              ? "Trade sent"
+                              : positive
+                                ? "Credit"
+                                : "Deduction"}
+                      </Badge>
+                      {!isTrade && row.actor_id && row.actor_id !== userId && (
                         <Badge variant="secondary" className="gap-1 text-[10px] px-1.5 py-0 h-5"><ShieldCheck className="h-3 w-3" />Staff</Badge>
                       )}
                       <span className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
