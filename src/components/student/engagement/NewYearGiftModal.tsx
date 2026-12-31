@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Gift,
   PartyPopper,
@@ -454,12 +455,12 @@ export default function NewYearGiftModal({
 
   // Floating corner launcher pill when minimized
   if (!isOpen) {
-    return (
+    const pill = (
       <button
         type="button"
         onClick={handleReopen}
         aria-label="Open New Year 2027 Gift Pop-up"
-        className="ny-pill-glow group fixed bottom-20 right-3 z-[var(--z-fab)] flex items-center gap-2.5 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#312e81] px-4 py-2.5 text-left text-amber-100 transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
+        className="ny-pill-glow group fixed bottom-20 right-3 z-[60] flex items-center gap-2.5 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#312e81] px-4 py-2.5 text-left text-amber-100 transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
       >
         <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-amber-300 to-rose-400 text-slate-950 shadow-inner transition-transform duration-300 group-hover:rotate-12">
           <Gift className="h-4 w-4" />
@@ -476,20 +477,22 @@ export default function NewYearGiftModal({
         </span>
       </button>
     );
+    return typeof document !== "undefined" ? createPortal(pill, document.body) : pill;
   }
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="ny-2027-title"
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center overflow-hidden bg-[#040613]/92 p-3 backdrop-blur-md animate-in fade-in duration-300 sm:p-5"
+      style={{ backgroundColor: "rgba(4, 6, 19, 0.94)" }}
+      className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-slate-950/95 p-4 backdrop-blur-md animate-in fade-in duration-300 sm:p-6"
     >
       {/* Drifting midnight aurora nebula */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="ny-aurora absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-indigo-600/30 blur-[110px]" />
-        <div className="ny-aurora-delayed absolute -bottom-24 -right-16 h-[30rem] w-[30rem] rounded-full bg-amber-500/22 blur-[120px]" />
-        <div className="ny-aurora absolute left-1/2 top-1/3 h-[22rem] w-[22rem] -translate-x-1/2 rounded-full bg-rose-500/18 blur-[120px]" />
+        <div className="ny-aurora-delayed absolute -bottom-24 -right-16 h-[30rem] w-[30rem] rounded-full bg-amber-500/20 blur-[120px]" />
+        <div className="ny-aurora absolute left-1/2 top-1/3 h-[22rem] w-[22rem] -translate-x-1/2 rounded-full bg-rose-500/20 blur-[120px]" />
       </div>
 
       {/* Interactive full-screen fireworks & confetti canvas */}
@@ -501,20 +504,20 @@ export default function NewYearGiftModal({
       />
 
       {/* Luxury glassmorphic celebration pop-up card */}
-      <div className="ny-border-glow relative z-10 w-full max-w-[30rem] rounded-[2rem] p-5 text-white backdrop-blur-xl animate-in zoom-in-95 fade-in duration-500 sm:p-7">
+      <div className="ny-border-glow relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-[27rem] overflow-y-auto rounded-[1.75rem] p-4 text-white backdrop-blur-xl animate-in zoom-in-95 fade-in duration-500 sm:max-w-[29rem] sm:rounded-[2rem] sm:p-6">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-amber-200">
-            <Sparkles className="h-3 w-3 text-amber-300" />
-            {opened ? "New Year 2027 Edition" : "Midnight Celebration"}
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-200 sm:tracking-[0.16em]">
+            <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
+            {opened ? "New Year 2027" : "Midnight Countdown"}
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSoundEnabled((prev) => !prev)}
               aria-label={soundEnabled ? "Mute celebration sounds" : "Enable celebration sounds"}
-              className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/15 hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/85 transition hover:bg-white/15 hover:text-white active:scale-95"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
@@ -522,7 +525,7 @@ export default function NewYearGiftModal({
               type="button"
               onClick={handleClose}
               aria-label="Minimize New Year gift pop-up"
-              className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/15 hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/85 transition hover:bg-white/15 hover:text-white active:scale-95"
             >
               <X className="h-4 w-4" />
             </button>
@@ -530,7 +533,7 @@ export default function NewYearGiftModal({
         </div>
 
         {/* Center Hero Stage: 2026 -> 2027 Transition */}
-        <div className="relative mt-4 flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/25 px-4 py-5 sm:min-h-[142px]">
+        <div className="relative mt-3.5 flex min-h-[118px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/30 px-4 py-4 sm:mt-4 sm:min-h-[136px] sm:py-5">
           {/* Shockwave ring on transition */}
           {stage === "transition" && (
             <>
@@ -620,19 +623,19 @@ export default function NewYearGiftModal({
 
         {/* Title & Body Area */}
         <div className="mt-4 text-center">
-          <h2 id="ny-2027-title" className="text-lg font-black tracking-tight text-white sm:text-xl">
+          <h2 id="ny-2027-title" className="text-balance text-lg font-black tracking-tight text-white sm:text-xl">
             {isClaimed
               ? "Your 2027 Gift is Unlocked!"
               : opened
                 ? "A Special New Year Gift for You"
                 : "New Year 2027 Gift Countdown"}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-indigo-100/75 sm:text-[13px]">
+          <p className="mx-auto mt-1 max-w-[22rem] text-balance text-xs leading-relaxed text-indigo-100/75 sm:text-[13px]">
             {isClaimed
-              ? "Thank you for being part of our library family in 2026."
+              ? "Cheers to another brilliant year of reading together!"
               : opened
-                ? "Tap the gift box to unwrap 500 XP and a surprise unowned cosmetic!"
-                : "Unlocks at 12:00 AM IST tonight — tap anywhere behind this card for fireworks!"}
+                ? "Tap the gift box to unwrap 500 XP and a surprise cosmetic!"
+                : "Unlocks at 12:00 AM IST tonight — tap outside for fireworks!"}
           </p>
         </div>
 
@@ -731,19 +734,24 @@ export default function NewYearGiftModal({
             </p>
           </div>
         ) : isClaimed || boxState === "revealed" ? (
-          <div className="ny-reward-pop mt-4 space-y-4">
-            <div className="rounded-2xl border border-amber-300/40 bg-gradient-to-br from-amber-400/15 via-white/[0.06] to-rose-400/15 p-4 text-center shadow-inner">
+          <div className="ny-reward-pop mt-4 space-y-3.5">
+            <div className="rounded-2xl border border-amber-300/35 bg-gradient-to-br from-amber-400/15 via-white/[0.06] to-rose-400/15 p-4 text-center shadow-inner">
               <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/35">
                 <Sparkles className="h-5 w-5" />
               </div>
               <p className="text-3xl font-black tracking-tight text-amber-300 tabular-nums">
                 +{displayedXp || status?.xp_awarded || 500} XP
               </p>
-              <p className="mt-1 text-sm font-bold text-white">
-                {status?.cosmetic_name ?? "Surprise Cosmetic"}
-              </p>
-              <p className="mt-0.5 text-[11px] text-indigo-100/75">
-                Added directly to your account & collection
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200/90">
+                  Cosmetic
+                </span>
+                <span className="text-xs font-extrabold text-white">
+                  {status?.cosmetic_name ?? "Surprise Cosmetic"}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11px] text-indigo-100/70">
+                Added to your account & collection
               </p>
             </div>
 
@@ -755,7 +763,7 @@ export default function NewYearGiftModal({
                     handleClose();
                     onOpenXpShop();
                   }}
-                  className="h-11 flex-1 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 font-black text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105"
+                  className="h-11 flex-1 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 font-black text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105 active:scale-[0.98]"
                 >
                   <ShoppingBag className="mr-2 h-4 w-4" />
                   View in XP Shop
@@ -765,7 +773,7 @@ export default function NewYearGiftModal({
                 type="button"
                 variant="outline"
                 onClick={() => playTransitionSequence(false)}
-                className="h-11 flex-1 rounded-xl border-white/20 bg-white/5 font-bold text-white hover:bg-white/15 hover:text-white"
+                className="h-11 flex-1 rounded-xl border-white/20 bg-white/5 font-bold text-white hover:bg-white/15 hover:text-white active:scale-[0.98]"
               >
                 <RotateCcw className="mr-1.5 h-4 w-4 text-amber-300" />
                 Replay 2026 → 2027
@@ -825,10 +833,12 @@ export default function NewYearGiftModal({
         )}
 
         {/* Footer tip */}
-        <p className="mt-4 text-center text-[10px] font-medium tracking-wide text-indigo-200/50">
-          Tap anywhere around this card to launch your own fireworks ✨
+        <p className="mt-3.5 text-balance text-center text-[10px] font-medium tracking-wide text-indigo-200/55">
+          Tap anywhere outside this card to launch fireworks ✨
         </p>
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modal, document.body) : modal;
 }
