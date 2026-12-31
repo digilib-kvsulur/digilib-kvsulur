@@ -103,6 +103,98 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION public.student_earned_xp(uuid, text) FROM PUBLIC, anon, authenticated;
 
+-- Never double traded XP with an active 2x XP boost.
+CREATE OR REPLACE FUNCTION public.apply_active_xp_boost()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_base_delta integer;
+  v_multiplier numeric := 1;
+  v_bonus integer;
+BEGIN
+  IF COALESCE(current_setting('app.points_event_type', true), '') IN ('trade_in', 'trade_out') THEN
+    RETURN NEW;
+  END IF;
+
+  v_base_delta := COALESCE(NEW.points, 0) - COALESCE(OLD.points, 0);
+  IF v_base_delta <= 0 THEN RETURN NEW; END IF;
+
+  SELECT COALESCE(MAX(b.multiplier), 1)
+  INTO v_multiplier
+  FROM public.user_xp_boosts b
+  WHERE b.user_id = NEW.id
+    AND b.starts_at <= now()
+    AND b.expires_at > now();
+
+  IF v_multiplier <= 1 THEN RETURN NEW; END IF;
+
+  v_bonus := ROUND(v_base_delta * (v_multiplier - 1))::integer;
+  IF v_bonus > 0 THEN
+    NEW.points := COALESCE(OLD.points, 0) + v_base_delta + v_bonus;
+    INSERT INTO public.user_xp_boost_bonus_events (user_id, bonus_points)
+    VALUES (NEW.id, v_bonus);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- Never inflate monthly_points with traded XP.
+CREATE OR REPLACE FUNCTION public.sync_monthly_points()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  old_pts integer := COALESCE(OLD.points, 0);
+  new_pts integer := COALESCE(NEW.points, 0);
+  delta integer := 0;
+BEGIN
+  IF COALESCE(current_setting('app.points_event_type', true), '') IN ('trade_in', 'trade_out') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.points IS DISTINCT FROM OLD.points THEN
+    delta := new_pts - old_pts;
+    IF delta > 0 THEN
+      NEW.monthly_points := COALESCE(NEW.monthly_points, 0) + delta;
+    ELSIF delta < 0 THEN
+      NEW.monthly_points := GREATEST(0, COALESCE(NEW.monthly_points, 0) + delta);
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- Do not unlock points-based badges from traded XP.
+CREATE OR REPLACE FUNCTION public.tg_check_profile_badges()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF TG_OP <> 'DELETE'
+     AND COALESCE(current_setting('app.points_event_type', true), '') IN ('trade_in', 'trade_out') THEN
+    RETURN NEW;
+  END IF;
+
+  BEGIN
+    IF TG_OP = 'DELETE' THEN
+      PERFORM public.check_and_award_badges(OLD.id);
+      RETURN OLD;
+    END IF;
+    PERFORM public.check_and_award_badges(NEW.id);
+    RETURN NEW;
+  EXCEPTION WHEN OTHERS THEN
+    RETURN NEW;
+  END;
+END;
+$$;
+
 -- Add trade totals to get_point_history while keeping all existing fields intact.
 CREATE OR REPLACE FUNCTION public.get_point_history(
   p_user_id uuid DEFAULT NULL,
@@ -193,8 +285,37 @@ REVOKE ALL ON FUNCTION public.get_point_history(uuid, integer, integer) FROM PUB
 GRANT EXECUTE ON FUNCTION public.get_point_history(uuid, integer, integer) TO authenticated;
 
 -- ----------------------------------------------------------------------------
--- 2. Trade tables & RLS
+-- 2. Ensure prerequisite PK constraints exist (safe on restored DBs) & create tables
 -- ----------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.user_xp_purchases'::regclass
+      AND contype = 'p'
+  ) THEN
+    ALTER TABLE public.user_xp_purchases ADD CONSTRAINT user_xp_purchases_pkey PRIMARY KEY (id);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.xp_shop_items'::regclass
+      AND contype = 'p'
+  ) THEN
+    IF EXISTS (
+      SELECT 1 FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'xp_shop_items_key_unique_idx'
+    ) THEN
+      ALTER TABLE public.xp_shop_items
+        ADD CONSTRAINT xp_shop_items_pkey PRIMARY KEY USING INDEX xp_shop_items_key_unique_idx;
+    ELSE
+      ALTER TABLE public.xp_shop_items ADD CONSTRAINT xp_shop_items_pkey PRIMARY KEY (key);
+    END IF;
+  END IF;
+END;
+$$;
+
 CREATE TABLE IF NOT EXISTS public.friend_trades (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   initiator_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,

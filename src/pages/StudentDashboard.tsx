@@ -102,6 +102,7 @@ const XpShopCard = lazy(() => import("@/components/student/engagement/XpShopCard
 import ChristmasSeasonCard from "@/components/student/engagement/ChristmasSeasonCard";
 import ChristmasDashboardEffects from "@/components/student/engagement/ChristmasDashboardEffects";
 import ChristmasGiftFloat from "@/components/student/engagement/ChristmasGiftFloat";
+const NewYearGiftModal = lazy(() => import("@/components/student/engagement/NewYearGiftModal"));
 
 type Tab = "overview" | "catalog" | "books" | "issued" | "events" | "event-results" | "rotational-results" | "ncert" | "materials" | "study-resources" | "doubt-solver" | "study" | "study-guide" | "games" | "notes" | "community" | "chat" | "quizzes" | "challenges" | "quests" | "xp-shop" | "badges" | "certificates" | "rankings" | "network" | "support" | "profile" | "periodicals" | "portfolio" | "feedback" | "locator" | "bounty" | "ui-reform" | "vacation" | "invite" | "skills-lab" | "career-hub";
 
@@ -1062,6 +1063,16 @@ const StudentDashboard = () => {
   return (
     <div className="h-dvh overflow-hidden bg-background flex">
       <ChristmasDashboardEffects />
+      {user?.id && (
+        <Suspense fallback={null}>
+          <NewYearGiftModal
+            userId={user.id}
+            userName={user?.first_name}
+            onClaimed={checkAuth}
+            onOpenXpShop={() => setActiveTab("xp-shop")}
+          />
+        </Suspense>
+      )}
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex w-64 bg-card border-r border-border flex-col fixed h-dvh min-h-0 z-[var(--z-sticky)]">
         <div className="p-5 border-b border-border">

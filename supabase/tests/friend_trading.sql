@@ -117,25 +117,46 @@ begin
     assert (v_res->>'ok')::boolean = false, 'Perk/boost trading must fail';
   end if;
 
-  -- 4. XP-only gift executes atomically and does NOT inflate earned XP leaderboard score.
-  v_earned_before := public.student_earned_xp(v_s2, 'lifetime');
-  v_res := public.friend_trade_create(v_s2, 100, 0, array[]::uuid[], array[]::uuid[], 'Gift!');
-  assert (v_res->>'ok')::boolean = true and (v_res->>'is_gift')::boolean = true, 'Gift creation must succeed';
-  v_trade_id := (v_res->>'trade_id')::uuid;
-
-  -- Third party cannot respond.
-  perform pg_temp.ft_login(v_s3);
-  v_res := public.friend_trade_respond(v_trade_id, 'accept');
-  assert (v_res->>'ok')::boolean = false, 'Third party must not accept';
-
-  -- Recipient accepts gift.
-  perform pg_temp.ft_login(v_s2);
-  v_res := public.friend_trade_respond(v_trade_id, 'accept');
-  assert (v_res->>'ok')::boolean = true and v_res->>'status' = 'accepted', 'Gift accept must succeed';
+  -- 4. XP-only gift executes atomically, ignores active 2x boost & monthly_points,
+  --    and does NOT inflate earned XP leaderboard score.
+  -- Give s2 an active 2x XP boost to verify traded XP is never doubled.
+  insert into public.user_xp_boosts (user_id, item_key, multiplier, starts_at, expires_at, cost_xp)
+  values (v_s2, 'boost_2x_custom', 2, now() - interval '5 minutes', now() + interval '1 hour', 0);
 
   select points into v_bal1 from public.profiles where id = v_s1;
   select points into v_bal2 from public.profiles where id = v_s2;
-  assert v_bal1 = 900 and v_bal2 = 1100, format('Expected 900/1100 after gift, got %s/%s', v_bal1, v_bal2);
+  v_earned_before := public.student_earned_xp(v_s2, 'lifetime');
+  -- Track monthly_points separately to confirm traded XP does not inflate it.
+  declare
+    v_monthly_before int;
+  begin
+    select coalesce(monthly_points, 0) into v_monthly_before from public.profiles where id = v_s2;
+    perform pg_temp.ft_login(v_s1);
+    v_res := public.friend_trade_create(v_s2, 100, 0, array[]::uuid[], array[]::uuid[], 'Gift!');
+    assert (v_res->>'ok')::boolean = true and (v_res->>'is_gift')::boolean = true, 'Gift creation must succeed';
+    v_trade_id := (v_res->>'trade_id')::uuid;
+
+    -- Third party cannot respond.
+    perform pg_temp.ft_login(v_s3);
+    v_res := public.friend_trade_respond(v_trade_id, 'accept');
+    assert (v_res->>'ok')::boolean = false, 'Third party must not accept';
+
+    -- Recipient accepts gift.
+    perform pg_temp.ft_login(v_s2);
+    v_res := public.friend_trade_respond(v_trade_id, 'accept');
+    assert (v_res->>'ok')::boolean = true and v_res->>'status' = 'accepted', 'Gift accept must succeed';
+
+    assert coalesce((select monthly_points from public.profiles where id = v_s2), 0) = v_monthly_before,
+      'Traded XP must not inflate monthly_points';
+  end;
+
+  assert (select points from public.profiles where id = v_s1) = v_bal1 - 100,
+    format('Expected s1=%s after gift', v_bal1 - 100);
+  assert (select points from public.profiles where id = v_s2) = v_bal2 + 100,
+    format('Expected s2=%s after gift (must not be doubled by 2x boost)', v_bal2 + 100);
+
+  v_bal1 := v_bal1 - 100;
+  v_bal2 := v_bal2 + 100;
 
   v_earned_after := public.student_earned_xp(v_s2, 'lifetime');
   assert v_earned_after = v_earned_before, format('Traded XP must not inflate student_earned_xp (%s vs %s)', v_earned_before, v_earned_after);
@@ -174,9 +195,10 @@ begin
     select 1 from public.profiles where id = v_s1 and active_cosmetics->>'frame' = v_item1
   ), 'Traded frame must be removed from active_cosmetics';
 
-  select points into v_bal1 from public.profiles where id = v_s1;
-  select points into v_bal2 from public.profiles where id = v_s2;
-  assert v_bal1 = 875 and v_bal2 = 1125, format('Expected 875/1125 after swap, got %s/%s', v_bal1, v_bal2);
+  assert (select points from public.profiles where id = v_s1) = v_bal1 - 25,
+    format('Expected s1=%s after swap', v_bal1 - 25);
+  assert (select points from public.profiles where id = v_s2) = v_bal2 + 25,
+    format('Expected s2=%s after swap', v_bal2 + 25);
 
   -- 6. Admin analytics spend totals unchanged by transferring purchase owner.
   perform pg_temp.ft_login(v_admin);
