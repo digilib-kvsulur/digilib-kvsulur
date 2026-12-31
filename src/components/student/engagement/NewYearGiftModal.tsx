@@ -238,6 +238,16 @@ export default function NewYearGiftModal({
 
   const sound = useCelebrationSound(soundEnabled);
 
+  useEffect(() => {
+    if (!isOpen || typeof document === "undefined") return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
   const clearSequenceTimers = useCallback(() => {
     sequenceTimersRef.current.forEach((id) => window.clearTimeout(id));
     sequenceTimersRef.current = [];
@@ -486,7 +496,7 @@ export default function NewYearGiftModal({
       aria-modal="true"
       aria-labelledby="ny-2027-title"
       style={{ backgroundColor: "rgba(4, 6, 19, 0.94)" }}
-      className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-slate-950/95 p-4 backdrop-blur-md animate-in fade-in duration-300 sm:p-6"
+      className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-slate-950/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md animate-in fade-in duration-300 sm:p-6"
     >
       {/* Drifting midnight aurora nebula */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -504,7 +514,7 @@ export default function NewYearGiftModal({
       />
 
       {/* Luxury glassmorphic celebration pop-up card */}
-      <div className="ny-border-glow relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-[27rem] overflow-y-auto rounded-[1.75rem] p-4 text-white backdrop-blur-xl animate-in zoom-in-95 fade-in duration-500 sm:max-w-[29rem] sm:rounded-[2rem] sm:p-6">
+      <div className="ny-border-glow relative z-10 max-h-[calc(100dvh-1.5rem)] w-full max-w-[27rem] overflow-y-auto overscroll-contain rounded-[1.75rem] p-4 text-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden backdrop-blur-xl animate-in zoom-in-95 fade-in duration-500 sm:max-h-[calc(100dvh-3rem)] sm:max-w-[29rem] sm:rounded-[2rem] sm:p-6">
         {/* Top utility bar */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-200 sm:tracking-[0.16em]">
